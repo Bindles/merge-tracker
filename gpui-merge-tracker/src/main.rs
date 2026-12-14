@@ -33,6 +33,10 @@ struct Data {
     generated_at: String,
     totals: Totals,
     merges: Vec<Merge>,
+    /// Only built for large files. It turns a 3+ byte query into a small
+    /// candidate range, then the search checks each candidate.
+    #[serde(skip)]
+    search_index: Option<SearchIndex>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -54,6 +58,130 @@ struct Merge {
     /// built once, not on every key press.
     #[serde(skip)]
     search: String,
+}
+
+/// Rows are small, so the index uses byte trigrams. A query of three or more
+/// bytes must contain at least one trigram, so a missing trigram proves that
+/// no row can match. The search picks the rarest trigram and checks only those
+/// rows. Short queries use a scan.
+struct SearchIndex {
+    /// `(trigram, row)` pairs, sorted by trigram and then row. A query range
+    /// is one contiguous slice in row order, so it needs one binary search.
+    entries: Vec<(u32, u32)>,
+    /// All prepared row text in one buffer. A candidate row is a slice here,
+    /// so checking a few thousand candidates does not chase 50,000 separate
+    /// heap allocations.
+    haystack: String,
+    /// Start of each row in `haystack`, plus one end sentinel.
+    starts: Vec<u32>,
+}
+
+impl std::fmt::Debug for SearchIndex {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("SearchIndex")
+            .field("entries", &self.entries.len())
+            .field("haystack_bytes", &self.haystack.len())
+            .finish()
+    }
+}
+
+/// Build the index only when a scan is large enough to feel slow. A small file
+/// keeps its 0.07 ms load time.
+const INDEX_MIN_ROWS: usize = 10_000;
+const TRIGRAM_BYTES: usize = 3;
+
+impl SearchIndex {
+    fn build(merges: &[Merge]) -> Self {
+        let mut entries = Vec::with_capacity(merges.len() * 52);
+        let mut haystack =
+            String::with_capacity(merges.iter().map(|merge| merge.search.len()).sum());
+        let mut starts = Vec::with_capacity(merges.len() + 1);
+        let mut keys = Vec::new();
+        for (row, merge) in merges.iter().enumerate() {
+            starts.push(haystack.len() as u32);
+            haystack.push_str(&merge.search);
+            let bytes = merge.search.as_bytes();
+            if bytes.len() < TRIGRAM_BYTES {
+                continue;
+            }
+            keys.clear();
+            keys.extend(bytes.windows(TRIGRAM_BYTES).map(trigram));
+            keys.sort_unstable();
+            keys.dedup();
+            let row = row as u32;
+            entries.extend(keys.iter().map(|&key| (key, row)));
+        }
+        starts.push(haystack.len() as u32);
+        entries.sort_unstable();
+        entries.shrink_to_fit();
+        Self {
+            entries,
+            haystack,
+            starts,
+        }
+    }
+
+    /// Allocated bytes for the three buffers, not only the used length.
+    fn memory_bytes(&self) -> usize {
+        self.entries.capacity() * std::mem::size_of::<(u32, u32)>()
+            + self.haystack.capacity()
+            + self.starts.capacity() * std::mem::size_of::<u32>()
+    }
+
+    /// Scan the contiguous buffer. It returns rows in score order.
+    fn scan(&self, needle: &str) -> Vec<usize> {
+        let rows = self.starts.len().saturating_sub(1);
+        (0..rows)
+            .filter(|&row| {
+                let start = self.starts[row] as usize;
+                let end = self.starts[row + 1] as usize;
+                self.haystack[start..end].contains(needle)
+            })
+            .collect()
+    }
+
+    fn range(&self, key: u32) -> &[(u32, u32)] {
+        let start = self.entries.partition_point(|&(k, _)| k < key);
+        let end = self.entries.partition_point(|&(k, _)| k <= key);
+        &self.entries[start..end]
+    }
+
+    fn search(&self, data: &Data, needle: &str) -> Vec<usize> {
+        let bytes = needle.as_bytes();
+        if bytes.len() < TRIGRAM_BYTES {
+            return self.scan(needle);
+        }
+        let mut best: Option<&[(u32, u32)]> = None;
+        for window in bytes.windows(TRIGRAM_BYTES) {
+            let range = self.range(trigram(window));
+            if range.is_empty() {
+                return Vec::new();
+            }
+            if best.is_none_or(|best| range.len() < best.len()) {
+                best = Some(range);
+            }
+        }
+        let Some(range) = best else {
+            return Vec::new();
+        };
+        // A common trigram can cover most rows. The scan is smaller than
+        // collecting the whole candidate list.
+        if range.len() * 4 > data.merges.len() {
+            return self.scan(needle);
+        }
+        // The range is already in row order and has one entry per row.
+        let mut rows: Vec<usize> = range.iter().map(|&(_, row)| row as usize).collect();
+        rows.retain(|&row| {
+            let start = self.starts[row] as usize;
+            let end = self.starts[row + 1] as usize;
+            self.haystack[start..end].contains(needle)
+        });
+        rows
+    }
+}
+
+fn trigram(window: &[u8]) -> u32 {
+    ((window[0] as u32) << 16) | ((window[1] as u32) << 8) | window[2] as u32
 }
 
 /// Everything the window needs. `data` and `error` are exclusive: a read
@@ -361,7 +489,24 @@ impl Render for Tracker {
 }
 
 /// Build the lowercase fields and the score order once, when the file is read.
-fn prepare(mut data: Data) -> Data {
+/// A large file also gets a trigram index for the search.
+fn prepare(data: Data) -> Data {
+    prepare_with_index_min(data, INDEX_MIN_ROWS)
+}
+
+/// The same prepare with a caller-chosen threshold. Tests use a small value.
+fn prepare_with_index_min(data: Data, min_rows: usize) -> Data {
+    let mut data = prepare_unindexed(data);
+    data.search_index = None;
+    if data.merges.len() >= min_rows {
+        data.search_index = Some(SearchIndex::build(&data.merges));
+    }
+    data
+}
+
+/// The text and sort work, without the index. The benchmark uses this to
+/// compare the prepared scan with the indexed path.
+fn prepare_unindexed(mut data: Data) -> Data {
     for merge in &mut data.merges {
         let repo = merge.repo.to_lowercase();
         let title = merge.title.to_lowercase();
@@ -380,8 +525,8 @@ fn prepare(mut data: Data) -> Data {
 /// query like "project3 fix" does not match a repository ending in "project3"
 /// and a title starting with "fix".
 ///
-/// The result holds indexes, not merge rows. The data is already sorted, so
-/// this only scans and collects numbers.
+/// The result holds indexes, not merge rows. A large file uses its trigram
+/// index to check a small set of rows; a small file scans the prepared text.
 fn search_indices(data: &Data, query: &str) -> Vec<usize> {
     let needle = query.trim().to_lowercase();
     if needle.is_empty() {
@@ -392,10 +537,30 @@ fn search_indices(data: &Data, query: &str) -> Vec<usize> {
     if needle.contains('\u{1f}') {
         return Vec::new();
     }
+    match &data.search_index {
+        Some(index) => index.search(data, &needle),
+        None => scan_prepared(data, &needle),
+    }
+}
+
+/// The same search without the index. Tests and the benchmark use it to prove
+/// that the index returns the same rows.
+fn search_indices_scan(data: &Data, query: &str) -> Vec<usize> {
+    let needle = query.trim().to_lowercase();
+    if needle.is_empty() {
+        return (0..data.merges.len()).collect();
+    }
+    if needle.contains('\u{1f}') {
+        return Vec::new();
+    }
+    scan_prepared(data, &needle)
+}
+
+fn scan_prepared(data: &Data, needle: &str) -> Vec<usize> {
     data.merges
         .iter()
         .enumerate()
-        .filter(|(_, merge)| merge.search.contains(&needle))
+        .filter(|(_, merge)| merge.search.contains(needle))
         .map(|(index, _)| index)
         .collect()
 }
@@ -590,19 +755,28 @@ mod tests {
                 row("owner/other", 2312, "docs only", 1.0),
                 row("rust-lang/rust", 7, "Fix docs", 3.0),
             ],
+            search_index: None,
         })
     }
 
     /// Return `(repo, number)` identities, not indexes, so a test does not
     /// depend on the internal order of the prepared data.
-    fn found(data: &Data, query: &str) -> Vec<(String, u64)> {
-        search_indices(data, query)
+    fn ids(data: &Data, indexes: Vec<usize>) -> Vec<(String, u64)> {
+        indexes
             .into_iter()
             .map(|index| {
                 let merge = &data.merges[index];
                 (merge.repo.clone(), merge.number)
             })
             .collect()
+    }
+
+    fn found(data: &Data, query: &str) -> Vec<(String, u64)> {
+        ids(data, search_indices(data, query))
+    }
+
+    fn found_scan(data: &Data, query: &str) -> Vec<(String, u64)> {
+        ids(data, search_indices_scan(data, query))
     }
 
     #[test]
@@ -668,5 +842,52 @@ mod tests {
         // it to cross a field boundary.
         assert_eq!(found(&data, "\u{1f}"), Vec::new());
         assert_eq!(found(&data, "fix\u{1f}docs"), Vec::new());
+    }
+
+    #[test]
+    fn prepare_adds_an_index_only_at_the_row_threshold() {
+        let below = prepare_with_index_min(demo_data(), 4);
+        assert!(below.search_index.is_none());
+        let at = prepare_with_index_min(demo_data(), 3);
+        assert!(at.search_index.is_some());
+    }
+
+    #[test]
+    fn the_index_returns_the_same_rows_as_the_scan() {
+        let mut data = demo_data();
+        // Add enough rows that a small candidate range uses the index instead
+        // of the common-trigram scan fallback.
+        for i in 0..7 {
+            data.merges
+                .push(row("filler/repo", 100 + i, "filler entry", 0.0));
+        }
+        data = prepare(data);
+        let index = SearchIndex::build(&data.merges);
+        data.search_index = Some(index);
+        for query in [
+            "",
+            "   ",
+            "f",
+            "fi",
+            "fix",
+            "docs",
+            "docs only",
+            "rust",
+            "#2312",
+            "2312",
+            "#42",
+            "project3 fix",
+            "only #2312",
+            "project3",
+            "\u{1f}",
+            "fix\u{1f}docs",
+            "zzz",
+        ] {
+            assert_eq!(
+                found(&data, query),
+                found_scan(&data, query),
+                "query {query:?}"
+            );
+        }
     }
 }

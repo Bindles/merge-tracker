@@ -698,8 +698,9 @@ sorts all matches again. The list is small here, but a real account can have
 thousands of rows.
 
 The finished app prepares the data once, then searches numbers (indexes)
-instead of merge rows. The behaviour is the same: the benchmark checks that
-both paths find the same rows.
+instead of merge rows. A large file also gets a byte-trigram index; a small
+file keeps the prepared scan. The behaviour is the same: the benchmark checks
+that both paths find the same rows.
 
 First, add a search field to `Merge` and build it when the file is read:
 
@@ -744,17 +745,22 @@ fn search_indices(data: &Data, query: &str) -> Vec<usize> {
     if needle.contains('\u{1f}') {
         return Vec::new();
     }
+    scan_prepared(data, &needle)
+}
+
+fn scan_prepared(data: &Data, needle: &str) -> Vec<usize> {
     data.merges
         .iter()
         .enumerate()
-        .filter(|(_, merge)| merge.search.contains(&needle))
+        .filter(|(_, merge)| merge.search.contains(needle))
         .map(|(index, _)| index)
         .collect()
 }
 ```
 
 A `usize` is a number that indexes into a vector. The data is already sorted,
-so this scan does not sort. An empty query returns every index.
+so this scan does not sort. An empty query returns every index. `scan_prepared`
+is the fallback; the next section adds a faster path for large files.
 
 Now store the data behind a shared pointer, and keep the indexes in the state:
 
@@ -847,6 +853,66 @@ let rows = uniform_list("all-merges", count, move |range, _, _| {
 The closure builds only the visible rows. It reads each merge by index and
 copies only the ten or so rows that are on screen.
 
+### Add a trigram index for large files
+
+A scan is fast for a small file, but it touches every row. For 10,000 or more
+rows, add a byte-trigram index. A query of three or more bytes contains at
+least one trigram. If the trigram is absent, no row can match.
+
+Add the index to `Data`:
+
+```rust
+#[serde(skip)]
+search_index: Option<SearchIndex>,
+```
+
+`SearchIndex` stores one sorted pair for each trigram and row, plus the
+prepared text in one buffer:
+
+```rust
+struct SearchIndex {
+    entries: Vec<(u32, u32)>,
+    haystack: String,
+    starts: Vec<u32>,
+}
+
+const INDEX_MIN_ROWS: usize = 10_000;
+const TRIGRAM_BYTES: usize = 3;
+```
+
+The build collects each row's unique trigrams, appends `(key, row)`, and sorts
+by key and then row. A query picks the rarest trigram, does one binary search,
+and checks only those rows. The final `contains` keeps the separator rules
+exact. The haystack makes the candidate checks contiguous.
+
+The full build and search are in [`src/main.rs`](src/main.rs). The dispatch is
+small:
+
+```rust
+match &data.search_index {
+    Some(index) => index.search(data, &needle),
+    None => scan_prepared(data, &needle),
+}
+```
+
+Rename the earlier `prepare` function to `prepare_unindexed`, then add a new
+`prepare` wrapper that builds the index after the sort:
+
+```rust
+fn prepare(data: Data) -> Data {
+    let mut data = prepare_unindexed(data);
+    if data.merges.len() >= INDEX_MIN_ROWS {
+        data.search_index = Some(SearchIndex::build(&data.merges));
+    }
+    data
+}
+```
+
+Short queries and common trigrams use `SearchIndex::scan`, which reads the
+haystack. A file under 10,000 rows uses `scan_prepared` and pays no index cost.
+At 50,000 rows, the index costs 99.1 ms and 22.4 MB once; the search becomes
+0.116 ms.
+
 ### The measured result
 
 These numbers come from a release build on 50,000 generated demo merges, over
@@ -854,12 +920,20 @@ These numbers come from a release build on 50,000 generated demo merges, over
 
 | | Time per search | Searches per second |
 | --- | ---: | ---: |
-| old: copy and sort every match | 5.841 ms | 171 |
-| new: prepared indexes | 0.623 ms | 1,605 |
+| old: copy and sort every match | 9.117 ms | 110 |
+| prepared scan | 2.850 ms | 351 |
+| trigram index | 0.116 ms | 8,621 |
 
-That is **9.4x faster**. Preparing the 50,000 rows costs 11.7 ms once, when
-the file is read. On the real 32-merge demo file, one search takes **0.29
-microseconds** (0.00029 ms), and parsing plus preparing the file takes 0.08 ms.
+The median gain is **24.6x** over the prepared scan and **78.6x** over the old
+path. These are medians of five release runs; the five runs ranged from 18.2x
+to 26.2x vs the scan and 65.9x to 81.7x vs old. The first prepared-only pass
+measured 5.841 ms to 0.623 ms (9.4x) on a quieter VM; the later set is slower in
+absolute time, so compare paths from the same run.
+
+Preparing the 50,000 rows costs 14.3 ms once. The index build costs 99.1 ms and
+22.4 MB. On the real 32-merge demo file, one search takes **0.35 microseconds**
+(0.00035 ms), and parsing plus preparing the file takes 0.07 ms. The demo is
+below 10,000 rows, so it does not build an index.
 
 Run the same test on your machine:
 
@@ -887,12 +961,13 @@ fetch numbers for the web tracker.
 ### Keep the separator safe with a test
 
 The separator is easy to break by accident. A later change could replace it
-with a space, and a small data file would hide the problem. Five unit tests
-call `prepare` and `search_indices` directly. They need no window and no
-display.
+with a space, and a small data file would hide the problem. Seven unit tests
+call `prepare`, `search_indices`, and `search_indices_scan` directly. They need
+no window and no display.
 
-The tests use a three-row data set and a small helper that returns
-`(repo, number)` values instead of internal indexes. The test bodies are:
+The separator tests use a three-row data set; the index test adds seven rows.
+A small helper returns `(repo, number)` values instead of internal indexes. The
+test bodies are:
 
 ```rust
 #[test]
@@ -932,11 +1007,44 @@ fn separator_in_query_finds_nothing() {
     let data = demo_data();
     assert_eq!(found(&data, "\u{1f}"), Vec::new());
 }
+
+#[test]
+fn prepare_adds_an_index_only_at_the_row_threshold() {
+    assert!(prepare_with_index_min(demo_data(), 4)
+        .search_index
+        .is_none());
+    assert!(prepare_with_index_min(demo_data(), 3)
+        .search_index
+        .is_some());
+}
+
+#[test]
+fn the_index_returns_the_same_rows_as_the_scan() {
+    let mut data = demo_data();
+    for i in 0..7 {
+        data.merges
+            .push(row("filler/repo", 100 + i, "filler entry", 0.0));
+    }
+    data = prepare(data);
+    data.search_index = Some(SearchIndex::build(&data.merges));
+    for query in ["", "f", "fix", "docs", "#2312", "project3 fix", "\u{1f}"] {
+        assert_eq!(found(&data, query), found_scan(&data, query), "query {query:?}");
+    }
+}
 ```
 
 `demo_data` builds the three rows and calls `prepare`. `found` maps the result
-indexes back to `(repo, number)` values. The full helpers are at the bottom of
+indexes back to `(repo, number)` values; `found_scan` does the same for
+`search_indices_scan`. The full helpers are at the bottom of
 [`src/main.rs`](src/main.rs).
+
+The threshold test uses the same three rows with a minimum of 4 and 3, so it
+checks the automatic branch without a 10,000-row fixture. `prepare_with_index_min`
+is the small helper that lets the test choose the minimum. The last test adds
+seven filler rows, builds the index by hand, and compares both paths. The full
+list has 17 queries: empty, one and two characters, numbers, a cross-field
+query, a separator query, and no match. It catches a candidate range that is
+too small, or a final check that was removed.
 
 Run the tests with:
 
@@ -999,7 +1107,10 @@ cargo run -- ../contributions/site/public/data.json
 | `uniform_list` | builds only the visible merge rows |
 | `UniformListScrollHandle` | resets the list to the top when the search changes |
 | `Rc<Data>` and `Rc<Vec<usize>>` | share data and indexes without copying rows |
-| `prepare` | builds search text and score order once |
+| `prepare` | builds search text, score order, and the index for large files |
+| `prepare_with_index_min` | the same prepare with a testable threshold |
+| `SearchIndex` | byte-trigram ranges and a contiguous haystack |
+| `INDEX_MIN_ROWS` | 10,000; smaller files use the scan |
 | unit separator `U+001F` | keeps a query from matching across repo, title, and number |
 | `#[cfg(test)]` tests | check the search without a window |
 

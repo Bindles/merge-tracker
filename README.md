@@ -86,14 +86,26 @@ The tracker fetches search pages in parallel. A 10-page search with an 80 ms
 delay per page went from **804.9 ms to 165.5 ms** in the local test. That is
 4.9x faster, with the same 10 requests and the same rows.
 
-The GPUI app prepares the search text and score order once, then searches
-indexes. On 50,000 demo merges, one search went from **5.841 ms to 0.623 ms**
-in a release build. That is 9.4x faster. The full method and reproduction
-commands are in [PERFORMANCE.md](PERFORMANCE.md).
+The GPUI app prepares the search text and score order once. A file with 10,000+
+rows also gets a byte-trigram index, so a search checks a small candidate set
+instead of every row. On 50,000 demo merges, medians of five release runs:
 
-The search has five unit tests. They cover the prepared separator, empty text,
-`#number`, a cross-field query, and a separator in the query. They call the real
-search functions and do not open a window:
+| Path | Time per search | Searches/s |
+| --- | ---: | ---: |
+| old: copy and sort | 9.117 ms | 110 |
+| prepared scan | 2.850 ms | 351 |
+| trigram index | **0.116 ms** | **8,621** |
+
+The median gain is **24.6x** over the prepared scan and **78.6x** over the old
+path. It costs 99.1 ms and 22.4 MB once, when a large file is read. The
+32-row demo stays on the scan: 0.35 µs per search and 0.07 ms to load. The
+first pass, before the index, measured 5.841 ms to 0.623 ms (9.4x) on a quieter
+VM; the full method and the machine note are in [PERFORMANCE.md](PERFORMANCE.md).
+
+The search has seven unit tests. They cover the prepared separator, empty text,
+`#number`, a cross-field query, a separator in the query, the index against the
+scan, and the row threshold. They call the real search functions and do not
+open a window:
 
 ```sh
 cd gpui-merge-tracker && cargo test
@@ -114,10 +126,10 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | `contributions/site/manifest.json`, `worker.js` | Freebuff preview wrapper; GitHub Pages does not use it |
 | `contributions/test_tracker.py` | tests with a fake API; no network |
 | `contributions/bench.py` | speed test for details and search pages |
-| `BLOG.md` | how the GPUI search became 9.4x faster |
-| `HOW_IT_WORKS.md` | the search rules and the separator tests |
+| `BLOG.md` | how the GPUI search became 78.6x faster |
+| `HOW_IT_WORKS.md` | the search rules, trigram index, and tests |
 | `PERFORMANCE.md` | measured before and after numbers |
-| `gpui-merge-tracker/src/main.rs` | the app, the prepared search, and its tests |
+| `gpui-merge-tracker/src/main.rs` | the app, prepared search, trigram index, and tests |
 | `.github/workflows/refresh.yml` | daily refresh and Pages deploy |
 
 Run the Python tests with:
