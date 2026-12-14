@@ -6,6 +6,7 @@ and never touch the cache or the real data.
 """
 
 import importlib.util
+import json
 import subprocess
 import sys
 import tempfile
@@ -214,6 +215,8 @@ def test_build_doc():
     assert totals["merges"] == 1 and totals["closed"] == 1 and totals["lines"] == 12
     assert totals["score"] == 30.0 and totals["reverted"] == 0
     assert totals["search_complete"] and totals["details_complete"] and totals["closed_complete"]
+    assert totals["reverts_complete"] is True
+    assert refresh.build_doc(merged, closed, False)["totals"]["reverts_complete"] is False
     assert set(doc) == {"author", "generated_at", "weights", "reference_points",
                         "totals", "repos", "merges", "closed"}
     print("build_doc: totals and keys")
@@ -236,6 +239,8 @@ def test_write_md():
             assert "# Merge map" in text
             assert "## Closed without a merge" in text
             assert "| `o/r` | 1 |" in text
+            refresh.write_md(refresh.build_doc(merged, closed, False))
+            assert "the revert check did not finish" in (Path(tmp) / "MERGES.md").read_text()
         finally:
             refresh.HERE = saved
     print("write_md: sections written")
@@ -258,6 +263,44 @@ def test_main_stops_when_read_fails():
         assert code == 1
         assert (Path(tmp) / "merges.json").read_text() == before
     print("main: stops and writes nothing when the read fails")
+
+
+def test_stale_clone_is_incomplete():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = refresh.REPOS
+        refresh.REPOS = Path(tmp)
+        subprocess.run(["git", "init", "-q", "--bare", str(Path(tmp) / "o__r")], check=True)
+        try:
+            warnings = []
+            marks, complete = refresh.collect_reverts(
+                [{"repo": "o/r", "number": 1, "title": "fix: one",
+                  "merged_at": "2026-12-01T00:00:00Z", "merge_commit": "abc"}],
+                warn=warnings.append, jobs=1)
+        finally:
+            refresh.REPOS = saved
+        assert marks == {}
+        assert complete is False
+        assert any("using the last clone" in w for w in warnings), warnings
+    print("stale clone: fetch failure marks the check incomplete")
+
+
+def test_write_files_writes_both_copies():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = refresh.HERE
+        refresh.HERE = Path(tmp)
+        try:
+            rows = [{"repo": "o/r", "number": 1, "additions": 10, "deletions": 2,
+                     "files": 1, "score": 30.0, "reverted": False}]
+            merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+            doc = refresh.build_doc(merged, refresh.Result([], 0, 0))
+            refresh.write_files(doc)
+            a = (Path(tmp) / "merges.json").read_text()
+            b = (Path(tmp) / "site" / "public" / "data.json").read_text()
+            assert a == b
+            assert json.loads(a)["totals"]["merges"] == 1
+        finally:
+            refresh.HERE = saved
+    print("write_files: both JSON copies match")
 
 
 def test_search_cap():
@@ -307,6 +350,8 @@ if __name__ == "__main__":
     test_detail_failure_keeps_last_values()
     test_build_doc()
     test_write_md()
+    test_stale_clone_is_incomplete()
+    test_write_files_writes_both_copies()
     test_main_stops_when_read_fails()
     test_search_cap()
     test_all_pages_fail()

@@ -123,6 +123,9 @@ function draw() {
   if (t.closed_complete === false) {
     gaps.push(fmt(t.closed) + " of " + fmt(t.closed_total) + " closed pull requests were read");
   }
+  if (t.reverts_complete === false) {
+    gaps.push("the revert check did not finish");
+  }
   if (gaps.length) {
     const el = document.getElementById("partial");
     el.hidden = false;

@@ -447,7 +447,7 @@ def previous_reverts(doc):
             if r.get("reverted") and r.get("reverted_by")}
 
 
-def build_doc(merged, closed):
+def build_doc(merged, closed, reverts_complete=True):
     rows = merged.rows
     return {
         "author": AUTHOR,
@@ -464,6 +464,7 @@ def build_doc(merged, closed):
                                     for r in rows),
             "closed_total": closed.total,
             "closed_complete": closed.total is not None and len(closed.rows) == closed.total,
+            "reverts_complete": reverts_complete,
             "pages_read": merged.pages,
             "closed_pages": closed.pages,
             "repos": len(merged.repos),
@@ -508,6 +509,8 @@ def write_md(doc):
         gaps.append("some merges are missing line or file counts")
     if not totals["closed_complete"]:
         gaps.append(f"read {len(closed)} of {totals['closed_total']} closed pull requests")
+    if not totals["reverts_complete"]:
+        gaps.append("the revert check did not finish")
     if gaps:
         out += ["**Incomplete:** " + "; ".join(gaps) + ".", ""]
 
@@ -587,7 +590,7 @@ def main():
         marks = {**old, **marks}
     apply_reverts(merged.rows, marks)
 
-    doc = build_doc(merged, closed)
+    doc = build_doc(merged, closed, reverts_complete)
     write_files(doc)
     write_md(doc)
 
@@ -604,10 +607,11 @@ def main():
             print("  " + note)
 
     if not all(doc["totals"][k] for k in
-               ("search_complete", "details_complete", "closed_complete")):
+               ("search_complete", "details_complete", "closed_complete", "reverts_complete")):
         print(f"WARNING: read {len(merged.rows)} merges of {merged.total}, "
               f"all details: {doc['totals']['details_complete']}, "
-              f"closed: {len(closed.rows)} of {closed.total}")
+              f"closed: {len(closed.rows)} of {closed.total}, "
+              f"reverts: {doc['totals']['reverts_complete']}")
         return 1
     return 0
 

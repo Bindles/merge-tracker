@@ -1,6 +1,6 @@
 # Merge map — Bindles
 
-Generated 2026-12-14T00:50:28Z from the GitHub API. 32 merged pull requests in 11 repos, 5976 lines in total. 53 pull requests closed without a merge.
+Generated 2026-12-14T01:24:16Z from the GitHub API. 32 merged pull requests in 11 repos, 5976 lines in total. 53 pull requests closed without a merge.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in refresh.py.
 

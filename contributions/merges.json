@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-14T00:50:28+00:00",
+  "generated_at": "2026-12-14T01:24:16+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -23,6 +23,7 @@
     "details_complete": true,
     "closed_total": 53,
     "closed_complete": true,
+    "reverts_complete": true,
     "pages_read": 1,
     "closed_pages": 1,
     "repos": 11,
