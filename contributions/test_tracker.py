@@ -408,7 +408,7 @@ def test_all_pages_fail():
 
 
 def test_page_error():
-    base = fake_api({1: 100, 2: 100}, 250)
+    base = fake_api({1: 100, 3: 50}, 250)
 
     def broken(url, refresh_flag=False):
         if "search/issues" in url and "page=2" in url:
@@ -416,9 +416,9 @@ def test_page_error():
         return base(url, refresh_flag)
 
     rows, total, pages, warnings = run(None, 250, api=broken)
-    assert (len(rows), total, pages) == (100, 250, 1)
-    assert warnings and "rate limit" in warnings[0]
-    print("page error: keeps page 1 and warns")
+    assert (len(rows), total, pages) == (150, 250, 3), (len(rows), total, pages)
+    assert any("rate limit" in warning for warning in warnings)
+    print("page error: keeps the pages that work and warns")
 
 
 if __name__ == "__main__":

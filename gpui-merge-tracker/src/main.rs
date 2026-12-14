@@ -9,6 +9,7 @@
 //! The tutorial that explains every part is in README.md.
 
 use std::path::Path;
+use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Bounds, Context, Div, FocusHandle, KeyDownEvent, Role, ScrollStrategy,
@@ -17,6 +18,8 @@ use gpui::{
 };
 use gpui_platform::application;
 use serde::Deserialize;
+
+mod bench;
 
 const BG: u32 = 0xf7f7f5;
 const INK: u32 = 0x14161a;
@@ -41,21 +44,29 @@ struct Totals {
     score: f64,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Debug, Deserialize)]
 struct Merge {
     repo: String,
     number: u64,
     title: String,
     score: f64,
+    /// Lower-case search text, with one separator between each field. It is
+    /// built once, not on every key press.
+    #[serde(skip)]
+    search: String,
 }
 
 /// Everything the window needs. `data` and `error` are exclusive: a read
 /// either produces a data set or a message that says what went wrong.
+///
+/// `visible` holds indexes into `data.merges`, so a search does not copy the
+/// merge rows. Both values use `Rc`, so a redraw clones only a pointer.
 struct Tracker {
     path: String,
-    data: Option<Data>,
+    data: Option<Rc<Data>>,
     error: Option<String>,
     query: String,
+    visible: Rc<Vec<usize>>,
     search_focus: FocusHandle,
     list_scroll: UniformListScrollHandle,
 }
@@ -63,11 +74,14 @@ struct Tracker {
 impl Tracker {
     fn new(path: String, cx: &mut Context<Self>) -> Self {
         let (data, error) = Self::read(&path);
+        let data = data.map(prepare).map(Rc::new);
+        let visible = visible_for(&data, "");
         Self {
             path,
             data,
             error,
             query: String::new(),
+            visible,
             search_focus: cx.focus_handle(),
             list_scroll: UniformListScrollHandle::new(),
         }
@@ -83,10 +97,21 @@ impl Tracker {
         }
     }
 
+    fn reload(&mut self, cx: &mut Context<Self>) {
+        let (data, error) = Self::read(&self.path);
+        let data = data.map(prepare).map(Rc::new);
+        let visible = visible_for(&data, &self.query);
+        self.data = data;
+        self.visible = visible;
+        self.error = error;
+        cx.notify();
+    }
+
     /// Change the search text. The list goes back to the top and the window
     /// redraws only when the text really changed.
     fn set_query(&mut self, query: String, cx: &mut Context<Self>) {
         self.query = query;
+        self.visible = visible_for(&self.data, &self.query);
         self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
         cx.notify();
     }
@@ -187,13 +212,14 @@ impl Tracker {
 
     fn dashboard(
         &self,
-        data: &Data,
         reload: impl IntoElement,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
-        let merges = visible_merges(data, &self.query);
-        let count = merges.len();
+        let data = self.data.as_ref().expect("dashboard needs data").clone();
+        let visible = self.visible.clone();
+        let rows_data = data.clone();
+        let count = visible.len();
         let total = data.merges.len();
         let heading = if self.query.trim().is_empty() {
             "Every merge"
@@ -208,7 +234,7 @@ impl Tracker {
 
         let rows = uniform_list("all-merges", count, move |range, _, _| {
             range
-                .map(|index| merge_row(&merges[index]))
+                .map(|index| merge_row(&rows_data.merges[visible[index]]))
                 .collect::<Vec<_>>()
         })
         .track_scroll(&self.list_scroll)
@@ -314,8 +340,8 @@ impl Tracker {
 impl Render for Tracker {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let reload = reload_button(cx);
-        let body = if let Some(data) = &self.data {
-            self.dashboard(data, reload, window, cx).into_any_element()
+        let body = if self.data.is_some() {
+            self.dashboard(reload, window, cx).into_any_element()
         } else {
             error_card(
                 &self.path,
@@ -334,23 +360,53 @@ impl Render for Tracker {
     }
 }
 
+/// Build the lowercase fields and the score order once, when the file is read.
+fn prepare(mut data: Data) -> Data {
+    for merge in &mut data.merges {
+        let repo = merge.repo.to_lowercase();
+        let title = merge.title.to_lowercase();
+        // Unit separator between fields. A query with a space cannot match
+        // across the repo and title, because the separator is not a space.
+        merge.search = format!("{repo}\u{1f}{title}\u{1f}#{}", merge.number);
+    }
+    data.merges.sort_by(|a, b| b.score.total_cmp(&a.score));
+    data
+}
+
 /// Search is case-insensitive. It looks at the repository, the title, and the
 /// pull request number, so "#2312" and "2312" both work.
-fn visible_merges(data: &Data, query: &str) -> Vec<Merge> {
+///
+/// The unit separator between fields keeps the old field-by-field behaviour. A
+/// query like "project3 fix" does not match a repository ending in "project3"
+/// and a title starting with "fix".
+///
+/// The result holds indexes, not merge rows. The data is already sorted, so
+/// this only scans and collects numbers.
+fn search_indices(data: &Data, query: &str) -> Vec<usize> {
     let needle = query.trim().to_lowercase();
-    let mut merges: Vec<Merge> = data
-        .merges
+    if needle.is_empty() {
+        return (0..data.merges.len()).collect();
+    }
+    // U+001F cannot appear in a GitHub repository name or title. If a query
+    // has one, no field can contain it.
+    if needle.contains('\u{1f}') {
+        return Vec::new();
+    }
+    data.merges
         .iter()
-        .filter(|merge| {
-            needle.is_empty()
-                || merge.repo.to_lowercase().contains(&needle)
-                || merge.title.to_lowercase().contains(&needle)
-                || format!("#{}", merge.number).contains(&needle)
-        })
-        .cloned()
-        .collect();
-    merges.sort_by(|a, b| b.score.total_cmp(&a.score));
-    merges
+        .enumerate()
+        .filter(|(_, merge)| merge.search.contains(&needle))
+        .map(|(index, _)| index)
+        .collect()
+}
+
+/// The one place that builds the visible indexes for a data set and query.
+fn visible_for(data: &Option<Rc<Data>>, query: &str) -> Rc<Vec<usize>> {
+    Rc::new(
+        data.as_ref()
+            .map(|data| search_indices(data, query))
+            .unwrap_or_default(),
+    )
 }
 
 /// Each row has a fixed height, because `uniform_list` measures the first row
@@ -442,12 +498,7 @@ fn reload_button(cx: &mut Context<Tracker>) -> AnyElement {
         .bg(rgb(BLUE))
         .text_color(gpui::white())
         .child("Reload data")
-        .on_click(cx.listener(|this, _, _, cx| {
-            let (data, error) = Tracker::read(&this.path);
-            this.data = data;
-            this.error = error;
-            cx.notify();
-        }))
+        .on_click(cx.listener(|this, _, _, cx| this.reload(cx)))
         .into_any_element()
 }
 
@@ -481,6 +532,11 @@ fn data_path() -> String {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--bench") {
+        bench::run();
+        return;
+    }
+
     let path = data_path();
     application().run(move |cx: &mut App| {
         let bounds = Bounds::centered(None, size(px(1000.), px(800.)), cx);

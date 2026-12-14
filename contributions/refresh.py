@@ -180,38 +180,76 @@ def api(url, refresh=False):
 
 
 def search(query, refresh=False, warn=None):
-    """Every result of one search, page by page.
+    """Every result of one search, with later pages fetched in parallel.
 
-    Stops at the last page, at the total GitHub reports, at the 1000-result
-    search cap, or on an error (and keeps the pages it already read).
+    Page one gives the total. The remaining pages go out together, so a cold
+    read of 1000 rows costs about two round trips instead of ten. Stops at the
+    1000-result search cap. If a later page fails, it warns and keeps the pages
+    that worked.
     """
     warn = warn or (lambda message: None)
-    rows, seen, page, pages = [], set(), 1, 0
-    total = None
-    while True:
-        url = (f"https://api.github.com/search/issues?q={query}"
-               f"&per_page={PAGE_SIZE}&sort=created&order=desc&page={page}")
+
+    def page_url(page):
+        return (f"https://api.github.com/search/issues?q={query}"
+                f"&per_page={PAGE_SIZE}&sort=created&order=desc&page={page}")
+
+    def read_page(page):
         try:
-            batch = api(url, refresh)
+            return page, api(page_url(page), refresh), None
         except Exception as e:
-            warn(f"stopped at page {page}: {e}; kept {len(rows)} rows")
-            break
-        if batch.get("total_count") is not None:
-            total = batch["total_count"]  # the newest count wins mid-run
-        got = batch.get("items", [])
-        pages += 1
-        for item in got:
+            return page, None, e
+
+    pages = 0
+    first_page, first_batch, error = read_page(1)
+    if error is not None:
+        warn(f"stopped at page {first_page}: {error}; kept 0 rows")
+        return Result([], None, pages)
+    pages = 1
+
+    total = first_batch.get("total_count")
+    batches = [first_batch.get("items") or []]
+
+    if total is None:
+        # Older or unusual responses: walk forward until a short page.
+        while len(batches[-1]) == PAGE_SIZE and pages * PAGE_SIZE < MAX_SEARCH_RESULTS:
+            page, batch, error = read_page(pages + 1)
+            pages += 1
+            if error is not None:
+                warn(f"stopped at page {page}: {error}; kept {sum(map(len, batches))} rows")
+                break
+            batches.append(batch.get("items") or [])
+            if batch.get("total_count") is not None:
+                total = batch["total_count"]
+            if not batches[-1] or len(batches[-1]) < PAGE_SIZE:
+                break
+    else:
+        wanted = min(max(1, math.ceil(total / PAGE_SIZE)),
+                     MAX_SEARCH_RESULTS // PAGE_SIZE)
+        if total > MAX_SEARCH_RESULTS:
+            warn(f"GitHub returns only the first {MAX_SEARCH_RESULTS} search results; "
+                 f"requesting {min(total, MAX_SEARCH_RESULTS)} of {total} rows")
+        if wanted > 1:
+            later = range(2, wanted + 1)
+            # At most nine extra pages. One wave is faster than two, and the
+            # total number of requests does not change.
+            with ThreadPoolExecutor(max_workers=len(later)) as pool:
+                results = list(pool.map(read_page, later))
+            for page, batch, error in results:
+                pages += 1
+                if error is not None:
+                    warn(f"page {page}: {error}; skipped")
+                else:
+                    batches.append(batch.get("items") or [])
+
+    rows, seen = [], set()
+    for batch in batches:
+        for item in batch:
             key = (item["repository_url"], item["number"])
             if key not in seen:
                 seen.add(key)
                 rows.append(item)
-        if not got or len(got) < PAGE_SIZE or (total is not None and len(rows) >= total):
-            break
-        if pages * PAGE_SIZE >= MAX_SEARCH_RESULTS:
-            warn(f"GitHub returns only the first {MAX_SEARCH_RESULTS} search results; "
-                 f"read {len(rows)} of {total if total is not None else 'an unknown number of'} rows")
-            break
-        page += 1
+    if total is not None and len(rows) < min(total, MAX_SEARCH_RESULTS):
+        warn(f"read {len(rows)} of {min(total, MAX_SEARCH_RESULTS)} available rows")
     return Result(rows, total, pages)
 
 

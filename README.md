@@ -80,6 +80,17 @@ publishes `contributions/site/public`. Later runs repeat on a schedule. The
 workflow uses the built-in `GITHUB_TOKEN`; you do not need to add a secret.
 Add a license of your choice before you share the template.
 
+## Speed
+
+The tracker fetches search pages in parallel. A 10-page search with an 80 ms
+delay per page went from **804.9 ms to 165.5 ms** in the local test. That is
+4.9x faster, with the same 10 requests and the same rows.
+
+The GPUI app prepares the search text and score order once, then searches
+indexes. On 50,000 demo merges, one search went from **5.841 ms to 0.623 ms**
+in a release build. That is 9.4x faster. The full method and reproduction
+commands are in [PERFORMANCE.md](PERFORMANCE.md).
+
 ## Files
 
 | Path | What it is |
@@ -91,12 +102,20 @@ Add a license of your choice before you share the template.
 | `contributions/site/public/` | the dashboard and its `data.json` |
 | `contributions/site/manifest.json`, `worker.js` | Freebuff preview wrapper; GitHub Pages does not use it |
 | `contributions/test_tracker.py` | tests with a fake API; no network |
+| `contributions/bench.py` | speed test for details and search pages |
+| `PERFORMANCE.md` | measured before and after numbers |
 | `.github/workflows/refresh.yml` | daily refresh and Pages deploy |
 
 Run the tests with:
 
 ```sh
 cd contributions && python3 test_tracker.py
+```
+
+Run the speed test with:
+
+```sh
+cd contributions && python3 bench.py
 ```
 
 ## Limits
@@ -114,4 +133,6 @@ cd contributions && python3 test_tracker.py
 `gpui-merge-tracker/` is a native desktop version, built as a step-by-step
 "make your first app" tutorial. It reads the same `data.json` and renders it
 with GPUI, the GPU-accelerated UI framework behind Zed. Start at
-[gpui-merge-tracker/README.md](gpui-merge-tracker/README.md).
+[gpui-merge-tracker/README.md](gpui-merge-tracker/README.md). To print the
+search benchmark, run
+`cd gpui-merge-tracker && cargo run --release -- --bench`.

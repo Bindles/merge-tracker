@@ -649,7 +649,8 @@ fill. Add `.gap_6()` to keep the sections apart. The full code also shows a
 special message when the data file has no merges at all.
 
 The full dashboard method is in [`src/main.rs`](src/main.rs). It is the same
-code from steps 6 to 8, in one place.
+code from steps 6 to 8, in one place. This version is correct. Step 10 makes
+the search fast for large data sets.
 
 ## Step 9: make the Reload button work
 
@@ -689,7 +690,201 @@ with the new data, and the search box keeps the text that you typed.
 `.id()` changes the type from `Div` to `Stateful<Div>`, so the function returns
 `AnyElement` through `.into_any_element()`.
 
-## Step 10: run it
+## Step 10: make the search fast
+
+The first version searches well, but it does extra work on every redraw. For
+each query it lowercases every repository and title, copies every match, and
+sorts all matches again. The list is small here, but a real account can have
+thousands of rows.
+
+The finished app prepares the data once, then searches numbers (indexes)
+instead of merge rows. The behaviour is the same: the benchmark checks that
+both paths find the same rows.
+
+First, add a search field to `Merge` and build it when the file is read:
+
+```rust
+#[derive(Debug, Deserialize)]
+struct Merge {
+    repo: String,
+    number: u64,
+    title: String,
+    score: f64,
+    #[serde(skip)]
+    search: String,
+}
+
+/// Build the search text and score order once, when the file is read.
+fn prepare(mut data: Data) -> Data {
+    for merge in &mut data.merges {
+        let repo = merge.repo.to_lowercase();
+        let title = merge.title.to_lowercase();
+        // Unit separator between fields. A query with a space cannot match
+        // across the repo and title, because the separator is not a space.
+        merge.search = format!("{repo}\u{1f}{title}\u{1f}#{}", merge.number);
+    }
+    data.merges.sort_by(|a, b| b.score.total_cmp(&a.score));
+    data
+}
+```
+
+`#[serde(skip)]` fills `search` with an empty string. `prepare` fills it after
+the JSON is read. `"#2312"` and `"2312"` still match because the number is in
+the search text. The unit separator keeps the old field-by-field behavior, so
+`"project3 fix"` cannot match across the repository and the title.
+
+Next, return indexes instead of copied rows:
+
+```rust
+fn search_indices(data: &Data, query: &str) -> Vec<usize> {
+    let needle = query.trim().to_lowercase();
+    if needle.is_empty() {
+        return (0..data.merges.len()).collect();
+    }
+    if needle.contains('\u{1f}') {
+        return Vec::new();
+    }
+    data.merges
+        .iter()
+        .enumerate()
+        .filter(|(_, merge)| merge.search.contains(&needle))
+        .map(|(index, _)| index)
+        .collect()
+}
+```
+
+A `usize` is a number that indexes into a vector. The data is already sorted,
+so this scan does not sort. An empty query returns every index.
+
+Now store the data behind a shared pointer, and keep the indexes in the state:
+
+```rust
+use std::rc::Rc;
+
+struct Tracker {
+    path: String,
+    data: Option<Rc<Data>>,
+    error: Option<String>,
+    query: String,
+    visible: Rc<Vec<usize>>,
+    search_focus: FocusHandle,
+    list_scroll: UniformListScrollHandle,
+}
+```
+
+`Rc<T>` is a reference-counted pointer. A clone of an `Rc` is one small
+counter change, not a copy of the data. The list closure can own both `Rc`
+values, so a redraw copies two pointers, not every merge.
+
+A small helper builds the visible indexes in one place:
+
+```rust
+fn visible_for(data: &Option<Rc<Data>>, query: &str) -> Rc<Vec<usize>> {
+    Rc::new(
+        data.as_ref()
+            .map(|data| search_indices(data, query))
+            .unwrap_or_default(),
+    )
+}
+```
+
+`new` and `reload` call `prepare`; all three methods call `visible_for`:
+
+```rust
+fn new(path: String, cx: &mut Context<Self>) -> Self {
+    let (data, error) = Self::read(&path);
+    let data = data.map(prepare).map(Rc::new);
+    let visible = visible_for(&data, "");
+    Self {
+        path,
+        data,
+        error,
+        query: String::new(),
+        visible,
+        search_focus: cx.focus_handle(),
+        list_scroll: UniformListScrollHandle::new(),
+    }
+}
+
+fn set_query(&mut self, query: String, cx: &mut Context<Self>) {
+    self.query = query;
+    self.visible = visible_for(&self.data, &self.query);
+    self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
+    cx.notify();
+}
+
+fn reload(&mut self, cx: &mut Context<Self>) {
+    let (data, error) = Self::read(&self.path);
+    let data = data.map(prepare).map(Rc::new);
+    let visible = visible_for(&data, &self.query);
+    self.data = data;
+    self.visible = visible;
+    self.error = error;
+    cx.notify();
+}
+```
+
+The Reload button now calls `this.reload(cx)`, so a reload also prepares the
+new data and applies the current search.
+
+`dashboard` uses the cached indexes in the list:
+
+```rust
+let data = self.data.as_ref().expect("dashboard needs data").clone();
+let visible = self.visible.clone();
+let rows_data = data.clone();
+let count = visible.len();
+
+let rows = uniform_list("all-merges", count, move |range, _, _| {
+    range
+        .map(|index| merge_row(&rows_data.merges[visible[index]]))
+        .collect::<Vec<_>>()
+})
+.track_scroll(&self.list_scroll)
+.h_full();
+```
+
+The closure builds only the visible rows. It reads each merge by index and
+copies only the ten or so rows that are on screen.
+
+### The measured result
+
+These numbers come from a release build on 50,000 generated demo merges, over
+110 searches. They are the search code, not GPU frame time.
+
+| | Time per search | Searches per second |
+| --- | ---: | ---: |
+| old: copy and sort every match | 5.841 ms | 171 |
+| new: prepared indexes | 0.623 ms | 1,605 |
+
+That is **9.4x faster**. Preparing the 50,000 rows costs 11.7 ms once, when
+the file is read. On the real 32-merge demo file, one search takes **0.29
+microseconds** (0.00029 ms), and parsing plus preparing the file takes 0.08 ms.
+
+Run the same test on your machine:
+
+```sh
+cargo run --release -- --bench
+```
+
+The app also uses a release profile that makes the binary smaller:
+
+```toml
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+```
+
+On this machine, the release binary went from 17 MB to **11 MB**. This is a
+size result, not a measured startup time. The benchmark above measures search
+only. The benchmark code is in [`src/bench.rs`](src/bench.rs); it is not part
+of the window.
+
+See [`../PERFORMANCE.md`](../PERFORMANCE.md) for the full method and the page
+fetch numbers for the web tracker.
+
+## Step 11: run it
 
 ```sh
 cd gpui-merge-tracker
@@ -705,7 +900,8 @@ Run `python3 contributions/refresh.py` from the repository root, then press
 **Reload data**. The totals and the list update, and your search text stays.
 
 For a release build, use `cargo run --release`. Release builds are faster
-after a longer first compile.
+after a longer first compile. To print the benchmark numbers, run
+`cargo run --release -- --bench`.
 
 To use another file:
 
@@ -727,6 +923,8 @@ cargo run -- ../contributions/site/public/data.json
 | `on_key_down` | reads typed characters and Backspace |
 | `uniform_list` | builds only the visible merge rows |
 | `UniformListScrollHandle` | resets the list to the top when the search changes |
+| `Rc<Data>` and `Rc<Vec<usize>>` | share data and indexes without copying rows |
+| `prepare` | builds search text and score order once |
 
 GPUI keeps the entity alive and rebuilds only the changed window. The element
 tree is cheap to build; the GPU does the painting.
@@ -762,6 +960,7 @@ little room for rows.
 
 ## Next steps
 
+- Run `cargo run --release -- --bench` on your machine and compare the numbers.
 - Add the arrow keys to move through the search results.
 - Open a merge in the browser when you click its row.
 - Add a choice between score order and merge date order.
