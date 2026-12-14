@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Bindles — merged work</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#14161a;--dim:#6b7280;--line:#e5e7eb;--blue:#2563eb;--teal:#0f766e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:40px 20px 72px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+.lede{margin:0;color:var(--dim);max-width:60ch}
+.stale{margin:14px 0 0;font-size:13px;color:var(--teal)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:28px 0 24px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.stat b{display:block;font-size:26px;line-height:1.15;letter-spacing:-.01em}
+.stat span{color:var(--dim);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 16px;font-weight:600}
+.chart{margin-bottom:24px}
+.chart svg{display:block;width:100%;height:auto}
+.axis{stroke:var(--line);stroke-width:1}
+.axis-label{fill:var(--dim);font-size:11px}
+.area{fill:rgba(37,99,235,.10)}
+.line{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
+.dot{fill:var(--blue)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.repo{display:grid;grid-template-columns:minmax(158px,1.1fr) 2fr auto;gap:12px;align-items:center;padding:5px 0;font-size:13px}
+.repo a{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repo a:hover{color:var(--blue)}
+.rack{background:#eef0f2;border-radius:4px;height:8px;overflow:hidden}
+.rack i{display:block;height:100%;background:var(--blue)}
+.repo .n{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.best{display:flex;flex-direction:column;gap:10px}
+.best-row{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:baseline;font-size:13px}
+.best-row .rank{color:var(--dim);font-variant-numeric:tabular-nums}
+.best-row a{color:var(--ink);text-decoration:none}
+.best-row a:hover{color:var(--blue)}
+.best-row .meta{color:var(--dim);font-size:12px;display:block}
+.best-row .score{font-variant-numeric:tabular-nums;font-weight:600}
+.filter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line);background:var(--card);border-radius:999px;cursor:pointer;color:var(--ink)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+input{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:200px;margin-left:auto}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);cursor:pointer;white-space:nowrap;user-select:none;padding-bottom:8px}
+table.plain th{cursor:default}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:nth-child(1),td:nth-child(4){white-space:nowrap}
+a{color:var(--blue)}
+tbody a{text-decoration:none}
+tbody a:hover{text-decoration:underline}
+.sbar{display:inline-block;width:52px;height:6px;background:#eef0f2;border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:7px}
+.sbar i{display:block;height:100%;background:var(--teal)}
+.tier{font-size:11px;color:var(--dim)}
+footer{margin-top:32px;color:var(--dim);font-size:12.5px;line-height:1.6}
+footer code{background:#eef0f2;padding:1px 5px;border-radius:4px;font-size:12px}
+.err{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:#b91c1c}
+@media (max-width:760px){.split{grid-template-columns:1fr}h1{font-size:28px}input{margin-left:0;min-width:0;flex:1}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Open source progress</div>
+  <h1>Bindles</h1>
+  <p class="lede" id="lede">Loading the merged work…</p>
+  <p class="stale" id="live" hidden></p>
+  <p class="stale" id="partial" hidden></p>
+
+  <div id="app"></div>
+
+  <footer>
+    <p>Score is out of 100: size of the change 40%, stars of the repo 25%,
+    files touched 10%, discussion 10%, code against docs 15%. A bigger number means
+    a bigger change in a bigger repo, not a better piece of work.</p>
+    <p>A merge that a later commit reverted scores 0, so the total only counts work
+    that is still in the default branch. The check reads each repo's git log for
+    revert commits.</p>
+    <p id="built"></p>
+  </footer>
+</main>
+<script>
+const fmt = n => (n == null ? "?" : n.toLocaleString());
+const day = iso => new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short"});
+let DATA = null;
+let pick = null, query = "", sort = {k: "score", dir: -1};
+
+fetch("data.json", {cache: "no-store"})
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(d => { DATA = d; draw(); })
+  .catch(e => {
+    document.getElementById("app").innerHTML =
+      '<p class="err">Could not read data.json: ' + e.message + "</p>";
+    document.getElementById("lede").textContent = "";
+  });
+
+function draw() {
+  const d = DATA, rows = d.merges, t = d.totals;
+  const repos = [...new Set(rows.map(r => r.repo))];
+
+  const week = new Date(d.generated_at).getTime() - 7 * 864e5;
+  const recent = rows.filter(r => r.merged_at && new Date(r.merged_at).getTime() >= week).length;
+
+  document.getElementById("lede").textContent =
+    fmt(t.merges) + " pull requests merged in " + repos.length +
+    " repos, " + fmt(t.lines) + " lines changed, and " + fmt(t.closed) +
+    " closed without a merge. Both lists are below.";
+
+  const gaps = [];
+  if (t.search_complete === false) {
+    gaps.push(fmt(t.merges) + " of " + fmt(t.search_total) + " merges were read");
+  }
+  if (t.details_complete === false) {
+    gaps.push("some merges are missing line or file counts");
+  }
+  if (t.closed_complete === false) {
+    gaps.push(fmt(t.closed) + " of " + fmt(t.closed_total) + " closed pull requests were read");
+  }
+  if (gaps.length) {
+    const el = document.getElementById("partial");
+    el.hidden = false;
+    el.textContent = "This page is incomplete: " + gaps.join(", ") + ".";
+  }
+
+  document.getElementById("app").innerHTML = `
+    <div class="stats">
+      ${stat(t.merges, "merged pull requests")}
+      ${stat(repos.length, "repos")}
+      ${stat(fmt(t.lines), "lines changed")}
+      ${stat(fmt(t.files), "files touched")}
+      ${stat(recent, "in the last 7 days")}
+      ${stat(fmt(t.closed), "closed without a merge")}
+      ${stat(fmt(t.reverted ?? 0), "reverted later")}
+    </div>
+    <div class="card chart">
+      <h2>Merges over time</h2>
+      ${chart(rows)}
+    </div>
+    <div class="split">
+      <div class="card">
+        <h2>Where they landed</h2>
+        ${repoBars(rows, repos)}
+      </div>
+      <div class="card">
+        <h2>Biggest merges</h2>
+        ${best(rows)}
+      </div>
+    </div>
+    <div class="card">
+      <h2>Every merge</h2>
+      <div class="filter">
+        <span id="chips"></span>
+        <input id="q" placeholder="Filter title or repo" aria-label="Filter">
+      </div>
+      <div class="tablewrap">
+        <table id="mtable">
+          <thead><tr>
+            <th data-k="repo">Repo</th>
+            <th data-k="number" class="num">PR</th>
+            <th data-k="title">Title</th>
+            <th data-k="merged_at">Merged</th>
+            <th data-k="lines" class="num">+/-</th>
+            <th data-k="files" class="num">Files</th>
+            <th data-k="score" class="num">Score</th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Closed without merging</h2>
+      <div class="filter">
+        <input id="qc" placeholder="Filter closed pull requests" aria-label="Filter closed">
+      </div>
+      <div class="tablewrap">
+        <table class="plain">
+          <thead><tr>
+            <th>Repo</th>
+            <th class="num">PR</th>
+            <th>Title</th>
+            <th>Closed</th>
+            <th class="num">Comments</th>
+          </tr></thead>
+          <tbody id="tc"></tbody>
+        </table>
+      </div>
+    </div>`;
+
+  document.getElementById("built").textContent =
+    "Data built " + d.generated_at.slice(0, 16).replace("T", " ") +
+    " UTC from the GitHub API. Rebuild with contributions/refresh.py.";
+
+  document.getElementById("chips").innerHTML =
+    '<button data-r="" class="on">All</button>' +
+    repos.map(r => '<button data-r="' + r + '">' + r.split("/")[1] + "</button>").join("");
+
+  document.getElementById("chips").addEventListener("click", e => {
+    const b = e.target.closest("button[data-r]");
+    if (!b) return;
+    pick = b.dataset.r || null;
+    document.querySelectorAll("#chips button").forEach(x => x.classList.toggle("on", x === b));
+    table(rows);
+  });
+  document.getElementById("q").addEventListener("input", e => {
+    query = e.target.value.toLowerCase();
+    table(rows);
+  });
+  document.querySelectorAll("#mtable thead th").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.k;
+    sort = {k, dir: sort.k === k ? -sort.dir : (k === "title" || k === "repo" ? 1 : -1)};
+    table(rows);
+  }));
+
+  table(rows);
+
+  const closed = d.closed || [];
+  const paintClosed = q => {
+    const list = closed.filter(r => !q || (r.title + " " + r.repo).toLowerCase().includes(q));
+    document.getElementById("tc").innerHTML = list.length ? list.map(r =>
+      "<tr><td>" + esc(r.repo) + '</td><td class="num"><a href="' + r.url +
+      '" target="_blank" rel="noreferrer">#' + r.number + "</a></td><td>" + esc(r.title) +
+      "</td><td>" + (r.closed_at || "").slice(0, 10) + '</td><td class="num">' +
+      (r.comments ?? 0) + "</td></tr>").join("")
+      : '<tr><td colspan="5" style="color:var(--dim);padding:24px;text-align:center">None.</td></tr>';
+  };
+  paintClosed("");
+  document.getElementById("qc").addEventListener("input", e => paintClosed(e.target.value.toLowerCase()));
+  liveCount(t.merges);
+}
+
+const stat = (v, label) => '<div class="stat"><b>' + v + "</b><span>" + label + "</span></div>";
+
+function chart(rows) {
+  const pts = rows.filter(r => r.merged_at)
+    .sort((a, b) => new Date(a.merged_at) - new Date(b.merged_at))
+    .map((r, i) => ({t: new Date(r.merged_at).getTime(), n: i + 1}));
+  if (!pts.length) return '<p class="axis-label">No dated merges.</p>';
+
+  const W = 1000, H = 260, L = 44, R = 16, T = 16, B = 28;
+  const maxT = pts[pts.length - 1].t, minT = pts[0].t;
+  const maxN = pts.length;
+  const x = t => L + (maxT === minT ? (W - L - R) : ((t - minT) / (maxT - minT)) * (W - L - R));
+  const y = n => T + (1 - n / maxN) * (H - T - B);
+
+  let line = "M " + x(minT) + " " + y(0);
+  pts.forEach(p => { line += " H " + x(p.t) + " V " + y(p.n); });
+  const area = line + " L " + x(maxT) + " " + y(0) + " Z";
+
+  let grid = "", labels = "";
+  for (let i = 0; i <= 3; i++) {
+    const v = Math.round((maxN * i) / 3);
+    grid += '<line class="axis" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/>';
+    labels += '<text class="axis-label" x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+  }
+  const mid = minT + (maxT - minT) / 2;
+  const ticks = [minT, mid, maxT].map((t, i) =>
+    '<text class="axis-label" x="' + x(t) + '" y="' + (H - 6) + '" text-anchor="' +
+    (i === 0 ? "start" : i === 2 ? "end" : "middle") + '">' + day(t) + "</text>").join("");
+
+  return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Cumulative merges by date">' +
+    grid + labels +
+    '<path class="area" d="' + area + '"/>' +
+    '<path class="line" d="' + line + '"/>' +
+    '<circle class="dot" cx="' + x(maxT) + '" cy="' + y(maxN) + '" r="4"/>' +
+    '<text class="axis-label" x="' + (x(maxT) - 10) + '" y="' + (y(maxN) - 10) + '" text-anchor="end">' +
+    maxN + " merged</text>" + ticks + "</svg>";
+}
+
+function repoBars(rows, repos) {
+  const groups = repos.map(r => ({repo: r, rs: rows.filter(x => x.repo === r)}));
+  groups.sort((a, b) => sum(b.rs) - sum(a.rs));
+  const peak = Math.max(...groups.map(g => sum(g.rs)));
+  return groups.map(g =>
+    '<div class="repo"><a href="https://github.com/' + g.repo + '" target="_blank" rel="noreferrer">' +
+    g.repo + '</a><div class="rack"><i style="width:' + (sum(g.rs) / peak) * 100 + '%"></i></div>' +
+    '<span class="n">' + g.rs.length + " · " + Math.round(sum(g.rs)) + "</span></div>").join("");
+}
+const sum = rs => rs.reduce((s, r) => s + r.score, 0);
+
+function best(rows) {
+  const pick = [...rows].sort((a, b) => b.score - a.score).slice(0, 5);
+  return '<div class="best">' + pick.map((r, i) =>
+    '<div class="best-row"><span class="rank">' + (i + 1) + "</span><span>" +
+    '<a href="' + r.url + '" target="_blank" rel="noreferrer">' + esc(r.title) + "</a>" +
+    '<span class="meta">' + r.repo + " · +" + r.additions + " / −" + r.deletions + "</span></span>" +
+    '<span class="score">' + r.score + "</span></div>").join("") + "</div>";
+}
+
+function table(rows) {
+  const val = (r, k) => k === "lines" ? (r.additions || 0) + (r.deletions || 0) : (r[k] ?? "");
+  let list = rows.filter(r => (!pick || r.repo === pick) &&
+    (!query || (r.title + " " + r.repo).toLowerCase().includes(query)));
+  list = [...list].sort((a, b) => {
+    const x = val(a, sort.k), y = val(b, sort.k);
+    return x === y ? 0 : (x < y ? -1 : 1) * sort.dir;
+  });
+  document.getElementById("tb").innerHTML = list.length ? list.map(r =>
+    "<tr><td>" + r.repo + '</td><td class="num"><a href="' + r.url + '" target="_blank" rel="noreferrer">#' +
+    r.number + "</a></td><td>" + esc(r.title) + "</td><td>" + (r.merged_at || "").slice(0, 10) +
+    '</td><td class="num">' + (r.additions == null ? "?" : "+" + r.additions + " / −" + r.deletions) +
+    '</td><td class="num">' + (r.files ?? "?") + '</td><td class="num"><span class="sbar"><i style="width:' +
+    r.score + '%"></i></span>' + r.score + ' <span class="tier">' + r.tier + "</span></td></tr>").join("")
+    : '<tr><td colspan="7" style="color:var(--dim);padding:24px;text-align:center">No merge matches.</td></tr>';
+}
+
+function liveCount(snapshot) {
+  // One search request; it only tells you when the page is behind GitHub.
+  fetch("https://api.github.com/search/issues?q=author:Bindles+is:pr+is:merged&per_page=1")
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d || typeof d.total_count !== "number" || d.total_count === snapshot) return;
+      const el = document.getElementById("live");
+      el.hidden = false;
+      el.textContent = "GitHub now reports " + d.total_count + " merged pull requests. " +
+        "This page was built with " + snapshot + ". Run contributions/refresh.py to update it.";
+    })
+    .catch(() => {});
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+}
+</script>
+</body>
+</html>

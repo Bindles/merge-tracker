@@ -1,0 +1,13 @@
+# Generated tracker data
+contributions/cache/
+contributions/repos/
+__pycache__/
+*.pyc
+
+# Scratch checkouts used to inspect laravel/rust
+probe/
+ref/
+upstream/
+
+# Local secrets
+.env

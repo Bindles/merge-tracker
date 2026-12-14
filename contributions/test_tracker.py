@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""Tests for refresh.py. Run: python3 test_tracker.py
+
+They use a fake API and one temporary git repo, so they make no network calls
+and never touch the cache or the real data.
+"""
+
+import importlib.util
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+_spec = importlib.util.spec_from_file_location("refresh", HERE / "refresh.py")
+refresh = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(refresh)
+
+
+def fake_api(pages, total):
+    """A fake GitHub: pages maps a page number to how many results it holds."""
+    def fake(url, refresh_flag=False):
+        if "search/issues" in url:
+            n = int(url.rsplit("page=", 1)[1])
+            start = sum(got for page, got in pages.items() if page < n)
+            return {"total_count": total, "items": [
+                {"repository_url": "https://api.github.com/repos/o/r",
+                 "number": start + i + 1, "title": "fix: thing", "body": "",
+                 "html_url": "x", "created_at": "2026-12-01T00:00:00Z",
+                 "pull_request": {"merged_at": "2026-12-02T00:00:00Z"}, "comments": 0}
+                for i in range(pages.get(n, 0))]}
+        if "/pulls/" in url:
+            return {"additions": 10, "deletions": 2, "changed_files": 1, "commits": 1,
+                    "comments": 0, "merge_commit_sha": "abc",
+                    "merged_at": "2026-12-02T00:00:00Z"}
+        return {"stargazers_count": 100, "language": "Rust", "forks_count": 5}
+    return fake
+
+
+def run(pages, total, api=None):
+    warnings = []
+    refresh.api = api or fake_api(pages, total)
+    got = refresh.collect_merged(False, warn=warnings.append)
+    return got.rows, got.total, got.pages, warnings
+
+
+def test_one_page():
+    rows, total, pages, warnings = run({1: 32}, 32)
+    assert (len(rows), total, pages) == (32, 32, 1)
+    assert warnings == []
+    print("one page: 32 rows over 1 page")
+
+
+def test_three_pages():
+    rows, total, pages, warnings = run({1: 100, 2: 100, 3: 50}, 250)
+    assert (len(rows), total, pages) == (250, 250, 3)
+    assert len({r["number"] for r in rows}) == 250
+    assert warnings == []
+    print("three pages: 250 rows over 3 pages")
+
+
+def test_exact_pages():
+    rows, total, pages, warnings = run({1: 100, 2: 100}, 200)
+    assert (len(rows), total, pages) == (200, 200, 2)
+    assert warnings == []
+    print("exact pages: 200 rows over 2 pages")
+
+
+def test_duplicates():
+    base = fake_api({1: 100, 2: 100}, 150)
+
+    def doubling(url, refresh_flag=False):
+        batch = base(url, refresh_flag)
+        if "search/issues" in url and "page=2" in url:
+            batch["items"] = base(url.replace("page=2", "page=1"), refresh_flag)["items"][:50] \
+                + batch["items"][:50]
+        return batch
+
+    rows, total, pages, warnings = run(None, 150, api=doubling)
+    assert len(rows) == 150, len(rows)
+    assert len({r["number"] for r in rows}) == 150
+    print("duplicates: repeated rows are dropped")
+
+
+def test_parallel_matches_serial():
+    refresh.api = fake_api({1: 60}, 60)
+    serial = refresh.collect_merged(False, jobs=1).rows
+    refresh.api = fake_api({1: 60}, 60)
+    parallel = refresh.collect_merged(False, jobs=8).rows
+    key = lambda rows: [(r["repo"], r["number"], r["score"]) for r in rows]
+    assert len(serial) == 60 == len(parallel)
+    assert key(serial) == key(parallel)
+    print("parallel: 8 jobs match 1 job")
+
+
+def test_closed():
+    refresh.api = fake_api({1: 5}, 5)
+    got = refresh.collect_closed(False)
+    assert (len(got.rows), got.total, got.pages) == (5, 5, 1)
+    assert all(r.get("closed_at") is None or r["closed_at"] for r in got.rows)
+    assert got.rows == sorted(got.rows, key=lambda r: r["closed_at"] or "", reverse=True)
+    print("closed: 5 closed pull requests, newest first")
+
+
+def test_reverts():
+    rows = [
+        {"repo": "o/r", "number": 1, "title": "fix: one", "merged_at": "2026-12-01T00:00:00Z",
+         "merge_commit": "aaaa1111", "score": 50.0, "tier": "large"},
+        {"repo": "o/r", "number": 2, "title": "fix: two", "merged_at": "2026-12-01T00:00:00Z",
+         "merge_commit": "bbbb2222", "score": 40.0, "tier": "medium"},
+        {"repo": "o/r", "number": 3, "title": "fix: three", "merged_at": "2026-12-01T00:00:00Z",
+         "merge_commit": "cccc3333", "score": 30.0, "tier": "small"},
+        {"repo": "o/r", "number": 4, "title": "fix: four", "merged_at": "2026-12-01T00:00:00Z",
+         "merge_commit": "dddd4444", "score": 20.0, "tier": "small"},
+    ]
+    commits = [
+        {"sha": "d1", "date": "2026-12-02T00:00:00Z",
+         "message": 'Revert "fix: one"\n\nThis reverts commit aaaa1111.'},
+        {"sha": "d2", "date": "2026-12-03T00:00:00Z",
+         "message": "Back out o/r#2\n\nReverts o/r#2"},
+        {"sha": "d3", "date": "2026-12-04T00:00:00Z",
+         "message": "Note about the revert policy"},
+        {"sha": "d4", "date": "2026-11-01T00:00:00Z",
+         "message": 'Revert "fix: four"'},
+    ]
+    marks = refresh.match_reverts(commits, rows, "o/r")
+    assert set(marks) == {("o/r", 1), ("o/r", 2)}, marks
+    refresh.apply_reverts(rows, marks)
+    assert (rows[0]["score"], rows[0]["tier"], rows[0]["reverted"]) == (0.0, "reverted", True)
+    assert rows[1]["score"] == 0.0 and rows[1]["reverted"] is True
+    assert rows[2]["reverted"] is False and rows[2]["score"] == 30.0
+    assert rows[3]["reverted"] is False and rows[3]["score"] == 20.0
+    print("reverts: title, PR number, sha, and the date guard")
+
+
+def test_reverts_squash_and_reapply():
+    rows = [
+        {"repo": "o/r", "number": 5, "title": "Keep job tests in a file Cargo runs",
+         "merged_at": "2026-12-01T00:00:00Z", "merge_commit": "e5", "score": 60.0, "tier": "large"},
+        {"repo": "o/r", "number": 6, "title": "fix: six",
+         "merged_at": "2026-12-01T00:00:00Z", "merge_commit": "e6", "score": 60.0, "tier": "large"},
+        {"repo": "o/r", "number": 7, "title": "fix: seven",
+         "merged_at": "2026-12-01T00:00:00Z", "merge_commit": "e7", "score": 60.0, "tier": "large"},
+    ]
+    commits = [
+        {"sha": "r5", "date": "2026-12-02T00:00:00Z",
+         "message": 'Revert "Keep job tests in a file Cargo runs (#5)"'},
+        {"sha": "r6", "date": "2026-12-02T00:00:00Z", "message": 'Revert "fix: six (#6)"'},
+        {"sha": "p6", "date": "2026-12-03T00:00:00Z", "message": 'Reapply "fix: six (#6)"'},
+        {"sha": "p7", "date": "2026-12-02T00:00:00Z", "message": 'Reapply "fix: seven (#7)"'},
+        {"sha": "r7", "date": "2026-12-03T00:00:00Z", "message": 'Revert "fix: seven (#7)"'},
+    ]
+    marks = refresh.match_reverts(commits, rows, "o/r")
+    assert set(marks) == {("o/r", 5), ("o/r", 7)}, marks
+    refresh.apply_reverts(rows, marks)
+    assert rows[0]["score"] == 0.0 and rows[0]["reverted"] is True
+    assert rows[1]["reverted"] is False and rows[1]["score"] == 60.0
+    assert rows[2]["reverted"] is True
+    print("reverts: squash subject, reapply clears, later revert wins")
+
+
+def test_reverts_from_git():
+    with tempfile.TemporaryDirectory() as tmp:
+        run_git = lambda *args: subprocess.run(["git", "-C", tmp, *args],
+                                               check=True, capture_output=True, text=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", tmp], check=True)
+        run_git("config", "user.email", "t@example.com")
+        run_git("config", "user.name", "t")
+        path = Path(tmp) / "f"
+        path.write_text("a")
+        run_git("add", "f")
+        run_git("commit", "-qm", "Keep job tests in a file Cargo runs (#205)")
+        sha = run_git("rev-parse", "HEAD").stdout.strip()
+        path.write_text("b")
+        run_git("commit", "-qam", 'Revert "Keep job tests in a file Cargo runs (#205)"')
+
+        rows = [{"repo": "o/r", "number": 205, "title": "Keep job tests in a file Cargo runs",
+                 "merged_at": "2000-01-01T00:00:00Z", "merge_commit": sha,
+                 "score": 60.0, "tier": "large"}]
+        commits = list(refresh.revert_commits(tmp))
+        assert len(commits) == 1, commits
+        marks = refresh.match_reverts(commits, rows, "o/r")
+        assert ("o/r", 205) in marks, marks
+        refresh.apply_reverts(rows, marks)
+        assert rows[0]["score"] == 0.0 and rows[0]["score_before_revert"] == 60.0
+    print("reverts from git: real repo, squash-style subject")
+
+
+def test_detail_failure_keeps_last_values():
+    base = fake_api({1: 3}, 3)
+
+    def broken(url, refresh_flag=False):
+        if "/pulls/" in url:
+            raise RuntimeError("boom")
+        return base(url, refresh_flag)
+
+    refresh.api = broken
+    previous = {("o/r", 2): {"additions": 50, "deletions": 5, "files": 2, "commits": 3,
+                             "review_comments": 1, "merge_commit": "abc"}}
+    got = refresh.collect_merged(False, previous=previous)
+    row = [r for r in got.rows if r["number"] == 2][0]
+    assert (row["additions"], row["deletions"], row["files"]) == (50, 5, 2)
+    assert any("kept the last values" in note for note in got.notes)
+    print("detail failure: keeps the last values")
+
+
+def test_build_doc():
+    rows = [{"repo": "o/r", "number": 1, "additions": 10, "deletions": 2, "files": 1,
+             "score": 30.0, "reverted": False}]
+    merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+    closed = refresh.Result([{"repo": "o/r"}], 1, 1)
+    doc = refresh.build_doc(merged, closed)
+    totals = doc["totals"]
+    assert totals["merges"] == 1 and totals["closed"] == 1 and totals["lines"] == 12
+    assert totals["score"] == 30.0 and totals["reverted"] == 0
+    assert totals["search_complete"] and totals["details_complete"] and totals["closed_complete"]
+    assert set(doc) == {"author", "generated_at", "weights", "reference_points",
+                        "totals", "repos", "merges", "closed"}
+    print("build_doc: totals and keys")
+
+
+def test_write_md():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = refresh.HERE
+        refresh.HERE = Path(tmp)
+        try:
+            rows = [{"repo": "o/r", "number": 1, "title": "fix: one", "url": "u",
+                     "merged_at": "2026-12-01T00:00:00Z", "additions": 10, "deletions": 2,
+                     "files": 1, "score": 30.0, "repo_stars": 5, "reverted": False}]
+            merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+            closed = refresh.Result([{"repo": "o/r", "number": 2, "title": "old",
+                                      "url": "u2", "closed_at": "2026-12-02T00:00:00Z",
+                                      "comments": 1}], 1, 1)
+            refresh.write_md(refresh.build_doc(merged, closed))
+            text = (Path(tmp) / "MERGES.md").read_text()
+            assert "# Merge map" in text
+            assert "## Closed without a merge" in text
+            assert "| `o/r` | 1 |" in text
+        finally:
+            refresh.HERE = saved
+    print("write_md: sections written")
+
+
+def test_main_stops_when_read_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved, saved_collect = refresh.HERE, refresh.collect_merged
+        refresh.HERE = Path(tmp)
+        (Path(tmp) / "merges.json").write_text(
+            '{"totals": {"closed_total": 0}, "merges": [], "closed": []}')
+        before = (Path(tmp) / "merges.json").read_text()
+        refresh.collect_merged = lambda *args, **kwargs: refresh.Merged(rows=[], total=None, pages=0)
+        try:
+            sys.argv = ["refresh.py"]
+            code = refresh.main()
+        finally:
+            refresh.collect_merged = saved_collect
+            refresh.HERE = saved
+        assert code == 1
+        assert (Path(tmp) / "merges.json").read_text() == before
+    print("main: stops and writes nothing when the read fails")
+
+
+def test_search_cap():
+    pages = {i: 100 for i in range(1, 16)}
+    rows, total, pages_read, warnings = run(pages, 1500)
+    assert total == 1500
+    assert len(rows) == 1000, len(rows)
+    assert pages_read == 10, pages_read
+    assert warnings and "first 1000" in warnings[0]
+    print("search cap: stops at 1000 rows and warns")
+
+
+def test_all_pages_fail():
+    def broken(url, refresh_flag=False):
+        raise RuntimeError("rate limit reached")
+
+    rows, total, pages, warnings = run(None, None, api=broken)
+    assert (rows, total, pages) == ([], None, 0)
+    assert warnings and "rate limit" in warnings[0]
+    print("total failure: no rows, no total, warns")
+
+
+def test_page_error():
+    base = fake_api({1: 100, 2: 100}, 250)
+
+    def broken(url, refresh_flag=False):
+        if "search/issues" in url and "page=2" in url:
+            raise RuntimeError("rate limit reached")
+        return base(url, refresh_flag)
+
+    rows, total, pages, warnings = run(None, 250, api=broken)
+    assert (len(rows), total, pages) == (100, 250, 1)
+    assert warnings and "rate limit" in warnings[0]
+    print("page error: keeps page 1 and warns")
+
+
+if __name__ == "__main__":
+    test_one_page()
+    test_three_pages()
+    test_exact_pages()
+    test_duplicates()
+    test_parallel_matches_serial()
+    test_closed()
+    test_reverts()
+    test_reverts_squash_and_reapply()
+    test_reverts_from_git()
+    test_detail_failure_keeps_last_values()
+    test_build_doc()
+    test_write_md()
+    test_main_stops_when_read_fails()
+    test_search_cap()
+    test_all_pages_fail()
+    test_page_error()
+    print("all tracker tests passed")
