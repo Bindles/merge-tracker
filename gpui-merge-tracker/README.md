@@ -1,11 +1,13 @@
 # Make your first app with Rust and GPUI
 
 This is a small native desktop app. It reads the merge tracker's `data.json`
-and shows the author, four totals, and the highest-scoring merges in a window.
+and shows the author, four totals, a search box, and every merge in a
+scrollable list.
 
 It is also a tutorial. You build the app one idea at a time: a window, a data
-type, state, a layout, a list, and a button. The finished code is in
-[`src/main.rs`](src/main.rs), and this page explains every part.
+type, state, a layout, a search box, a scrollable list, and a button. The
+finished code is in [`src/main.rs`](src/main.rs), and this page explains every
+part.
 
 ## Why GPUI?
 
@@ -13,8 +15,8 @@ type, state, a layout, a list, and a button. The finished code is in
 framework from the makers of [Zed](https://zed.dev). You describe the window
 with Rust values, and GPUI paints it on the GPU. There is no web view, no
 JavaScript bridge and no HTML. GPUI rebuilds a window only when its state
-changes. This app is a small static list, so it has little work to do; the
-framework is built for much larger element trees.
+changes. This app is small, so it has little work to do; the framework is built
+for much larger element trees.
 
 It is a good first app because the data is already a file. You do not need a
 server, a database or an account.
@@ -177,7 +179,7 @@ struct Totals {
     score: f64,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 struct Merge {
     repo: String,
     number: u64,
@@ -188,7 +190,8 @@ struct Merge {
 
 Serde ignores the fields it does not know about, so the app keeps working when
 the tracker adds new data. `u64` is an unsigned 64-bit integer; `f64` is a
-floating-point number.
+floating-point number. `Clone` is on `Merge` because the search creates a new
+list of merges that match.
 
 ## Step 5: load the file and keep state
 
@@ -196,17 +199,32 @@ The window needs the file path, the data, and a place for an error message.
 These two fields are exclusive: a read either succeeds or explains what went
 wrong.
 
+The app also keeps the search text, a focus handle for the search box, and a
+scroll handle for the list:
+
 ```rust
+use gpui::{FocusHandle, UniformListScrollHandle};
+
 struct Tracker {
     path: String,
     data: Option<Data>,
     error: Option<String>,
+    query: String,
+    search_focus: FocusHandle,
+    list_scroll: UniformListScrollHandle,
 }
 
 impl Tracker {
-    fn new(path: String) -> Self {
+    fn new(path: String, cx: &mut Context<Self>) -> Self {
         let (data, error) = Self::read(&path);
-        Self { path, data, error }
+        Self {
+            path,
+            data,
+            error,
+            query: String::new(),
+            search_focus: cx.focus_handle(),
+            list_scroll: UniformListScrollHandle::new(),
+        }
     }
 
     fn read(path: &str) -> (Option<Data>, Option<String>) {
@@ -223,6 +241,11 @@ impl Tracker {
 
 `Option<T>` is Rust's "a value or nothing". Matching on it forces you to handle
 the error case, so the app never panics just because a file is missing.
+
+A `FocusHandle` is a name for one focusable element in the window. Keyboard
+events go to the element with this handle. A `UniformListScrollHandle` stores
+the scroll position of a list, so the app can also move the list to the top
+when the search changes.
 
 `data_path` makes the app work from this folder or from the repository root:
 
@@ -254,10 +277,10 @@ use flexbox.
 
 ```rust
 impl Render for Tracker {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let reload = reload_button(cx);
         let body = if let Some(data) = &self.data {
-            dashboard(data, reload).into_any_element()
+            self.dashboard(data, reload, window, cx).into_any_element()
         } else {
             error_card(&self.path, self.error.as_deref().unwrap_or(""), reload)
                 .into_any_element()
@@ -273,8 +296,9 @@ impl Render for Tracker {
 }
 ```
 
-`into_any_element()` lets the two branches return the same type. `cx` is the
-window's context; it creates the button listener in a moment.
+`into_any_element()` lets the two branches return the same type. `dashboard`
+is a method on `Tracker`, so it can read the search text and the focus handle.
+It takes the window and the context because the search box needs both.
 
 The header is a row with the author on the left and the button on the right:
 
@@ -294,10 +318,10 @@ div()
 ```
 
 The four cards use a helper. Each card is a column with a big number and a
-small label:
+small label. Add `Div` to the `use gpui::{...}` list for the return type:
 
 ```rust
-fn stat(value: String, label: &'static str) -> impl IntoElement {
+fn stat(value: String, label: &'static str) -> Div {
     div()
         .flex()
         .flex_col()
@@ -311,7 +335,7 @@ fn stat(value: String, label: &'static str) -> impl IntoElement {
         .child(div().text_sm().text_color(rgb(DIM)).child(label))
 }
 
-// In dashboard(data, reload):
+// In Tracker::dashboard:
 div().flex().gap_4().children([
     stat(format_number(data.totals.merges), "merged"),
     stat(format_number(data.totals.closed), "closed"),
@@ -330,62 +354,311 @@ const LINE: u32 = 0xe5e7eb;
 const BLUE: u32 = 0x2563eb;
 ```
 
-`rgb(0xf7f7f5)` takes a 24-bit color. Changing these four values changes the
+`rgb(0xf7f7f5)` takes a 24-bit color. Changing these five values changes the
 whole app.
 
-## Step 7: draw the list
+## Step 7: add a search box
 
-A merge list has one row per merge. Sort by score, keep the first eight, and
-build a row for each one:
+GPUI has no ready-made text field in the core crate. A small search box is a
+`div` that can take focus, listens for key presses, and draws the text itself.
+That is enough for this app: it adds and removes characters at the end of the
+line.
+
+Add the search text and focus handle to `Tracker` (step 5 did this), then add
+three methods:
 
 ```rust
-let mut merges: Vec<&Merge> = data.merges.iter().collect();
-merges.sort_by(|a, b| b.score.total_cmp(&a.score));
-merges.truncate(8);
+impl Tracker {
+    fn set_query(&mut self, query: String, cx: &mut Context<Self>) {
+        self.query = query;
+        self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
+        cx.notify();
+    }
 
-let rows = merges.into_iter().map(|merge| {
+    fn edit_query(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
+        let key = &event.keystroke;
+        let mut query = self.query.clone();
+        if key.key == "escape" {
+            query.clear();
+        } else if key.key == "backspace" {
+            query.pop();
+        } else if key.key == "v"
+            && !key.modifiers.alt
+            && (key.modifiers.control || key.modifiers.platform)
+        {
+            if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
+                let text: String = text
+                    .chars()
+                    .map(|c| if c.is_control() { ' ' } else { c })
+                    .collect();
+                query.push_str(text.trim());
+            }
+        } else if let Some(text) = key.key_char.as_deref() {
+            if !text.chars().any(char::is_control) {
+                query.push_str(text);
+            }
+        } else if key.key == "space" {
+            query.push(' ');
+        }
+        if query != self.query {
+            self.set_query(query, cx);
+        }
+    }
+
+    fn search_box(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+        let focused = self.search_focus.is_focused(window);
+        let placeholder = self.query.is_empty();
+
+        let cursor = || div().w(px(2.)).h(px(18.)).bg(rgb(BLUE));
+        let mut text = div().flex_1().flex().items_center().gap_1();
+        if placeholder {
+            if focused {
+                text = text.child(cursor());
+            }
+            text = text.child(div().text_color(rgb(DIM)).child("repo, title, or #number"));
+        } else {
+            text = text.child(div().text_color(rgb(INK)).child(self.query.clone()));
+            if focused {
+                text = text.child(cursor());
+            }
+        }
+
+        let action = if placeholder {
+            div().text_sm().text_color(rgb(DIM)).child("Esc clears").into_any_element()
+        } else {
+            div()
+                .id("clear-search")
+                .cursor_pointer()
+                .text_sm()
+                .text_color(rgb(DIM))
+                .child("Clear")
+                .on_click(cx.listener(|this, _, window, cx| {
+                    this.set_query(String::new(), cx);
+                    window.focus(&this.search_focus, cx);
+                }))
+                .into_any_element()
+        };
+
+        div()
+            .id("search")
+            .role(Role::TextInput)
+            .aria_label("Search merges")
+            .aria_description("Filter merges by repository, title, or number")
+            .track_focus(&self.search_focus)
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
+                this.edit_query(event, cx);
+            }))
+            .flex()
+            .items_center()
+            .gap_3()
+            .px_4()
+            .py_3()
+            .rounded_lg()
+            .bg(gpui::white())
+            .border_1()
+            .border_color(if focused { rgb(BLUE) } else { rgb(LINE) })
+            .child(div().text_sm().text_color(rgb(DIM)).child("Search"))
+            .child(text)
+            .child(action)
+            .into_any_element()
+    }
+}
+```
+
+How the parts work:
+
+- `.track_focus(&self.search_focus)` makes the row focusable and ties it to
+  the handle. GPUI already moves focus to a tracked element when you click it.
+  The blue border shows when it has focus.
+- `.on_key_down` receives the keys. `event.keystroke.key` is the name of the
+  key, such as `"backspace"` or `"escape"`.
+- `key_char` is the character that the key produces. It already includes Shift
+  and the keyboard layout, so `A` and `a` arrive correctly.
+- Control-V and Command-V paste text from the clipboard. Control characters
+  become spaces, so a pasted pull request title stays on one line.
+- The narrow blue `div` is the cursor. It comes before the placeholder when
+  the box is empty, and after your text when it is not. It has a fixed height,
+  so it does not change the height of the search box.
+- `set_query` puts the list back at the top and redraws the window. It runs
+  only when the text changed, so arrow keys do not move the list.
+- The Clear button clears the text, moves the list to the top, and keeps the
+  focus in the box.
+- `.role` and `.aria_label` give the box a name for screen readers.
+
+The app focuses the box at start. The window closure creates the `Tracker`,
+reads its focus handle, and gives focus to it:
+
+```rust
+move |window, cx| {
+    let tracker = cx.new(|cx| Tracker::new(path, cx));
+    let focus = tracker.read(cx).search_focus.clone();
+    window.focus(&focus, cx);
+    tracker
+}
+```
+
+This is a small text field. It has no arrow-key cursor movement, no text
+selection, and no input method editor (IME) support. Paste works. A full
+editor is much more code. A search box only needs to add and remove characters
+at the end, so this version stays short.
+
+Add these imports for the search box:
+
+```rust
+use gpui::{AnyElement, FocusHandle, KeyDownEvent, Role, ScrollStrategy};
+```
+
+## Step 8: draw every merge in a scrollable list
+
+The first version showed only the top eight merges. The finished app shows all
+of them and filters them by the search text. Start with the filter:
+
+```rust
+fn visible_merges(data: &Data, query: &str) -> Vec<Merge> {
+    let needle = query.trim().to_lowercase();
+    let mut merges: Vec<Merge> = data
+        .merges
+        .iter()
+        .filter(|merge| {
+            needle.is_empty()
+                || merge.repo.to_lowercase().contains(&needle)
+                || merge.title.to_lowercase().contains(&needle)
+                || format!("#{}", merge.number).contains(&needle)
+        })
+        .cloned()
+        .collect();
+    merges.sort_by(|a, b| b.score.total_cmp(&a.score));
+    merges
+}
+```
+
+The search ignores case. It looks in the repository, the title, and the pull
+request number. `"#2312"` and `"2312"` both find the same merge. The result is
+sorted by score, highest first.
+
+Each row has a fixed height, because the list measures the first row and uses
+that height for every row:
+
+```rust
+fn merge_row(merge: &Merge) -> Div {
     div()
         .flex()
         .items_center()
         .gap_4()
-        .py_3()
+        .h(px(44.))
         .border_b_1()
         .border_color(rgb(LINE))
         .child(div().w(px(230.)).text_sm().text_color(rgb(DIM)).truncate().child(merge.repo.clone()))
         .child(div().flex_1().truncate().child(merge.title.clone()))
         .child(div().text_sm().text_color(rgb(DIM)).child(format!("#{}", merge.number)))
         .child(div().w(px(52.)).text_right().font_weight(gpui::FontWeight::BOLD).child(format!("{:.1}", merge.score)))
-});
+}
 ```
 
 The repo has a fixed width. The title uses `.flex_1()`, so it takes the rest of
 the row, and `.truncate()` cuts it with an ellipsis instead of pushing the score
-off the window. `.children(rows)` adds the whole iterator in one call.
+off the window.
 
-`format_number` adds commas to the totals:
+Now build the list with `uniform_list`:
 
 ```rust
-fn format_number(number: u64) -> String {
-    let digits = number.to_string();
-    let mut out = String::new();
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index) % 3 == 0 {
-            out.push(',');
-        }
-        out.push(digit);
-    }
-    out
-}
+use gpui::uniform_list;
+
+let merges = visible_merges(data, &self.query);
+let count = merges.len();
+let total = data.merges.len();
+
+let rows = uniform_list("all-merges", count, move |range, _, _| {
+    range.map(|index| merge_row(&merges[index])).collect::<Vec<_>>()
+})
+.track_scroll(&self.list_scroll)
+.h_full();
 ```
 
-## Step 8: make the Reload button work
+`uniform_list` builds only the rows that are on screen. It needs three things:
+
+1. An id, here `"all-merges"`.
+2. The number of rows.
+3. A closure that returns the rows for a range of indexes.
+
+The closure must be `'static`, so it owns the filtered `merges` vector. GPUI
+calls it again for each visible range while you scroll. `track_scroll` connects
+the list to the handle from step 5, and `.h_full()` fills the space that the
+parent gives it.
+
+Put the list inside a card that uses the free height of the window:
+
+```rust
+div()
+    .flex()
+    .flex_col()
+    .flex_1()
+    .min_h(px(0.))
+    .p_6()
+    .rounded_lg()
+    .bg(gpui::white())
+    .border_1()
+    .border_color(rgb(LINE))
+    .child(
+        div()
+            .flex()
+            .items_center()
+            .justify_between()
+            .pb_3()
+            .child(div().text_sm().font_weight(gpui::FontWeight::BOLD).text_color(rgb(DIM)).child(if self.query.trim().is_empty() { "Every merge" } else { "Search results" }))
+            .child(div().text_sm().text_color(rgb(DIM)).child(count_label)),
+    )
+    .child(div().flex_1().min_h(px(0.)).child(list_body))
+```
+
+`flex_1` makes the card take the space that the header, totals, and search box
+do not use. `min_h(px(0.))` lets it shrink when the window is short. The inner
+`div` gives the list a bounded height, which scrolling needs.
+
+The header label shows the count and a scroll hint:
+
+```rust
+let count_label = if count > 8 {
+    format!("{count} of {total} · scroll")
+} else {
+    format!("{count} of {total}")
+};
+```
+
+When more than eight rows match, the label ends with `scroll`, so you know that
+more rows are below. `uniform_list` has no scrollbar of its own.
+
+`list_body` is either the list or a message:
+
+```rust
+let list_body = if count == 0 {
+    div()
+        .p_6()
+        .text_sm()
+        .text_color(rgb(DIM))
+        .child(format!("No merge matches \"{}\". Press Esc to clear the search.", self.query.trim()))
+        .into_any_element()
+} else {
+    rows.into_any_element()
+};
+```
+
+The header shows `count of total`, so the search result is always clear. The
+whole dashboard is a column with `.size_full()`, so the card has a height to
+fill. Add `.gap_6()` to keep the sections apart. The full code also shows a
+special message when the data file has no merges at all.
+
+The full dashboard method is in [`src/main.rs`](src/main.rs). It is the same
+code from steps 6 to 8, in one place.
+
+## Step 9: make the Reload button work
 
 A GPUI button is a `div` with an id and an `on_click` handler. The `id` makes
 it a stateful element that can receive input. `cx.listener` turns a method on
 `Tracker` into a handler:
 
 ```rust
-fn reload_button(cx: &mut Context<Tracker>) -> impl IntoElement {
+fn reload_button(cx: &mut Context<Tracker>) -> AnyElement {
     div()
         .id("reload")
         .cursor_pointer()
@@ -401,6 +674,7 @@ fn reload_button(cx: &mut Context<Tracker>) -> impl IntoElement {
             this.error = error;
             cx.notify();
         }))
+        .into_any_element()
 }
 ```
 
@@ -409,16 +683,26 @@ window, and the context. It reads the file again and calls `cx.notify()`. That
 tells GPUI the state changed, so it runs `render` again. Without `notify`, the
 window keeps the old picture.
 
-## Step 9: run it
+The search text stays in `query` during a reload. The list is filtered again
+with the new data, and the search box keeps the text that you typed.
+
+`.id()` changes the type from `Div` to `Stateful<Div>`, so the function returns
+`AnyElement` through `.into_any_element()`.
+
+## Step 10: run it
 
 ```sh
 cd gpui-merge-tracker
 cargo run
 ```
 
-You should see the author name, four totals, the top eight merges and a blue
-Reload button. Run `python3 contributions/refresh.py` from the repository
-root, then press Reload.
+You should see the author name, four totals, a search box, and every merge in a
+scrollable list. The cursor starts in the search box. Type part of a repository
+name, a title, or a pull request number, and the list filters as you type. Press
+Esc or click Clear to show every merge again.
+
+Run `python3 contributions/refresh.py` from the repository root, then press
+**Reload data**. The totals and the list update, and your search text stays.
 
 For a release build, use `cargo run --release`. Release builds are faster
 after a longer first compile.
@@ -439,6 +723,10 @@ cargo run -- ../contributions/site/public/data.json
 | `Context<Tracker>` | creates listeners and calls `cx.notify()` |
 | elements | `div`, text, `px`, colors |
 | flexbox | rows with `.flex()`, columns with `.flex_col()` |
+| `FocusHandle` | gives the search box the keyboard |
+| `on_key_down` | reads typed characters and Backspace |
+| `uniform_list` | builds only the visible merge rows |
+| `UniformListScrollHandle` | resets the list to the top when the search changes |
 
 GPUI keeps the entity alive and rebuilds only the changed window. The element
 tree is cheap to build; the GPU does the painting.
@@ -460,15 +748,24 @@ session, or connect with X11 forwarding and set `DISPLAY`.
 **The first build is slow.** GPUI is a large dependency. The second build uses
 the cache.
 
+**Typing does nothing.** Click the search box. It needs focus before it can
+receive keys. The app focuses it at start, but the window manager may not give
+the window focus.
+
+**The list does not scroll.** Move the mouse wheel or trackpad over the list.
+If it still does not move, make the window taller. The list uses the free
+height below the header, totals, and search box. A very short window leaves
+little room for rows.
+
 **Text looks wrong or missing.** Install fontconfig and a font package such as
 `fonts-dejavu-core` on Linux.
 
 ## Next steps
 
-- Add a search box and filter `merges` before you render it.
-- Draw a small bar for each merge's score with `div().w(px(score))`.
-- Open a merge in the browser from a click handler.
-- Add a second window that shows the closed pull requests.
+- Add the arrow keys to move through the search results.
+- Open a merge in the browser when you click its row.
+- Add a choice between score order and merge date order.
+- Add a second list for the closed pull requests.
 
 When you change the app, keep the loop: change state, call `cx.notify()`, and
 let `render` describe the result. That is the whole pattern.
