@@ -97,6 +97,15 @@ For 50,000 merges, one search dropped from 5.841 ms to 0.623 ms. The result
 contains the same rows: the benchmark compares `(repo, number)` identities and
 includes a cross-field query. It asserts equal match counts too.
 
+### A test protects the separator
+
+`src/main.rs` has five unit tests that need no window. They check the prepared
+separator, empty text, `#2312` and `2312`, a cross-field query, and a query that
+contains the unit separator. The tests call the real `prepare` and
+`search_indices` functions and compare `(repo, number)` values. Run them with
+`cd gpui-merge-tracker && cargo test`. The rules they protect are in
+[HOW_IT_WORKS.md](HOW_IT_WORKS.md).
+
 ### 3. Share the data with `Rc`
 
 `Tracker` stores the data and the visible indexes behind reference-counted
@@ -167,8 +176,12 @@ GPUI search, 50,000 generated merges and 110 searches:
 
 ```sh
 cd gpui-merge-tracker
+cargo test
 cargo run --release -- --bench
 ```
+
+The test command needs no display. The benchmark command needs no window. Do
+not open the app for either one.
 
 Python page fetch, 10 pages, 950 rows, 80 ms per request:
 

@@ -884,10 +884,84 @@ of the window.
 See [`../PERFORMANCE.md`](../PERFORMANCE.md) for the full method and the page
 fetch numbers for the web tracker.
 
+### Keep the separator safe with a test
+
+The separator is easy to break by accident. A later change could replace it
+with a space, and a small data file would hide the problem. Five unit tests
+call `prepare` and `search_indices` directly. They need no window and no
+display.
+
+The tests use a three-row data set and a small helper that returns
+`(repo, number)` values instead of internal indexes. The test bodies are:
+
+```rust
+#[test]
+fn prepare_puts_a_unit_separator_between_fields() {
+    let data = demo_data();
+    let merge = data.merges.iter().find(|merge| merge.number == 42).unwrap();
+    assert_eq!(merge.search, "owner/project3\u{1f}fix a bug\u{1f}#42");
+}
+
+#[test]
+fn empty_text_shows_every_merge_in_score_order() {
+    let data = demo_data();
+    assert_eq!(found(&data, "").len(), 3);
+    assert_eq!(found(&data, "   "), found(&data, ""));
+}
+
+#[test]
+fn number_query_finds_hash_and_bare_number() {
+    let data = demo_data();
+    assert_eq!(found(&data, "#2312"), found(&data, "2312"));
+    assert_eq!(
+        found(&data, "2312"),
+        vec![("owner/other".to_string(), 2312)]
+    );
+}
+
+#[test]
+fn cross_field_query_does_not_match_across_fields() {
+    let data = demo_data();
+    // A space must not cross the separator.
+    assert_eq!(found(&data, "project3 fix"), Vec::new());
+    assert_eq!(found(&data, "only #2312"), Vec::new());
+}
+
+#[test]
+fn separator_in_query_finds_nothing() {
+    let data = demo_data();
+    assert_eq!(found(&data, "\u{1f}"), Vec::new());
+}
+```
+
+`demo_data` builds the three rows and calls `prepare`. `found` maps the result
+indexes back to `(repo, number)` values. The full helpers are at the bottom of
+[`src/main.rs`](src/main.rs).
+
+Run the tests with:
+
+```sh
+cargo test
+```
+
+The test build still compiles GPUI, so the first run is slow. It does not open
+a window.
+
+Read [`../BLOG.md`](../BLOG.md) for the measured story and
+[`../HOW_IT_WORKS.md`](../HOW_IT_WORKS.md) for the full search contract.
+
 ## Step 11: run it
+
+Run the search tests first:
 
 ```sh
 cd gpui-merge-tracker
+cargo test
+```
+
+They do not open a window. Then start the app:
+
+```sh
 cargo run
 ```
 
@@ -901,7 +975,8 @@ Run `python3 contributions/refresh.py` from the repository root, then press
 
 For a release build, use `cargo run --release`. Release builds are faster
 after a longer first compile. To print the benchmark numbers, run
-`cargo run --release -- --bench`.
+`cargo run --release -- --bench`. To check the search rules without a window,
+run `cargo test`.
 
 To use another file:
 
@@ -925,6 +1000,8 @@ cargo run -- ../contributions/site/public/data.json
 | `UniformListScrollHandle` | resets the list to the top when the search changes |
 | `Rc<Data>` and `Rc<Vec<usize>>` | share data and indexes without copying rows |
 | `prepare` | builds search text and score order once |
+| unit separator `U+001F` | keeps a query from matching across repo, title, and number |
+| `#[cfg(test)]` tests | check the search without a window |
 
 GPUI keeps the entity alive and rebuilds only the changed window. The element
 tree is cheap to build; the GPU does the painting.

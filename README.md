@@ -91,6 +91,17 @@ indexes. On 50,000 demo merges, one search went from **5.841 ms to 0.623 ms**
 in a release build. That is 9.4x faster. The full method and reproduction
 commands are in [PERFORMANCE.md](PERFORMANCE.md).
 
+The search has five unit tests. They cover the prepared separator, empty text,
+`#number`, a cross-field query, and a separator in the query. They call the real
+search functions and do not open a window:
+
+```sh
+cd gpui-merge-tracker && cargo test
+```
+
+Read [BLOG.md](BLOG.md) for the story of the change, and
+[HOW_IT_WORKS.md](HOW_IT_WORKS.md) for the search rules and the tests.
+
 ## Files
 
 | Path | What it is |
@@ -103,13 +114,22 @@ commands are in [PERFORMANCE.md](PERFORMANCE.md).
 | `contributions/site/manifest.json`, `worker.js` | Freebuff preview wrapper; GitHub Pages does not use it |
 | `contributions/test_tracker.py` | tests with a fake API; no network |
 | `contributions/bench.py` | speed test for details and search pages |
+| `BLOG.md` | how the GPUI search became 9.4x faster |
+| `HOW_IT_WORKS.md` | the search rules and the separator tests |
 | `PERFORMANCE.md` | measured before and after numbers |
+| `gpui-merge-tracker/src/main.rs` | the app, the prepared search, and its tests |
 | `.github/workflows/refresh.yml` | daily refresh and Pages deploy |
 
-Run the tests with:
+Run the Python tests with:
 
 ```sh
 cd contributions && python3 test_tracker.py
+```
+
+Run the GPUI search tests with:
+
+```sh
+cd gpui-merge-tracker && cargo test
 ```
 
 Run the speed test with:
@@ -133,6 +153,7 @@ cd contributions && python3 bench.py
 `gpui-merge-tracker/` is a native desktop version, built as a step-by-step
 "make your first app" tutorial. It reads the same `data.json` and renders it
 with GPUI, the GPU-accelerated UI framework behind Zed. Start at
-[gpui-merge-tracker/README.md](gpui-merge-tracker/README.md). To print the
-search benchmark, run
+[gpui-merge-tracker/README.md](gpui-merge-tracker/README.md). Run
+`cd gpui-merge-tracker && cargo test` for the search tests; they need no
+window. To print the search benchmark, run
 `cd gpui-merge-tracker && cargo run --release -- --bench`.

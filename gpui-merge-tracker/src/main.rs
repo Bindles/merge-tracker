@@ -556,3 +556,117 @@ fn main() {
         cx.activate(true);
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// One merge row. The search text is empty until `prepare` fills it.
+    fn row(repo: &str, number: u64, title: &str, score: f64) -> Merge {
+        Merge {
+            repo: repo.to_string(),
+            number,
+            title: title.to_string(),
+            score,
+            search: String::new(),
+        }
+    }
+
+    /// Three rows, prepared in the same way as the app. The scores are out of
+    /// order on purpose, so the tests also check the prepared order.
+    fn demo_data() -> Data {
+        prepare(Data {
+            author: "test".to_string(),
+            generated_at: "2026-12-14T00:00:00Z".to_string(),
+            totals: Totals {
+                merges: 3,
+                closed: 0,
+                lines: 0,
+                files: 0,
+                score: 0.0,
+            },
+            merges: vec![
+                row("owner/project3", 42, "fix a bug", 2.0),
+                row("owner/other", 2312, "docs only", 1.0),
+                row("rust-lang/rust", 7, "Fix docs", 3.0),
+            ],
+        })
+    }
+
+    /// Return `(repo, number)` identities, not indexes, so a test does not
+    /// depend on the internal order of the prepared data.
+    fn found(data: &Data, query: &str) -> Vec<(String, u64)> {
+        search_indices(data, query)
+            .into_iter()
+            .map(|index| {
+                let merge = &data.merges[index];
+                (merge.repo.clone(), merge.number)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn prepare_puts_a_unit_separator_between_fields() {
+        let data = demo_data();
+        let merge = data
+            .merges
+            .iter()
+            .find(|merge| merge.number == 42)
+            .expect("row 42 exists");
+        assert_eq!(merge.search, "owner/project3\u{1f}fix a bug\u{1f}#42");
+    }
+
+    #[test]
+    fn empty_text_shows_every_merge_in_score_order() {
+        let data = demo_data();
+        let all = vec![
+            ("rust-lang/rust".to_string(), 7),
+            ("owner/project3".to_string(), 42),
+            ("owner/other".to_string(), 2312),
+        ];
+        assert_eq!(found(&data, ""), all);
+        assert_eq!(found(&data, "   "), all);
+    }
+
+    #[test]
+    fn number_query_finds_hash_and_bare_number() {
+        let data = demo_data();
+        let expected = vec![("owner/other".to_string(), 2312)];
+        assert_eq!(found(&data, "#2312"), expected);
+        assert_eq!(found(&data, "2312"), expected);
+        assert_eq!(
+            found(&data, "#42"),
+            vec![("owner/project3".to_string(), 42)]
+        );
+    }
+
+    #[test]
+    fn cross_field_query_does_not_match_across_fields() {
+        let data = demo_data();
+        // This would match if the fields were joined with a space.
+        assert_eq!(found(&data, "project3 fix"), Vec::new());
+        // This would match the title and the number if they were joined.
+        assert_eq!(found(&data, "only #2312"), Vec::new());
+        // Each field still works on its own.
+        assert_eq!(
+            found(&data, "project3"),
+            vec![("owner/project3".to_string(), 42)]
+        );
+        assert_eq!(
+            found(&data, "fix"),
+            vec![
+                ("rust-lang/rust".to_string(), 7),
+                ("owner/project3".to_string(), 42),
+            ]
+        );
+    }
+
+    #[test]
+    fn separator_in_query_finds_nothing() {
+        let data = demo_data();
+        // U+001F is in the prepared text between fields. A query must not use
+        // it to cross a field boundary.
+        assert_eq!(found(&data, "\u{1f}"), Vec::new());
+        assert_eq!(found(&data, "fix\u{1f}docs"), Vec::new());
+    }
+}
