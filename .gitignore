@@ -11,3 +11,6 @@ upstream/
 
 # Local secrets
 .env
+
+# Rust build output
+target/

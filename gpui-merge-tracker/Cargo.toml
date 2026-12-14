@@ -1,0 +1,11 @@
+[package]
+name = "merge-tracker-gpui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gpui = "0.3.0"
+gpui_platform = "0.3.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

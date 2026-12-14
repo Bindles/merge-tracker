@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Bindles — merged work</title>
+<title>Merged work</title>
 <style>
 :root{--bg:#f7f7f5;--card:#fff;--ink:#14161a;--dim:#6b7280;--line:#e5e7eb;--blue:#2563eb;--teal:#0f766e}
 *{box-sizing:border-box}
@@ -69,7 +69,7 @@ footer code{background:#eef0f2;padding:1px 5px;border-radius:4px;font-size:12px}
 <body>
 <main>
   <div class="eyebrow">Open source progress</div>
-  <h1>Bindles</h1>
+  <h1>Merged work</h1>
   <p class="lede" id="lede">Loading the merged work…</p>
   <p class="stale" id="live" hidden></p>
   <p class="stale" id="partial" hidden></p>
@@ -77,9 +77,8 @@ footer code{background:#eef0f2;padding:1px 5px;border-radius:4px;font-size:12px}
   <div id="app"></div>
 
   <footer>
-    <p>Score is out of 100: size of the change 40%, stars of the repo 25%,
-    files touched 10%, discussion 10%, code against docs 15%. A bigger number means
-    a bigger change in a bigger repo, not a better piece of work.</p>
+    <p id="score-note">Score is out of 100. A bigger number means a bigger
+    change in a bigger repo, not a better piece of work.</p>
     <p>A merge that a later commit reverted scores 0, so the total only counts work
     that is still in the default branch. The check reads each repo's git log for
     revert commits.</p>
@@ -104,6 +103,14 @@ fetch("data.json", {cache: "no-store"})
 function draw() {
   const d = DATA, rows = d.merges, t = d.totals;
   const repos = [...new Set(rows.map(r => r.repo))];
+  document.title = d.author + " — merged work";
+  document.querySelector("h1").textContent = d.author;
+  const parts = Object.entries(d.weights || {}).map(([k, v]) =>
+    Math.round(v * 100) + "% " + ({impact: "size of the change", reach: "stars of the repo",
+      scope: "files touched", talk: "discussion", kind: "code against docs"}[k] || k));
+  document.getElementById("score-note").textContent = "Score is out of 100" +
+    (parts.length ? ": " + parts.join(", ") : "") +
+    ". A bigger number means a bigger change in a bigger repo, not a better piece of work.";
 
   const week = new Date(d.generated_at).getTime() - 7 * 864e5;
   const recent = rows.filter(r => r.merged_at && new Date(r.merged_at).getTime() >= week).length;
@@ -315,7 +322,8 @@ function table(rows) {
 
 function liveCount(snapshot) {
   // One search request; it only tells you when the page is behind GitHub.
-  fetch("https://api.github.com/search/issues?q=author:Bindles+is:pr+is:merged&per_page=1")
+  fetch("https://api.github.com/search/issues?q=author:" + encodeURIComponent(DATA.author) +
+    "+is:pr+is:merged&per_page=1")
     .then(r => r.ok ? r.json() : null)
     .then(d => {
       if (!d || typeof d.total_count !== "number" || d.total_count === snapshot) return;

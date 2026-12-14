@@ -1,0 +1,117 @@
+# Merge tracker
+
+A record of your merged pull requests: size, score, the ones that closed
+without a merge, and the ones a later commit reverted. One Python script
+builds a static dashboard. There is no server and no database, and the data
+stays in your repository.
+
+## Quick start
+
+You need Python 3.10 or newer and git. A GitHub token is optional but useful.
+
+1. Open `contributions/config.json` and set `"author"` to your GitHub login.
+2. Build the data:
+
+   ```sh
+   GITHUB_TOKEN=... python3 contributions/refresh.py
+   ```
+
+3. Serve the dashboard:
+
+   ```sh
+   python3 -m http.server 8000 --directory contributions/site/public
+   ```
+
+   Then open <http://localhost:8000>.
+
+Without a token GitHub allows 60 requests an hour. A token raises the limit.
+`--refresh` ignores the cache, `--jobs 16` uses more parallel requests, and
+`--user you` tracks another login without editing the config.
+
+## What it measures
+
+Each merge gets a score out of 100. The weights are in `config.json`:
+
+| Part | Default | What it reads |
+| --- | ---: | --- |
+| impact | 40% | lines added plus lines deleted |
+| reach | 25% | stars of the repo |
+| scope | 10% | files touched |
+| talk | 10% | issue and review comments |
+| kind | 15% | code scores 1.0, chore 0.6, docs 0.5 |
+
+The script normalizes the weights, so they always add up to 1 and the score
+stays within 0–100. A bigger number means a bigger change in a bigger repo,
+not a better piece of work. A merge that a later commit reverted scores 0, so
+the total only counts work that is still in the default branch.
+
+## Make it yours
+
+`contributions/config.json` holds three things:
+
+```json
+{
+  "author": "your-login",
+  "weights": {"impact": 0.5, "reach": 0.2, "scope": 0.1, "talk": 0.1, "kind": 0.1},
+  "overrides": {"owner/repo#123": "docs"}
+}
+```
+
+- `author` is the GitHub login to track.
+- `weights` is optional; missing keys keep their default.
+- `overrides` sets the kind when a title hides what a pull request changed.
+  The kind is normally guessed from the title. The file list would cost one
+  request per pull request.
+
+Change a weight and run the script again; the scores update from the cache
+without another fetch.
+
+## Run it on GitHub
+
+The included workflow refreshes the data every day and publishes the site with
+GitHub Pages (free for public repositories).
+
+1. Push this repository to GitHub.
+2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Open **Actions → Refresh merge tracker → Run workflow**.
+
+The first run builds the data, commits the changed JSON and Markdown, and
+publishes `contributions/site/public`. Later runs repeat on a schedule. The
+workflow uses the built-in `GITHUB_TOKEN`; you do not need to add a secret.
+Add a license of your choice before you share the template.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `contributions/refresh.py` | the fetch, score, revert check and writer |
+| `contributions/config.json` | author, weights and kind overrides |
+| `contributions/merges.json` | the database: merges, closed pull requests, totals |
+| `contributions/MERGES.md` | the same record as a Markdown map |
+| `contributions/site/public/` | the dashboard and its `data.json` |
+| `contributions/site/manifest.json`, `worker.js` | Freebuff preview wrapper; GitHub Pages does not use it |
+| `contributions/test_tracker.py` | tests with a fake API; no network |
+| `.github/workflows/refresh.yml` | daily refresh and Pages deploy |
+
+Run the tests with:
+
+```sh
+cd contributions && python3 test_tracker.py
+```
+
+## Limits
+
+- GitHub search returns at most 1000 results for one query. The page says when
+  a list is incomplete.
+- The revert check clones each repo once into `contributions/repos/` and reads
+  its git log. It needs git and disk space.
+- A total failure stops the run without changing the files. A partial read
+  keeps the last good rows, marks the affected list incomplete, and exits with
+  a non-zero code.
+
+## Rust + GPUI version
+
+`gpui-merge-tracker/` is a native desktop version, built as a step-by-step
+"make your first app" tutorial. It reads the same `data.json` and renders it
+with GPUI, the GPU-accelerated UI framework behind Zed. Start at
+[gpui-merge-tracker/README.md](gpui-merge-tracker/README.md).

@@ -16,11 +16,16 @@ Usage
   python3 refresh.py              # cached, fetches only new things
   python3 refresh.py --refresh    # ignore the cache
   python3 refresh.py --jobs 16    # parallel requests (default 8)
+  python3 refresh.py --user you   # track another GitHub login
   GITHUB_TOKEN=... python3 refresh.py
 
+Set the author in config.json, or pass --user. config.json also holds the
+score weights and the per-pull-request kind overrides.
+
 Without a token GitHub allows 60 requests an hour. Requests run in parallel,
-so a cold run costs about one round trip per batch. A failed read reuses the
-last good data, and the run stops rather than write an empty or partial file.
+so a cold run costs about one round trip per batch. A total failure stops the
+run. A partial read keeps the last good rows, marks the lists incomplete, and
+exits non-zero so the gap stays visible.
 """
 
 import argparse
@@ -38,7 +43,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
-AUTHOR = "Bindles"
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / "cache"
 REPOS = HERE / "repos"
@@ -56,17 +60,72 @@ WEIGHTS = {
     "talk": 0.10,     # issue comments plus review comments
     "kind": 0.15,     # code beats docs and chores
 }
+DEFAULT_WEIGHTS = dict(WEIGHTS)
 # A value at or above the reference scores 1.0 on the log scale.
 REF = {"impact": 600, "reach": 20000, "scope": 12, "talk": 15}
 KIND_FACTOR = {"code": 1.0, "chore": 0.6, "docs": 0.5}
 
 # Rows whose title hides what they change. The file list costs one request per
-# pull request, so these stay by hand. (repo, pr number) -> kind.
-KIND_OVERRIDES = {
-    ("laravel/rust", 205): "docs",  # edits the testing skill page
-    ("laravel/rust", 206): "docs",  # edits the writing skill page
-    ("laravel/rust", 208): "docs",  # edits the writing skill page
-}
+# pull request, so these stay in config.json. (repo, pr number) -> kind.
+KIND_OVERRIDES = {}
+
+AUTHOR = ""
+
+
+class ConfigError(ValueError):
+    """A config.json the tracker cannot use."""
+
+
+def load_config(path):
+    """Read config.json. A missing file is fine; a broken one is not."""
+    try:
+        raw = json.loads(path.read_text())
+    except FileNotFoundError:
+        return {}
+    except (OSError, json.JSONDecodeError) as error:
+        raise ConfigError(f"Could not read {path}: {error}") from error
+    if not isinstance(raw, dict):
+        raise ConfigError(f"{path} must hold a JSON object.")
+    return raw
+
+
+def apply_config(raw):
+    """Set the author, normalized weights and kind overrides from config."""
+    global AUTHOR
+    author = raw.get("author", "")
+    if not isinstance(author, str):
+        raise ConfigError("author must be a string.")
+    if author.strip():
+        AUTHOR = author.strip()
+
+    given = raw.get("weights", {})
+    if not isinstance(given, dict):
+        raise ConfigError("weights must be an object.")
+    weights = dict(DEFAULT_WEIGHTS)
+    for key, value in given.items():
+        if key not in weights:
+            raise ConfigError(f"Unknown weight {key!r}; use {', '.join(weights)}.")
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or value < 0):
+            raise ConfigError(f"weight {key!r} must be a number of 0 or more.")
+        weights[key] = float(value)
+    total = sum(weights.values())
+    if total <= 0:
+        raise ConfigError("At least one weight must be above 0.")
+    WEIGHTS.clear()
+    WEIGHTS.update({key: value / total for key, value in weights.items()})
+
+    overrides = raw.get("overrides", {})
+    if not isinstance(overrides, dict):
+        raise ConfigError("overrides must be an object.")
+    KIND_OVERRIDES.clear()
+    for key, kind in overrides.items():
+        if kind not in KIND_FACTOR:
+            raise ConfigError(f"override {key!r} must be one of {', '.join(KIND_FACTOR)}.")
+        repo, _, number = key.rpartition("#")
+        if not repo or not number.isdigit():
+            raise ConfigError(f"override {key!r} must look like owner/repo#123.")
+        KIND_OVERRIDES[(repo, int(number))] = kind
 
 REVERT_PR = re.compile(r"Reverts\s+([\w.-]+/[\w.-]+)#(\d+)", re.I)
 REVERT_SHA = re.compile(r"reverts commit ([0-9a-f]{7,40})", re.I)
@@ -500,7 +559,7 @@ def write_md(doc):
     if totals["reverted"]:
         out[2] += f" {totals['reverted']} of them were reverted later and score 0."
     out += ["Score is out of 100. It mixes size, repo reach, files touched, "
-            "discussion and code against docs. The weights are in refresh.py.", ""]
+            "discussion and code against docs. The weights are in config.json.", ""]
 
     gaps = []
     if not totals["search_complete"]:
@@ -555,11 +614,23 @@ def write_md(doc):
 
 
 def main():
+    global AUTHOR
     parser = argparse.ArgumentParser(description="Refresh the merge tracker.")
     parser.add_argument("--refresh", action="store_true", help="ignore the cache")
     parser.add_argument("--jobs", type=int, default=JOBS,
                         help=f"parallel requests (default {JOBS})")
+    parser.add_argument("--user", help="GitHub login to track (default: config.json)")
     args = parser.parse_args()
+    try:
+        apply_config(load_config(HERE / "config.json"))
+    except ConfigError as error:
+        print(f"Config error: {error}")
+        return 2
+    if args.user:
+        AUTHOR = args.user
+    if not AUTHOR:
+        print("Set an author in contributions/config.json or pass --user.")
+        return 2
 
     started = time.time()
     past = previous()

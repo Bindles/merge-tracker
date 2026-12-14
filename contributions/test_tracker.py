@@ -246,21 +246,105 @@ def test_write_md():
     print("write_md: sections written")
 
 
-def test_main_stops_when_read_fails():
+def test_config():
+    saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES))
     with tempfile.TemporaryDirectory() as tmp:
-        saved, saved_collect = refresh.HERE, refresh.collect_merged
+        path = Path(tmp) / "config.json"
+        path.write_text(json.dumps({
+            "author": "alice",
+            "weights": {"impact": 0.5},
+            "overrides": {"o/r#7": "docs"},
+        }))
+        try:
+            refresh.apply_config(refresh.load_config(path))
+            assert refresh.AUTHOR == "alice"
+            assert abs(sum(refresh.WEIGHTS.values()) - 1) < 1e-9
+            assert refresh.KIND_OVERRIDES[("o/r", 7)] == "docs"
+            row = {"additions": 10, "deletions": 2, "repo_stars": 100, "files": 1,
+                   "comments": 0, "review_comments": 0, "kind": "code"}
+            total, _ = refresh.score(row)
+            assert 0 <= total <= 100, total
+        finally:
+            refresh.AUTHOR = saved[0]
+            refresh.WEIGHTS.clear()
+            refresh.WEIGHTS.update(saved[1])
+            refresh.KIND_OVERRIDES.clear()
+            refresh.KIND_OVERRIDES.update(saved[2])
+    print("config: author, normalized weights, overrides")
+
+
+def test_config_errors():
+    saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES))
+    cases = [
+        ("{", "Could not read"),
+        ('{"author": 7}', "author must be a string"),
+        ('{"weights": {"bogus": 1}}', "Unknown weight"),
+        ('{"weights": {"impact": -1}}', "0 or more"),
+        ('{"weights": {"impact": 0, "reach": 0, "scope": 0, "talk": 0, "kind": 0}}',
+         "above 0"),
+        ('{"overrides": {"o/r": "docs"}}', "owner/repo#123"),
+        ('{"overrides": {"o/r#7": "nope"}}', "one of"),
+    ]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "config.json"
+        try:
+            for text, needle in cases:
+                path.write_text(text)
+                try:
+                    refresh.apply_config(refresh.load_config(path))
+                except refresh.ConfigError as error:
+                    assert needle in str(error), (needle, str(error))
+                else:
+                    raise AssertionError(f"accepted {text}")
+        finally:
+            refresh.AUTHOR = saved[0]
+            refresh.WEIGHTS.clear()
+            refresh.WEIGHTS.update(saved[1])
+            refresh.KIND_OVERRIDES.clear()
+            refresh.KIND_OVERRIDES.update(saved[2])
+    print("config: clear errors for bad JSON and values")
+
+
+def test_main_reports_bad_config():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved, saved_argv = refresh.HERE, sys.argv
         refresh.HERE = Path(tmp)
-        (Path(tmp) / "merges.json").write_text(
-            '{"totals": {"closed_total": 0}, "merges": [], "closed": []}')
-        before = (Path(tmp) / "merges.json").read_text()
-        refresh.collect_merged = lambda *args, **kwargs: refresh.Merged(rows=[], total=None, pages=0)
+        (Path(tmp) / "config.json").write_text("{")
         try:
             sys.argv = ["refresh.py"]
             code = refresh.main()
         finally:
+            refresh.HERE = saved
+            sys.argv = saved_argv
+        assert code == 2
+    print("main: reports a bad config without a traceback")
+
+
+def test_main_stops_when_read_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved, saved_collect = refresh.HERE, refresh.collect_merged
+        saved_argv, saved_author = sys.argv, refresh.AUTHOR
+        seen = {}
+        refresh.HERE = Path(tmp)
+        (Path(tmp) / "merges.json").write_text(
+            '{"totals": {"closed_total": 0}, "merges": [], "closed": []}')
+        before = (Path(tmp) / "merges.json").read_text()
+
+        def capture(*args, **kwargs):
+            seen["author"] = refresh.AUTHOR
+            return refresh.Merged(rows=[], total=None, pages=0)
+
+        refresh.collect_merged = capture
+        try:
+            sys.argv = ["refresh.py", "--user", "o/r"]
+            code = refresh.main()
+        finally:
             refresh.collect_merged = saved_collect
             refresh.HERE = saved
+            sys.argv = saved_argv
+            refresh.AUTHOR = saved_author
         assert code == 1
+        assert seen["author"] == "o/r"
         assert (Path(tmp) / "merges.json").read_text() == before
     print("main: stops and writes nothing when the read fails")
 
@@ -352,6 +436,9 @@ if __name__ == "__main__":
     test_write_md()
     test_stale_clone_is_incomplete()
     test_write_files_writes_both_copies()
+    test_config()
+    test_config_errors()
+    test_main_reports_bad_config()
     test_main_stops_when_read_fails()
     test_search_cap()
     test_all_pages_fail()
