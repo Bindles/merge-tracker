@@ -9,11 +9,13 @@ stays in your repository.
 
 You need Python 3.10 or newer and git. A GitHub token is optional but useful.
 
-1. Open `contributions/config.json` and set `"author"` to your GitHub login.
+1. Set `"author"` in `contributions/config.json` to your GitHub login, or skip
+   this and pass `--user` (or another config file with `--config`).
 2. Build the data:
 
    ```sh
    GITHUB_TOKEN=... python3 contributions/refresh.py
+   # or: python3 contributions/refresh.py --user your-login
    ```
 
 3. Serve the dashboard:
@@ -25,8 +27,9 @@ You need Python 3.10 or newer and git. A GitHub token is optional but useful.
    Then open <http://localhost:8000>.
 
 Without a token GitHub allows 60 requests an hour. A token raises the limit.
-`--refresh` ignores the cache, `--jobs 16` uses more parallel requests, and
-`--user you` tracks another login without editing the config.
+`--refresh` ignores the cache, `--jobs 16` uses more parallel requests,
+`--user you` tracks another login without editing the config, and
+`--config path` reads a different config file.
 
 ## What it measures
 
@@ -64,21 +67,57 @@ the total only counts work that is still in the default branch.
   request per pull request.
 
 Change a weight and run the script again; the scores update from the cache
-without another fetch.
+without another fetch. To keep several authors, put each one in its own file:
+
+```sh
+python3 contributions/refresh.py --config alice.json
+```
+
+The output still goes to `contributions/`; the config path changes only the
+inputs.
 
 ## Run it on GitHub
 
 The included workflow refreshes the data every day and publishes the site with
-GitHub Pages (free for public repositories).
+GitHub Pages (free for public repositories). The page reads the author from
+`data.json`, so a new author needs no HTML change.
 
-1. Push this repository to GitHub.
-2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Open **Actions → Refresh merge tracker → Run workflow**.
+1. Use this repository as a template, or fork it.
+2. Set `author` in `contributions/config.json` to your login.
+3. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
+4. Open **Actions → Refresh merge tracker → Run workflow**. Leave `user` empty
+   to use the config, or enter a login to run another author.
 
-The first run builds the data, commits the changed JSON and Markdown, and
-publishes `contributions/site/public`. Later runs repeat on a schedule. The
-workflow uses the built-in `GITHUB_TOKEN`; you do not need to add a secret.
-Add a license of your choice before you share the template.
+The workflow passes `user` to `--user`. The first run builds the data, commits
+the changed JSON and Markdown, and publishes `contributions/site/public`.
+Later runs repeat on a schedule. If GitHub disables Actions on the new
+repository, enable it in the Actions tab. The workflow uses the built-in
+`GITHUB_TOKEN`; you do not need to add a secret. Add a license of your choice
+before you share the template.
+
+The template was tested in a temporary copy against a second public login,
+`pjhyett`. The run wrote 1 merge, 1 closed pull request, and 1 repo, exited 0,
+and did not change this repository's data.
+
+## Website map
+
+The site is one page with no build step. It reads `data.json` and fills every
+part from that file:
+
+| Part | Data | What it shows |
+| --- | --- | --- |
+| Header | `author` | Page title and heading |
+| Summary cards | `totals`, `merges` | Merges, repos, lines, files, last 7 days, closed, reverted |
+| Merges over time | `merges[].merged_at` | Cumulative step chart |
+| Where they landed | `merges[].repo`, `score` | Repo bars by total score |
+| Biggest merges | `merges` | Top five by score |
+| Every merge | `merges` | Filter, sort, and score table |
+| Closed without merging | `closed` | Closed pull request table |
+| Footer | `generated_at`, `weights` | Build time and score weights |
+| Live count | `author` in a GitHub search | Warning when the page is behind GitHub |
+
+The Markdown merge map is `contributions/MERGES.md`. The same data is in
+`contributions/merges.json` and `contributions/site/public/data.json`.
 
 ## Speed
 
@@ -130,7 +169,7 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | `HOW_IT_WORKS.md` | the search rules, trigram index, and tests |
 | `PERFORMANCE.md` | measured before and after numbers |
 | `gpui-merge-tracker/src/main.rs` | the app, prepared search, trigram index, and tests |
-| `.github/workflows/refresh.yml` | daily refresh and Pages deploy |
+| `.github/workflows/refresh.yml` | daily refresh, manual user input, and Pages deploy |
 
 Run the Python tests with:
 

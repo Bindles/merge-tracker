@@ -17,10 +17,12 @@ Usage
   python3 refresh.py --refresh    # ignore the cache
   python3 refresh.py --jobs 16    # parallel requests (default 8)
   python3 refresh.py --user you   # track another GitHub login
+  python3 refresh.py --config path/to/config.json
   GITHUB_TOKEN=... python3 refresh.py
 
-Set the author in config.json, or pass --user. config.json also holds the
-score weights and the per-pull-request kind overrides.
+Set the author in config.json, pass --user, or pass --config to read another
+file. A config file holds the author, the score weights, and the
+per-pull-request kind overrides.
 
 Without a token GitHub allows 60 requests an hour. Requests run in parallel,
 so a cold run costs about one round trip per batch. A total failure stops the
@@ -657,15 +659,17 @@ def main():
     parser.add_argument("--refresh", action="store_true", help="ignore the cache")
     parser.add_argument("--jobs", type=int, default=JOBS,
                         help=f"parallel requests (default {JOBS})")
-    parser.add_argument("--user", help="GitHub login to track (default: config.json)")
+    parser.add_argument("--config", type=Path, default=HERE / "config.json",
+                        help="config file (default: contributions/config.json)")
+    parser.add_argument("--user", help="GitHub login to track (overrides config.json)")
     args = parser.parse_args()
     try:
-        apply_config(load_config(HERE / "config.json"))
+        apply_config(load_config(args.config))
     except ConfigError as error:
         print(f"Config error: {error}")
         return 2
     if args.user:
-        AUTHOR = args.user
+        AUTHOR = args.user.strip()
     if not AUTHOR:
         print("Set an author in contributions/config.json or pass --user.")
         return 2

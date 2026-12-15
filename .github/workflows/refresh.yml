@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      user:
+        description: "GitHub login to track for this run (optional)"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -30,7 +35,13 @@ jobs:
       - name: Build the data
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 contributions/refresh.py
+          TRACK_USER: ${{ inputs.user }}
+        run: |
+          if [ -n "$TRACK_USER" ]; then
+            python3 contributions/refresh.py --user "$TRACK_USER"
+          else
+            python3 contributions/refresh.py
+          fi
 
       - name: Commit the new data
         run: |

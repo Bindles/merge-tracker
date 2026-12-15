@@ -349,6 +349,67 @@ def test_main_stops_when_read_fails():
     print("main: stops and writes nothing when the read fails")
 
 
+def test_config_path_and_user_override():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = (refresh.HERE, refresh.AUTHOR, refresh.collect_merged, sys.argv,
+                 dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES))
+        refresh.HERE = Path(tmp)
+        (Path(tmp) / "merges.json").write_text(
+            '{"totals": {"closed_total": 0}, "merges": [], "closed": []}')
+        cfg = Path(tmp) / "custom.json"
+        cfg.write_text(json.dumps({"author": "alice", "weights": {"impact": 0.5}}))
+        seen = {}
+
+        def capture(*args, **kwargs):
+            seen["author"] = refresh.AUTHOR
+            return refresh.Merged(rows=[], total=None, pages=0)
+
+        refresh.collect_merged = capture
+        try:
+            sys.argv = ["refresh.py", "--config", str(cfg)]
+            assert refresh.main() == 1
+            assert seen["author"] == "alice"
+            sys.argv = ["refresh.py", "--config", str(cfg), "--user", "bob"]
+            assert refresh.main() == 1
+            assert seen["author"] == "bob"
+        finally:
+            refresh.HERE, refresh.AUTHOR, refresh.collect_merged, sys.argv = saved[:4]
+            refresh.WEIGHTS.clear()
+            refresh.WEIGHTS.update(saved[4])
+            refresh.KIND_OVERRIDES.clear()
+            refresh.KIND_OVERRIDES.update(saved[5])
+    print("config: --config path and --user override")
+
+
+def test_site_author_comes_from_data():
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text()
+    assert "document.title = d.author" in html
+    assert 'document.querySelector("h1").textContent = d.author' in html
+    assert "DATA.author" in html
+    saved = refresh.AUTHOR
+    try:
+        refresh.AUTHOR = "alice"
+        doc = refresh.build_doc(
+            refresh.Merged(rows=[], total=0, pages=0),
+            refresh.Result([], 0, 0),
+        )
+        assert doc["author"] == "alice"
+    finally:
+        refresh.AUTHOR = saved
+    print("site: author comes from data.json")
+
+
+def test_pages_workflow():
+    root = Path(__file__).resolve().parent.parent
+    text = (root / ".github" / "workflows" / "refresh.yml").read_text()
+    assert "workflow_dispatch:" in text
+    assert "user:" in text
+    assert '--user "$TRACK_USER"' in text
+    assert "actions/upload-pages-artifact" in text
+    assert "actions/deploy-pages" in text
+    print("workflow: manual user input and Pages deploy")
+
+
 def test_stale_clone_is_incomplete():
     with tempfile.TemporaryDirectory() as tmp:
         saved = refresh.REPOS
@@ -440,6 +501,9 @@ if __name__ == "__main__":
     test_config_errors()
     test_main_reports_bad_config()
     test_main_stops_when_read_fails()
+    test_config_path_and_user_override()
+    test_site_author_comes_from_data()
+    test_pages_workflow()
     test_search_cap()
     test_all_pages_fail()
     test_page_error()
