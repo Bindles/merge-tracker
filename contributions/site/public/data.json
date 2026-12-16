@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-16T02:42:24+00:00",
+  "generated_at": "2026-12-16T03:37:00+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -29,13 +29,15 @@
     "repos": 12,
     "lines": 6801,
     "files": 147,
-    "score": 2705.8
+    "score": 2705.8,
+    "attention": 115,
+    "attention_complete": true
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 42981,
+      "stars": 43030,
       "language": "Go",
-      "forks": 15445
+      "forks": 15465
     },
     "console-rs/console": {
       "stars": 1205,
@@ -58,7 +60,7 @@
       "forks": 503
     },
     "erkamyaman/rust-anything": {
-      "stars": 16932,
+      "stars": 16935,
       "language": "Rust",
       "forks": 1438
     },
@@ -73,7 +75,7 @@
       "forks": 2
     },
     "laravel/rust": {
-      "stars": 3526,
+      "stars": 3528,
       "language": "TypeScript",
       "forks": 183
     },
@@ -138,7 +140,7 @@
       "commits": 1,
       "review_comments": 4,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 42981,
+      "repo_stars": 43030,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -167,7 +169,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 42981,
+      "repo_stars": 43030,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -196,7 +198,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 42981,
+      "repo_stars": 43030,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
@@ -225,7 +227,7 @@
       "commits": 3,
       "review_comments": 2,
       "merge_commit": "8963231b55e82c70ede0389fc512127b793c2070",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 18.7,
       "score": 76.9,
       "parts": {
@@ -254,7 +256,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "7dd0aa9500554fffcc449b8c67c473ea8ee13b25",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 18.7,
       "score": 83.0,
       "parts": {
@@ -370,7 +372,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "24e1cbcce82ddd577f2b3efba1d64761bdacbf28",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 87.6,
       "parts": {
@@ -399,7 +401,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "3137fdb869004619cc79b8a11d5483c7472be065",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 85.9,
       "parts": {
@@ -428,7 +430,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "32240d963dd6043e64246762794200383ed922da",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 79.4,
       "parts": {
@@ -457,7 +459,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "f5f7b74f282bfa20aca20d39cc359e839d71a0c6",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 76.8,
       "parts": {
@@ -486,7 +488,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "066bd03d1fb46bac0740edc74b16660af0a025e6",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 74.8,
       "parts": {
@@ -515,7 +517,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "d51d2471f2f2015fac14acdb4e4fc2e230e7a9a0",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -544,7 +546,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -573,7 +575,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "188c2c217bb42e012046daa33a2446b97bcd0926",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 70.0,
       "parts": {
@@ -602,7 +604,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "add878b076257b948375d0903d4495a7ae03ffa2",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 69.0,
       "parts": {
@@ -631,7 +633,7 @@
       "commits": 7,
       "review_comments": 2,
       "merge_commit": "f3f6a854f4d5ca32e1cdfed85cc10a625b9a33e4",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 11.2,
       "score": 94.4,
       "parts": {
@@ -660,7 +662,7 @@
       "commits": 5,
       "review_comments": 1,
       "merge_commit": "bbf7ee299bdfd878ae6d91e6189ebc38c73449f6",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 92.5,
       "parts": {
@@ -689,7 +691,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "5049f5d9514f172dcb249f3cb5d5b3a933976f1a",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 90.5,
       "parts": {
@@ -718,7 +720,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "6050c780b065d722f72f91c219f81e9b68d46111",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 86.0,
       "parts": {
@@ -747,7 +749,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "48e7ec3518b2246ad93fe730d68c493d1eee280b",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 84.7,
       "parts": {
@@ -776,7 +778,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "ece464ab7cec60171a2ccc9b9fca242d7dbcb592",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 76.4,
       "parts": {
@@ -805,7 +807,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "05fa04d4ebc84b57ae502d61a420f6f915a3b3d1",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 75.7,
       "parts": {
@@ -834,7 +836,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "a2250fb1f2dfcd7ece19a9fd8340ab1a4de67463",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.0,
       "score": 69.1,
       "parts": {
@@ -863,7 +865,7 @@
       "commits": 2,
       "review_comments": 2,
       "merge_commit": "dba6abd42c380021c57457c77e37c9b1178c62de",
-      "repo_stars": 3526,
+      "repo_stars": 3528,
       "hours_to_merge": 51.4,
       "score": 52.2,
       "parts": {
@@ -892,7 +894,7 @@
       "commits": 1,
       "review_comments": 2,
       "merge_commit": "1dfcc89daa3e2f144153739340f07e3c5b2d62f2",
-      "repo_stars": 3526,
+      "repo_stars": 3528,
       "hours_to_merge": 51.4,
       "score": 43.5,
       "parts": {
@@ -921,7 +923,7 @@
       "commits": 1,
       "review_comments": 2,
       "merge_commit": "a428fc38633c025ebef7e340a42731b848e73b64",
-      "repo_stars": 3526,
+      "repo_stars": 3528,
       "hours_to_merge": 51.4,
       "score": 41.0,
       "parts": {
@@ -1182,7 +1184,7 @@
       "commits": 2,
       "review_comments": 2,
       "merge_commit": "dd49c0e95dcc8dba13402ee8185db8375414f8cb",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 16.7,
       "score": 79.6,
       "parts": {
@@ -1211,7 +1213,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "61363e39c9b45f40a90cdc0584d7ffbd2b7f9179",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.3,
       "score": 80.8,
       "parts": {
@@ -1240,7 +1242,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "dcd5923ebe8a731cd93d37e52003fd1656d255db",
-      "repo_stars": 16932,
+      "repo_stars": 16935,
       "hours_to_merge": 12.1,
       "score": 68.4,
       "parts": {
@@ -1777,6 +1779,1188 @@
       "created_at": "2024-07-21T15:52:36Z",
       "comments": 2,
       "closed_at": "2026-09-30T14:26:58Z"
+    }
+  ],
+  "attention": [
+    {
+      "id": "comment:rust-lang/hashbrown#777:7733542863",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@oli-obk commented on rust-lang/hashbrown#777: \"Hi, For the last year we have been receiving an increased amount of slop by users running bots that generate PRs and issues. We have no w...\"",
+      "repo": "rust-lang/hashbrown",
+      "number": 777,
+      "author": "oli-obk",
+      "created_at": "2026-12-15T11:37:11Z",
+      "url": "https://github.com/rust-lang/hashbrown/pull/777#issuecomment-7733542863"
+    },
+    {
+      "id": "comment:tokio-rs/bytes#881:7615265005",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@AmmarBasha2011 commented on tokio-rs/bytes#881: \"Checked `try_slice` against `slice` as the reference over 115 cases (23 ranges x 5 buffer shapes: heap, static, empty, a sub-slice, a fro...\"",
+      "repo": "tokio-rs/bytes",
+      "number": 881,
+      "author": "AmmarBasha2011",
+      "created_at": "2026-12-11T08:54:42Z",
+      "url": "https://github.com/tokio-rs/bytes/pull/881#issuecomment-7615265005"
+    },
+    {
+      "id": "comment:sharkdp/fd#2259:7612352660",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@tmccombs commented on sharkdp/fd#2259: \"Please refrain from posting AI generated comments on PRs. See CONTRIBUTING.md\"",
+      "repo": "sharkdp/fd",
+      "number": 2259,
+      "author": "tmccombs",
+      "created_at": "2026-12-11T06:37:50Z",
+      "url": "https://github.com/sharkdp/fd/pull/2259#issuecomment-7612352660"
+    },
+    {
+      "id": "comment:indexmap-rs/indexmap#458:7609173219",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@cuviper commented on indexmap-rs/indexmap#458: \"Thanks, but I prefer the type-level docs of #454.\"",
+      "repo": "indexmap-rs/indexmap",
+      "number": 458,
+      "author": "cuviper",
+      "created_at": "2026-12-11T03:51:24Z",
+      "url": "https://github.com/indexmap-rs/indexmap/pull/458#issuecomment-7609173219"
+    },
+    {
+      "id": "comment:withoutboats/heck#73:7602717145",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@jplatte commented on withoutboats/heck#73: \"Sorry, but I don't intend to add any new cases. There is an issue about having something more generic at #6, but looks like the author re...\"",
+      "repo": "withoutboats/heck",
+      "number": 73,
+      "author": "jplatte",
+      "created_at": "2026-12-10T22:33:49Z",
+      "url": "https://github.com/withoutboats/heck/pull/73#issuecomment-7602717145"
+    },
+    {
+      "id": "comment:rust-itertools/itertools#1154:7599802149",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@phimuemue commented on rust-itertools/itertools#1154: \"I think our CI has a big bug that prevents this PR from being merged, because it only modifies md-files. @jswrenn it seems I'm not author...\"",
+      "repo": "rust-itertools/itertools",
+      "number": 1154,
+      "author": "phimuemue",
+      "created_at": "2026-12-10T20:41:03Z",
+      "url": "https://github.com/rust-itertools/itertools/pull/1154#issuecomment-7599802149"
+    },
+    {
+      "id": "comment:jpechaves/steam_api#198:7589646456",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@jpechaves commented on jpechaves/steam_api#198: \"Heads-up: the Audit workflow (bundler-audit) fails on this branch because of the addressable advisories fixed in #201, which is now merge...\"",
+      "repo": "jpechaves/steam_api",
+      "number": 198,
+      "author": "jpechaves",
+      "created_at": "2026-12-10T14:40:10Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/198#issuecomment-7589646456"
+    },
+    {
+      "id": "comment:laravel/rust#193:7559526553",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@taylorotwell commented on laravel/rust#193: \"This is an automated, agent-powered review. What this changes is intended, documented behavior. The default seeder in `database/seeders/m...\"",
+      "repo": "laravel/rust",
+      "number": 193,
+      "author": "taylorotwell",
+      "created_at": "2026-12-09T17:13:08Z",
+      "url": "https://github.com/laravel/rust/pull/193#issuecomment-7559526553"
+    },
+    {
+      "id": "comment:laravel/rust#192:7559451572",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@taylorotwell commented on laravel/rust#192: \"This is an automated, agent-powered review. We could not reproduce this bug. `resources/js/app.tsx` is the Vite entry module with no impo...\"",
+      "repo": "laravel/rust",
+      "number": 192,
+      "author": "taylorotwell",
+      "created_at": "2026-12-09T17:10:36Z",
+      "url": "https://github.com/laravel/rust/pull/192#issuecomment-7559451572"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#1784:7549421698",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#1784: \"Thank you @Bindles! Your Rust Anything badge and cards are updated (Contributor, #49 of 113): https://github.com/erkamyaman/rust-anything...\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 1784,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T11:24:58Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/1784#issuecomment-7549421698"
+    },
+    {
+      "id": "comment:chronotope/chrono#1834:7545903774",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@djc commented on chronotope/chrono#1834: \"chrono is unmaintained: - https://github.com/chronotope/chrono/issues/1768 https://rustsec.org/advisories/RUSTSEC-2026-0543.html\"",
+      "repo": "chronotope/chrono",
+      "number": 1834,
+      "author": "djc",
+      "created_at": "2026-12-09T09:03:06Z",
+      "url": "https://github.com/chronotope/chrono/pull/1834#issuecomment-7545903774"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2015:7542847541",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2015: \"Thanks @Bindles for the alternative! #1999 fixed #1998 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2015,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:45:16Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2015#issuecomment-7542847541"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2014:7542833018",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2014: \"Thanks @Bindles for the alternative! #1997 (Swift raw strings, #1996) and #1995 (nested block comments) landed first, so I'm closing this...\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2014,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:44:32Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2014#issuecomment-7542833018"
+    },
+    {
+      "id": "comment:rust-lang/hashbrown#778:7542743976",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@clarfonthey commented on rust-lang/hashbrown#778: \"1. You did not even bother to notice that #750 is already opened to fix this more broadly than you fixed it. This would be trivial to not...\"",
+      "repo": "rust-lang/hashbrown",
+      "number": 778,
+      "author": "clarfonthey",
+      "created_at": "2026-12-09T06:39:57Z",
+      "url": "https://github.com/rust-lang/hashbrown/pull/778#issuecomment-7542743976"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2008:7542420795",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2008: \"Thanks @Bindles for the alternative! #1954 fixed #1928 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2008,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:23:00Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2008#issuecomment-7542420795"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2006:7542420016",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2006: \"Thanks @Bindles for the alternative! #1953 fixed #1926 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2006,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:22:58Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2006#issuecomment-7542420016"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2005:7542419192",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2005: \"Thanks @Bindles for the alternative! #1951 fixed #1925 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2005,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:22:56Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2005#issuecomment-7542419192"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2004:7542418330",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2004: \"Thanks @Bindles for the alternative! #1949 fixed #1924 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2004,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:22:53Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2004#issuecomment-7542418330"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2013:7542381424",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2013: \"Thanks @Bindles for the alternative! #1947 fixed #1935 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2013,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:21:06Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2013#issuecomment-7542381424"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2012:7542380643",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2012: \"Thanks @Bindles for the alternative! #1946 fixed #1934 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2012,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:21:04Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2012#issuecomment-7542380643"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2011:7542379793",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2011: \"Thanks @Bindles for the alternative! #1945 fixed #1933 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2011,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:21:01Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2011#issuecomment-7542379793"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2010:7542373957",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2010: \"Thanks @Bindles for the alternative! #1942 fixed #1931 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2010,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:20:43Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2010#issuecomment-7542373957"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2007:7542371772",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2007: \"Thanks @Bindles for the alternative! #1941 fixed #1927 first (including the `rust_literal` side) and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2007,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:20:37Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2007#issuecomment-7542371772"
+    },
+    {
+      "id": "comment:erkamyaman/rust-anything#2009:7542371008",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@erkamyaman commented on erkamyaman/rust-anything#2009: \"Thanks @Bindles for the alternative! #1937 fixed #1929 first and has landed, so I'm closing this one.\"",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2009,
+      "author": "erkamyaman",
+      "created_at": "2026-12-09T06:20:34Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2009#issuecomment-7542371008"
+    },
+    {
+      "id": "comment:rust-lang/rust#167308:7540309768",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@Kivooeo commented on rust-lang/rust#167308: \"Hi, you need to read our LLM policy before opening a PR\"",
+      "repo": "rust-lang/rust",
+      "number": 167308,
+      "author": "Kivooeo",
+      "created_at": "2026-12-09T04:26:07Z",
+      "url": "https://github.com/rust-lang/rust/pull/167308#issuecomment-7540309768"
+    },
+    {
+      "id": "comment:Byron/dua-cli#455:7540058423",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@Byron commented on Byron/dua-cli#455: \"Superseded by https://github.com/Byron/dua-cli/pull/456\"",
+      "repo": "Byron/dua-cli",
+      "number": 455,
+      "author": "Byron",
+      "created_at": "2026-12-09T04:11:56Z",
+      "url": "https://github.com/Byron/dua-cli/pull/455#issuecomment-7540058423"
+    },
+    {
+      "id": "comment:tj/terminal-table#150:7538138089",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@nateberkopec commented on tj/terminal-table#150: \"Closing in favor of #151, thanks for the idea\"",
+      "repo": "tj/terminal-table",
+      "number": 150,
+      "author": "nateberkopec",
+      "created_at": "2026-12-09T02:25:16Z",
+      "url": "https://github.com/tj/terminal-table/pull/150#issuecomment-7538138089"
+    },
+    {
+      "id": "comment:rust-cli/anstyle#381:7532093039",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@epage commented on rust-cli/anstyle#381: \"This is in violation of our AI policy\"",
+      "repo": "rust-cli/anstyle",
+      "number": 381,
+      "author": "epage",
+      "created_at": "2026-12-08T21:39:39Z",
+      "url": "https://github.com/rust-cli/anstyle/pull/381#issuecomment-7532093039"
+    },
+    {
+      "id": "comment:toml-rs/toml#1271:7532059246",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@epage commented on toml-rs/toml#1271: \"This is in violation of our AI policy\"",
+      "repo": "toml-rs/toml",
+      "number": 1271,
+      "author": "epage",
+      "created_at": "2026-12-08T21:38:17Z",
+      "url": "https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246"
+    },
+    {
+      "id": "comment:fharookshaik/fibonacci-series#158:5913306413",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@fharookshaik commented on fharookshaik/fibonacci-series#158: \"Thanks for the Elixir and Ruby contribution. I\u2019m closing this PR because both submitted implementations are already present on the curren...\"",
+      "repo": "fharookshaik/fibonacci-series",
+      "number": 158,
+      "author": "fharookshaik",
+      "created_at": "2026-09-30T14:27:11Z",
+      "url": "https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2502",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2502 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2502,
+      "created_at": "2026-12-16T03:35:25Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2502"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2503",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2503 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2503,
+      "created_at": "2026-12-16T03:35:25Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2503"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2504",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2504 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2504,
+      "created_at": "2026-12-16T03:35:25Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2504"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2501",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2501 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2501,
+      "created_at": "2026-12-16T03:35:24Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2501"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2499",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2499 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2499,
+      "created_at": "2026-12-16T03:35:24Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2499"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2500",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2500 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2500,
+      "created_at": "2026-12-16T03:35:24Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2500"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2498",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2498 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2498,
+      "created_at": "2026-12-16T03:10:38Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2498"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2497",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2497 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2497,
+      "created_at": "2026-12-16T03:10:38Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2497"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2496",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2496 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2496,
+      "created_at": "2026-12-16T03:10:38Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2496"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2495",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2495 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2495,
+      "created_at": "2026-12-16T03:10:38Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2495"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2494",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2494 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2494,
+      "created_at": "2026-12-16T03:10:38Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2494"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2493",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2493 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2493,
+      "created_at": "2026-12-16T03:10:38Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2493"
+    },
+    {
+      "id": "open:BaaRai/ARTEX#1580",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "BaaRai/ARTEX#1580 is open and waits for review (opened 2026-12-16).",
+      "repo": "BaaRai/ARTEX",
+      "number": 1580,
+      "created_at": "2026-12-16T02:44:06Z",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1580"
+    },
+    {
+      "id": "open:BaaRai/ARTEX#1579",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "BaaRai/ARTEX#1579 is open and waits for review (opened 2026-12-16).",
+      "repo": "BaaRai/ARTEX",
+      "number": 1579,
+      "created_at": "2026-12-16T02:44:03Z",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1579"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2488",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2488 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2488,
+      "created_at": "2026-12-16T02:33:22Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2488"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2489",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2489 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2489,
+      "created_at": "2026-12-16T02:33:22Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2489"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2486",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2486 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2486,
+      "created_at": "2026-12-16T02:33:22Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2486"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2487",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2487 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2487,
+      "created_at": "2026-12-16T02:33:22Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2487"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2485",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2485 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2485,
+      "created_at": "2026-12-16T02:33:22Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2485"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2477",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2477 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2477,
+      "created_at": "2026-12-16T02:01:13Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2477"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2479",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2479 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2479,
+      "created_at": "2026-12-16T02:01:13Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2479"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2478",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2478 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2478,
+      "created_at": "2026-12-16T02:01:13Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2478"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2474",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2474 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2474,
+      "created_at": "2026-12-16T02:01:12Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2474"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2475",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2475 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2475,
+      "created_at": "2026-12-16T02:01:12Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2475"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2476",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2476 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2476,
+      "created_at": "2026-12-16T02:01:12Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2476"
+    },
+    {
+      "id": "open:BaaRai/ARTEX#1577",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "BaaRai/ARTEX#1577 is open and waits for review (opened 2026-12-16).",
+      "repo": "BaaRai/ARTEX",
+      "number": 1577,
+      "created_at": "2026-12-16T01:46:42Z",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1577"
+    },
+    {
+      "id": "open:BaaRai/ARTEX#1576",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "BaaRai/ARTEX#1576 is open and waits for review (opened 2026-12-16).",
+      "repo": "BaaRai/ARTEX",
+      "number": 1576,
+      "created_at": "2026-12-16T01:46:40Z",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1576"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2455",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2455 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2455,
+      "created_at": "2026-12-16T01:20:08Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2455"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2453",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2453 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2453,
+      "created_at": "2026-12-16T01:20:08Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2453"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2450",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2450 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2450,
+      "created_at": "2026-12-16T01:20:08Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2450"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2452",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2452 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2452,
+      "created_at": "2026-12-16T01:20:08Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2452"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2454",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2454 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2454,
+      "created_at": "2026-12-16T01:20:08Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2454"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2451",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2451 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2451,
+      "created_at": "2026-12-16T01:20:08Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2451"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2446",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2446 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2446,
+      "created_at": "2026-12-16T00:45:37Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2446"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2445",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2445 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2445,
+      "created_at": "2026-12-16T00:45:37Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2445"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2443",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2443 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2443,
+      "created_at": "2026-12-16T00:45:37Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2443"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2444",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2444 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2444,
+      "created_at": "2026-12-16T00:45:37Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2444"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2441",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2441 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2441,
+      "created_at": "2026-12-16T00:45:37Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2441"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2442",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2442 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2442,
+      "created_at": "2026-12-16T00:45:37Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2442"
+    },
+    {
+      "id": "open:BaaRai/ARTEX#1570",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "BaaRai/ARTEX#1570 is open and waits for review (opened 2026-12-16).",
+      "repo": "BaaRai/ARTEX",
+      "number": 1570,
+      "created_at": "2026-12-16T00:28:35Z",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1570"
+    },
+    {
+      "id": "open:BaaRai/ARTEX#1569",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "BaaRai/ARTEX#1569 is open and waits for review (opened 2026-12-16).",
+      "repo": "BaaRai/ARTEX",
+      "number": 1569,
+      "created_at": "2026-12-16T00:28:33Z",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1569"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2435",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2435 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2435,
+      "created_at": "2026-12-15T23:58:30Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2435"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2433",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2433 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2433,
+      "created_at": "2026-12-15T23:58:30Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2433"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2430",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2430 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2430,
+      "created_at": "2026-12-15T23:58:30Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2430"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2432",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2432 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2432,
+      "created_at": "2026-12-15T23:58:30Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2432"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2431",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2431 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2431,
+      "created_at": "2026-12-15T23:58:30Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2431"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2434",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2434 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2434,
+      "created_at": "2026-12-15T23:58:30Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2434"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2428",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2428 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2428,
+      "created_at": "2026-12-15T23:58:10Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2428"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2426",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2426 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2426,
+      "created_at": "2026-12-15T23:58:10Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2426"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2424",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2424 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2424,
+      "created_at": "2026-12-15T23:58:10Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2424"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2425",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2425 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2425,
+      "created_at": "2026-12-15T23:58:10Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2425"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2427",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2427 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2427,
+      "created_at": "2026-12-15T23:58:10Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2427"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2429",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2429 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2429,
+      "created_at": "2026-12-15T23:58:10Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2429"
+    },
+    {
+      "id": "open:jpechaves/steam_api#211",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#211 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 211,
+      "created_at": "2026-12-15T22:03:26Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/211"
+    },
+    {
+      "id": "open:jpechaves/steam_api#210",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#210 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 210,
+      "created_at": "2026-12-15T22:03:25Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/210"
+    },
+    {
+      "id": "open:jpechaves/steam_api#209",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#209 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 209,
+      "created_at": "2026-12-15T22:03:24Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/209"
+    },
+    {
+      "id": "open:jpechaves/steam_api#208",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#208 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 208,
+      "created_at": "2026-12-15T22:03:22Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/208"
+    },
+    {
+      "id": "open:jpechaves/steam_api#207",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#207 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 207,
+      "created_at": "2026-12-15T22:03:21Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/207"
+    },
+    {
+      "id": "open:jpechaves/steam_api#206",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#206 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 206,
+      "created_at": "2026-12-15T22:03:20Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/206"
+    },
+    {
+      "id": "open:jpechaves/steam_api#205",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#205 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 205,
+      "created_at": "2026-12-15T21:57:56Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/205"
+    },
+    {
+      "id": "open:jpechaves/steam_api#204",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#204 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 204,
+      "created_at": "2026-12-15T21:57:55Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/204"
+    },
+    {
+      "id": "open:jpechaves/steam_api#203",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#203 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 203,
+      "created_at": "2026-12-15T21:57:54Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/203"
+    },
+    {
+      "id": "open:jpechaves/steam_api#202",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jpechaves/steam_api#202 is open and waits for review (opened 2026-12-15).",
+      "repo": "jpechaves/steam_api",
+      "number": 202,
+      "created_at": "2026-12-15T21:57:52Z",
+      "url": "https://github.com/jpechaves/steam_api/pull/202"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2423",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2423 is open and waits for review (opened 2026-12-15).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2423,
+      "created_at": "2026-12-15T21:38:57Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2423"
+    },
+    {
+      "id": "open:BaaRai/ARTEX#1561",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "BaaRai/ARTEX#1561 is open and waits for review (opened 2026-12-15).",
+      "repo": "BaaRai/ARTEX",
+      "number": 1561,
+      "created_at": "2026-12-15T21:27:20Z",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1561"
+    },
+    {
+      "id": "open:redis/redis-rb#1424",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "redis/redis-rb#1424 is open and waits for review (opened 2026-12-13).",
+      "repo": "redis/redis-rb",
+      "number": 1424,
+      "created_at": "2026-12-13T07:38:45Z",
+      "url": "https://github.com/redis/redis-rb/pull/1424"
+    },
+    {
+      "id": "open:redis/redis-rb#1421",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "redis/redis-rb#1421 is open and waits for review (opened 2026-12-11).",
+      "repo": "redis/redis-rb",
+      "number": 1421,
+      "created_at": "2026-12-11T02:15:38Z",
+      "url": "https://github.com/redis/redis-rb/pull/1421"
+    },
+    {
+      "id": "open:pandaman64/lean-regex#186",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "pandaman64/lean-regex#186 is open and waits for review (opened 2026-12-10).",
+      "repo": "pandaman64/lean-regex",
+      "number": 186,
+      "created_at": "2026-12-10T17:22:46Z",
+      "url": "https://github.com/pandaman64/lean-regex/pull/186"
+    },
+    {
+      "id": "open:jekyll/jekyll#10080",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jekyll/jekyll#10080 is open and waits for review (opened 2026-12-09).",
+      "repo": "jekyll/jekyll",
+      "number": 10080,
+      "created_at": "2026-12-09T01:09:43Z",
+      "url": "https://github.com/jekyll/jekyll/pull/10080"
+    },
+    {
+      "id": "open:tokio-rs/bytes#881",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "tokio-rs/bytes#881 is open and waits for review (opened 2026-12-09).",
+      "repo": "tokio-rs/bytes",
+      "number": 881,
+      "created_at": "2026-12-09T00:18:56Z",
+      "url": "https://github.com/tokio-rs/bytes/pull/881"
+    },
+    {
+      "id": "open:bkeepers/dotenv#554",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "bkeepers/dotenv#554 is open and waits for review (opened 2026-12-09).",
+      "repo": "bkeepers/dotenv",
+      "number": 554,
+      "created_at": "2026-12-09T00:18:53Z",
+      "url": "https://github.com/bkeepers/dotenv/pull/554"
+    },
+    {
+      "id": "open:fazibear/colorize#107",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "fazibear/colorize#107 is open and waits for review (opened 2026-12-09).",
+      "repo": "fazibear/colorize",
+      "number": 107,
+      "created_at": "2026-12-09T00:18:50Z",
+      "url": "https://github.com/fazibear/colorize/pull/107"
+    },
+    {
+      "id": "open:dtolnay/semver#360",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "dtolnay/semver#360 is open and waits for review (opened 2026-12-09).",
+      "repo": "dtolnay/semver",
+      "number": 360,
+      "created_at": "2026-12-09T00:18:47Z",
+      "url": "https://github.com/dtolnay/semver/pull/360"
+    },
+    {
+      "id": "open:rails/jbuilder#627",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "rails/jbuilder#627 is open and waits for review (opened 2026-12-08).",
+      "repo": "rails/jbuilder",
+      "number": 627,
+      "created_at": "2026-12-08T22:39:14Z",
+      "url": "https://github.com/rails/jbuilder/pull/627"
+    },
+    {
+      "id": "open:rails/sprockets-rails#565",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "rails/sprockets-rails#565 is open and waits for review (opened 2026-12-08).",
+      "repo": "rails/sprockets-rails",
+      "number": 565,
+      "created_at": "2026-12-08T22:39:13Z",
+      "url": "https://github.com/rails/sprockets-rails/pull/565"
+    },
+    {
+      "id": "open:rails/importmap-rails#339",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "rails/importmap-rails#339 is open and waits for review (opened 2026-12-08).",
+      "repo": "rails/importmap-rails",
+      "number": 339,
+      "created_at": "2026-12-08T22:39:11Z",
+      "url": "https://github.com/rails/importmap-rails/pull/339"
+    },
+    {
+      "id": "open:meilisearch/meilisearch-ruby#726",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "meilisearch/meilisearch-ruby#726 is open and waits for review (opened 2026-12-08).",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 726,
+      "created_at": "2026-12-08T22:10:07Z",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/726"
+    },
+    {
+      "id": "open:meilisearch/meilisearch-ruby#725",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "meilisearch/meilisearch-ruby#725 is open and waits for review (opened 2026-12-08).",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 725,
+      "created_at": "2026-12-08T22:10:06Z",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/725"
+    },
+    {
+      "id": "open:jekyll/jekyll#10079",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "jekyll/jekyll#10079 is open and waits for review (opened 2026-12-08).",
+      "repo": "jekyll/jekyll",
+      "number": 10079,
+      "created_at": "2026-12-08T22:10:04Z",
+      "url": "https://github.com/jekyll/jekyll/pull/10079"
+    },
+    {
+      "id": "open:sinatra/sinatra#2207",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "sinatra/sinatra#2207 is open and waits for review (opened 2026-12-08).",
+      "repo": "sinatra/sinatra",
+      "number": 2207,
+      "created_at": "2026-12-08T22:10:03Z",
+      "url": "https://github.com/sinatra/sinatra/pull/2207"
+    },
+    {
+      "id": "open:dtolnay/semver#359",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "dtolnay/semver#359 is open and waits for review (opened 2026-12-08).",
+      "repo": "dtolnay/semver",
+      "number": 359,
+      "created_at": "2026-12-08T21:33:59Z",
+      "url": "https://github.com/dtolnay/semver/pull/359"
+    },
+    {
+      "id": "open:rust-lang/hashbrown#777",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "rust-lang/hashbrown#777 is open and waits for review (opened 2026-12-08).",
+      "repo": "rust-lang/hashbrown",
+      "number": 777,
+      "created_at": "2026-12-08T21:10:36Z",
+      "url": "https://github.com/rust-lang/hashbrown/pull/777"
+    },
+    {
+      "id": "open:dtolnay/semver#358",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "dtolnay/semver#358 is open and waits for review (opened 2026-12-08).",
+      "repo": "dtolnay/semver",
+      "number": 358,
+      "created_at": "2026-12-08T21:10:32Z",
+      "url": "https://github.com/dtolnay/semver/pull/358"
+    },
+    {
+      "id": "open:tokio-rs/bytes#879",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "tokio-rs/bytes#879 is open and waits for review (opened 2026-12-08).",
+      "repo": "tokio-rs/bytes",
+      "number": 879,
+      "created_at": "2026-12-08T20:16:19Z",
+      "url": "https://github.com/tokio-rs/bytes/pull/879"
+    },
+    {
+      "id": "open:dtolnay/semver#357",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "dtolnay/semver#357 is open and waits for review (opened 2026-12-08).",
+      "repo": "dtolnay/semver",
+      "number": 357,
+      "created_at": "2026-12-08T20:15:54Z",
+      "url": "https://github.com/dtolnay/semver/pull/357"
     }
   ]
 }
