@@ -1,13 +1,36 @@
 # Merge map — Bindles
 
-Generated 2026-12-16T06:59:31Z from the GitHub API. 40 merged pull requests in 12 repos, 6801 lines in total. 58 pull requests closed without a merge.
+Generated 2026-12-16T14:30:01Z from the GitHub API. 102 merged pull requests in 13 repos, 11792 lines in total. 80 pull requests closed without a merge.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Needs attention
 
-129 item(s) need a look.
+90 item(s) need a look.
 
+- **Comment needs a review** — @moamen-ui commented on BaaRai/ARTEX#1569: "Hi, and thanks for #1569. I found it after I had already done a similar mechanical rewrite inside #1512 (the Arabic `ar-EG` locale PR), s..." [Open](https://github.com/BaaRai/ARTEX/pull/1569#issuecomment-7771007328)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#677: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/677#issuecomment-7768911639)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#676: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/676#issuecomment-7768910713)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#668: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/668#issuecomment-7766229059)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#669: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/669#issuecomment-7766228367)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#671: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/671#issuecomment-7766227478)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#673: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/673#issuecomment-7766226752)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#674: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/674#issuecomment-7766226028)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#650: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/650#issuecomment-7765814304)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#651: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/651#issuecomment-7765813381)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#652: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/652#issuecomment-7765812529)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#653: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/653#issuecomment-7765811198)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#654: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/654#issuecomment-7765810020)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#655: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/655#issuecomment-7765809135)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#656: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/656#issuecomment-7765808216)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#658: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/658#issuecomment-7765807386)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#659: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/659#issuecomment-7765806564)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#660: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/660#issuecomment-7765805664)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#661: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/661#issuecomment-7765804802)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#664: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/664#issuecomment-7765804021)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#665: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/665#issuecomment-7765803219)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#667: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/667#issuecomment-7765802330)
+- **Comment needs a review** — @Veykril commented on zed-industries/gpui#663: "Thanks for the contribution. This adds a new public API rather than changing what happens on focus loss. Our review capacity is limited, ..." [Open](https://github.com/zed-industries/gpui/pull/663#issuecomment-7765748046)
 - **Comment needs a review** — @oli-obk commented on rust-lang/hashbrown#777: "Hi, For the last year we have been receiving an increased amount of slop by users running bots that generate PRs and issues. We have no w..." [Open](https://github.com/rust-lang/hashbrown/pull/777#issuecomment-7733542863)
 - **Comment needs a review** — @tmccombs commented on sharkdp/fd#2259: "Please refrain from posting AI generated comments on PRs. See CONTRIBUTING.md" [Open](https://github.com/sharkdp/fd/pull/2259#issuecomment-7612352660)
 - **Comment needs a review** — @cuviper commented on indexmap-rs/indexmap#457: "Let's make it a little more obvious that these values are not treated like indices. ```suggestion map.insert("b", 20); map.insert("a", 10..." [Open](https://github.com/indexmap-rs/indexmap/pull/457#discussion_r4882916459)
@@ -39,72 +62,12 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Comment needs a review** — @epage commented on rust-cli/anstyle#381: "This is in violation of our AI policy" [Open](https://github.com/rust-cli/anstyle/pull/381#issuecomment-7532093039)
 - **Comment needs a review** — @epage commented on toml-rs/toml#1271: "This is in violation of our AI policy" [Open](https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246)
 - **Comment needs a review** — @fharookshaik commented on fharookshaik/fibonacci-series#158: "Thanks for the Elixir and Ruby contribution. I’m closing this PR because both submitted implementations are already present on the curren..." [Open](https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413)
-- **Open pull request** — erkamyaman/rust-anything#2519 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2519)
-- **Open pull request** — erkamyaman/rust-anything#2518 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2518)
-- **Open pull request** — erkamyaman/rust-anything#2515 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2515)
-- **Open pull request** — erkamyaman/rust-anything#2514 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2514)
-- **Open pull request** — erkamyaman/rust-anything#2517 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2517)
-- **Open pull request** — erkamyaman/rust-anything#2516 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2516)
-- **Open pull request** — erkamyaman/rust-anything#2513 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2513)
-- **Open pull request** — erkamyaman/rust-anything#2506 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2506)
-- **Open pull request** — erkamyaman/rust-anything#2505 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2505)
-- **Open pull request** — erkamyaman/rust-anything#2507 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2507)
-- **Open pull request** — erkamyaman/rust-anything#2508 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2508)
-- **Open pull request** — erkamyaman/rust-anything#2510 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2510)
-- **Open pull request** — erkamyaman/rust-anything#2509 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2509)
-- **Open pull request** — erkamyaman/rust-anything#2503 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2503)
-- **Open pull request** — erkamyaman/rust-anything#2502 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2502)
-- **Open pull request** — erkamyaman/rust-anything#2504 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2504)
-- **Open pull request** — erkamyaman/rust-anything#2500 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2500)
-- **Open pull request** — erkamyaman/rust-anything#2499 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2499)
-- **Open pull request** — erkamyaman/rust-anything#2501 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2501)
-- **Open pull request** — erkamyaman/rust-anything#2496 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2496)
-- **Open pull request** — erkamyaman/rust-anything#2495 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2495)
-- **Open pull request** — erkamyaman/rust-anything#2494 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2494)
-- **Open pull request** — erkamyaman/rust-anything#2493 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2493)
-- **Open pull request** — erkamyaman/rust-anything#2498 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2498)
-- **Open pull request** — erkamyaman/rust-anything#2497 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2497)
 - **Open pull request** — BaaRai/ARTEX#1580 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1580)
 - **Open pull request** — BaaRai/ARTEX#1579 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1579)
-- **Open pull request** — erkamyaman/rust-anything#2488 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2488)
-- **Open pull request** — erkamyaman/rust-anything#2489 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2489)
-- **Open pull request** — erkamyaman/rust-anything#2486 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2486)
-- **Open pull request** — erkamyaman/rust-anything#2487 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2487)
-- **Open pull request** — erkamyaman/rust-anything#2485 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2485)
-- **Open pull request** — erkamyaman/rust-anything#2477 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2477)
-- **Open pull request** — erkamyaman/rust-anything#2479 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2479)
-- **Open pull request** — erkamyaman/rust-anything#2478 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2478)
-- **Open pull request** — erkamyaman/rust-anything#2474 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2474)
-- **Open pull request** — erkamyaman/rust-anything#2475 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2475)
-- **Open pull request** — erkamyaman/rust-anything#2476 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2476)
 - **Open pull request** — BaaRai/ARTEX#1577 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1577)
 - **Open pull request** — BaaRai/ARTEX#1576 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1576)
-- **Open pull request** — erkamyaman/rust-anything#2455 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2455)
-- **Open pull request** — erkamyaman/rust-anything#2453 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2453)
-- **Open pull request** — erkamyaman/rust-anything#2450 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2450)
-- **Open pull request** — erkamyaman/rust-anything#2452 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2452)
-- **Open pull request** — erkamyaman/rust-anything#2454 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2454)
-- **Open pull request** — erkamyaman/rust-anything#2451 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2451)
-- **Open pull request** — erkamyaman/rust-anything#2446 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2446)
-- **Open pull request** — erkamyaman/rust-anything#2445 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2445)
-- **Open pull request** — erkamyaman/rust-anything#2443 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2443)
-- **Open pull request** — erkamyaman/rust-anything#2444 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2444)
-- **Open pull request** — erkamyaman/rust-anything#2441 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2441)
-- **Open pull request** — erkamyaman/rust-anything#2442 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2442)
 - **Open pull request** — BaaRai/ARTEX#1570 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1570)
 - **Open pull request** — BaaRai/ARTEX#1569 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1569)
-- **Open pull request** — erkamyaman/rust-anything#2435 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2435)
-- **Open pull request** — erkamyaman/rust-anything#2433 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2433)
-- **Open pull request** — erkamyaman/rust-anything#2430 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2430)
-- **Open pull request** — erkamyaman/rust-anything#2432 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2432)
-- **Open pull request** — erkamyaman/rust-anything#2431 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2431)
-- **Open pull request** — erkamyaman/rust-anything#2434 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2434)
-- **Open pull request** — erkamyaman/rust-anything#2428 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2428)
-- **Open pull request** — erkamyaman/rust-anything#2426 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2426)
-- **Open pull request** — erkamyaman/rust-anything#2424 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2424)
-- **Open pull request** — erkamyaman/rust-anything#2425 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2425)
-- **Open pull request** — erkamyaman/rust-anything#2427 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2427)
-- **Open pull request** — erkamyaman/rust-anything#2429 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2429)
 - **Open pull request** — jpechaves/steam_api#211 is open and waits for review (opened 2026-12-15). [Open](https://github.com/jpechaves/steam_api/pull/211)
 - **Open pull request** — jpechaves/steam_api#210 is open and waits for review (opened 2026-12-15). [Open](https://github.com/jpechaves/steam_api/pull/210)
 - **Open pull request** — jpechaves/steam_api#209 is open and waits for review (opened 2026-12-15). [Open](https://github.com/jpechaves/steam_api/pull/209)
@@ -115,11 +78,9 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Open pull request** — jpechaves/steam_api#204 is open and waits for review (opened 2026-12-15). [Open](https://github.com/jpechaves/steam_api/pull/204)
 - **Open pull request** — jpechaves/steam_api#203 is open and waits for review (opened 2026-12-15). [Open](https://github.com/jpechaves/steam_api/pull/203)
 - **Open pull request** — jpechaves/steam_api#202 is open and waits for review (opened 2026-12-15). [Open](https://github.com/jpechaves/steam_api/pull/202)
-- **Open pull request** — erkamyaman/rust-anything#2423 is open and waits for review (opened 2026-12-15). [Open](https://github.com/erkamyaman/rust-anything/pull/2423)
 - **Open pull request** — BaaRai/ARTEX#1561 is open and waits for review (opened 2026-12-15). [Open](https://github.com/BaaRai/ARTEX/pull/1561)
 - **Open pull request** — redis/redis-rb#1424 is open and waits for review (opened 2026-12-13). [Open](https://github.com/redis/redis-rb/pull/1424)
 - **Open pull request** — redis/redis-rb#1421 is open and waits for review (opened 2026-12-11). [Open](https://github.com/redis/redis-rb/pull/1421)
-- **Open pull request** — pandaman64/lean-regex#186 is open and waits for review (opened 2026-12-10). [Open](https://github.com/pandaman64/lean-regex/pull/186)
 - **Open pull request** — jekyll/jekyll#10080 is open and waits for review (opened 2026-12-09). [Open](https://github.com/jekyll/jekyll/pull/10080)
 - **Open pull request** — tokio-rs/bytes#881 is open and waits for review (opened 2026-12-09). [Open](https://github.com/tokio-rs/bytes/pull/881)
 - **Open pull request** — bkeepers/dotenv#554 is open and waits for review (opened 2026-12-09). [Open](https://github.com/bkeepers/dotenv/pull/554)
@@ -140,10 +101,11 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 | Repo | Merges | Lines | Best | Mean | Closed |
 |---|---:|---:|---:|---:|---:|
-| `erkamyaman/rust-anything` | 22 | 6170 | 94.4 | 79.3 | 12 |
+| `erkamyaman/rust-anything` | 83 | 9802 | 94.4 | 74.9 | 12 |
 | `BaaRai/ARTEX` | 3 | 352 | 89.1 | 78.8 | 4 |
 | `jpechaves/steam_api` | 4 | 183 | 59.8 | 54.5 | 0 |
 | `laravel/rust` | 3 | 14 | 52.2 | 45.6 | 19 |
+| `pandaman64/lean-regex` | 1 | 1359 | 80.3 | 80.3 | 0 |
 | `console-rs/console` | 1 | 30 | 59.8 | 59.8 | 0 |
 | `rust-itertools/itertools` | 1 | 6 | 50.1 | 50.1 | 0 |
 | `tj/terminal-table` | 1 | 6 | 50.0 | 50.0 | 1 |
@@ -155,7 +117,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-22 merged. 16956 stars.
+83 merged. 17025 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -166,25 +128,86 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2311](https://github.com/erkamyaman/rust-anything/pull/2311) | fix(effects): resolve imports before judging a call | 2026-12-13 | +282 / -6 | 5 | 86.0 |
 | [#2307](https://github.com/erkamyaman/rust-anything/pull/2307) | fix(java): export statics from records, interfaces, enums and nested types | 2026-12-13 | +285 / -155 | 2 | 85.9 |
 | [#2314](https://github.com/erkamyaman/rust-anything/pull/2314) | fix(php): carry keyed arrays as maps and refuse func_get_args | 2026-12-13 | +298 / -7 | 3 | 84.7 |
+| [#2474](https://github.com/erkamyaman/rust-anything/pull/2474) | fix(java-codegen): avoid generated locals that match method parameters | 2026-12-16 | +180 / -45 | 1 | 83.2 |
 | [#2349](https://github.com/erkamyaman/rust-anything/pull/2349) | Read Python name bindings in source order | 2026-12-14 | +248 / -28 | 2 | 83.0 |
+| [#2426](https://github.com/erkamyaman/rust-anything/pull/2426) | fix(c): resolve returned pointers to their actual parameter | 2026-12-16 | +168 / -15 | 1 | 81.9 |
+| [#2435](https://github.com/erkamyaman/rust-anything/pull/2435) | fix(obligations): keep erased type-only imports out of runtime checks | 2026-12-16 | +58 / -26 | 5 | 81.4 |
+| [#2451](https://github.com/erkamyaman/rust-anything/pull/2451) | fix(ruby-codegen): avoid shadow local names that match parameters | 2026-12-16 | +121 / -22 | 1 | 81.3 |
+| [#2424](https://github.com/erkamyaman/rust-anything/pull/2424) | fix(ruby): export inline module_function definitions and one-line group gems | 2026-12-16 | +144 / -17 | 1 | 81.1 |
+| [#2429](https://github.com/erkamyaman/rust-anything/pull/2429) | fix(php): keep functions whose defaults change in the wrapper | 2026-12-16 | +137 / -22 | 1 | 81.0 |
 | [#1541](https://github.com/erkamyaman/rust-anything/pull/1541) | fix(effects): see a call with a space before its parenthesis (#1499) | 2026-12-05 | +116 / -10 | 5 | 80.8 |
-| [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.6 |
+| [#2497](https://github.com/erkamyaman/rust-anything/pull/2497) | fix(tswire): keep runtime helper JS names apart from exports | 2026-12-16 | +138 / -8 | 1 | 80.5 |
+| [#2431](https://github.com/erkamyaman/rust-anything/pull/2431) | fix(reports): validate saved known-failure progress and truncate history commits safely | 2026-12-16 | +105 / -2 | 2 | 80.2 |
+| [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.7 |
+| [#2475](https://github.com/erkamyaman/rust-anything/pull/2475) | fix(explain): ignore commented-out functions in brief signatures | 2026-12-16 | +116 / -6 | 1 | 79.4 |
 | [#2304](https://github.com/erkamyaman/rust-anything/pull/2304) | fix(powershell): ignore comments when reading RequiredModules | 2026-12-13 | +194 / -7 | 1 | 79.4 |
+| [#2503](https://github.com/erkamyaman/rust-anything/pull/2503) | fix(front-door): ignore comment markers inside literals when keeping helper modules | 2026-12-16 | +117 / -1 | 1 | 79.2 |
+| [#2510](https://github.com/erkamyaman/rust-anything/pull/2510) | fix(shadow): ignore comments and literals when detecting default exports | 2026-12-16 | +112 / -1 | 1 | 78.9 |
+| [#2476](https://github.com/erkamyaman/rust-anything/pull/2476) | fix(bridge): keep string literals and keys when substituting type parameters | 2026-12-16 | +97 / -6 | 1 | 78.3 |
+| [#2428](https://github.com/erkamyaman/rust-anything/pull/2428) | fix(csharp): ignore formatting around member calls and qualified types | 2026-12-16 | +77 / -16 | 1 | 77.7 |
+| [#2427](https://github.com/erkamyaman/rust-anything/pull/2427) | fix(kotlin): recognize *Tests.kt files and parse Android imports | 2026-12-16 | +63 / -7 | 2 | 77.5 |
+| [#2505](https://github.com/erkamyaman/rust-anything/pull/2505) | fix(android): rank final SDK and NDK releases above release candidates | 2026-12-16 | +52 / -14 | 2 | 77.2 |
 | [#2350](https://github.com/erkamyaman/rust-anything/pull/2350) | Count an exactly representable Python int in coverage | 2026-12-14 | +59 / -5 | 3 | 76.9 |
 | [#2300](https://github.com/erkamyaman/rust-anything/pull/2300) | fix(effects): find fully qualified JVM calls | 2026-12-13 | +118 / -13 | 1 | 76.8 |
 | [#2313](https://github.com/erkamyaman/rust-anything/pull/2313) | fix(shadow): make a journal line a valid record input line | 2026-12-13 | +77 / -3 | 3 | 76.4 |
-| [#2306](https://github.com/erkamyaman/rust-anything/pull/2306) | fix(kotlin): give unsigned types their own bridge reason | 2026-12-13 | +70 / -16 | 2 | 75.7 |
-| [#2309](https://github.com/erkamyaman/rust-anything/pull/2309) | docs: record the audited batch and the wire marker exception | 2026-12-13 | +207 / -1 | 3 | 74.8 |
+| [#2519](https://github.com/erkamyaman/rust-anything/pull/2519) | test(fuzz): make Ctrl-C recovery test stable under load | 2026-12-16 | +132 / -11 | 1 | 76.0 |
+| [#2441](https://github.com/erkamyaman/rust-anything/pull/2441) | fix(lift): wrap only top-level JS function declarations | 2026-12-16 | +63 / -5 | 1 | 75.8 |
+| [#2488](https://github.com/erkamyaman/rust-anything/pull/2488) | fix(c-codegen): escape struct tags that are Rust keywords | 2026-12-16 | +62 / -6 | 1 | 75.8 |
+| [#2306](https://github.com/erkamyaman/rust-anything/pull/2306) | fix(kotlin): give unsigned types their own bridge reason | 2026-12-13 | +70 / -16 | 2 | 75.8 |
+| [#2509](https://github.com/erkamyaman/rust-anything/pull/2509) | fix(setup): write through symlinks with missing targets | 2026-12-16 | +61 / -2 | 1 | 75.3 |
+| [#2479](https://github.com/erkamyaman/rust-anything/pull/2479) | fix(sourcemap): treat URL schemes case-insensitively | 2026-12-16 | +55 / -6 | 1 | 75.1 |
+| [#2309](https://github.com/erkamyaman/rust-anything/pull/2309) | docs: record the audited batch and the wire marker exception | 2026-12-13 | +207 / -1 | 3 | 74.9 |
+| [#2444](https://github.com/erkamyaman/rust-anything/pull/2444) | fix(mcp): validate app_record stderr and error_bodies before recording | 2026-12-16 | +56 / -2 | 1 | 74.8 |
+| [#2455](https://github.com/erkamyaman/rust-anything/pull/2455) | fix(csharp-codegen): unescape method names in driver targets | 2026-12-16 | +54 / -1 | 1 | 74.5 |
+| [#2453](https://github.com/erkamyaman/rust-anything/pull/2453) | fix(process): stop waiting on stdin when a descendant holds it | 2026-12-16 | +53 / -0 | 1 | 74.3 |
+| [#2425](https://github.com/erkamyaman/rust-anything/pull/2425) | fix(java): ignore comments and whitespace in import specifiers | 2026-12-16 | +45 / -7 | 1 | 74.1 |
+| [#2433](https://github.com/erkamyaman/rust-anything/pull/2433) | fix(python): ignore unbound module segments in type-alias shadowing | 2026-12-16 | +46 / -5 | 1 | 74.0 |
+| [#2430](https://github.com/erkamyaman/rust-anything/pull/2430) | fix(mismatch): read only real number markers as numbers | 2026-12-16 | +43 / -6 | 1 | 73.8 |
+| [#2487](https://github.com/erkamyaman/rust-anything/pull/2487) | fix(swift-codegen): keep unsigned range in shorthand dictionaries | 2026-12-16 | +48 / -0 | 1 | 73.6 |
+| [#2486](https://github.com/erkamyaman/rust-anything/pull/2486) | fix(go-codegen): keep wire schema names distinct for case-only exports | 2026-12-16 | +47 / -1 | 1 | 73.6 |
+| [#2494](https://github.com/erkamyaman/rust-anything/pull/2494) | fix(nested): decode short base64 JSON payloads | 2026-12-16 | +44 / -1 | 1 | 73.2 |
+| [#2493](https://github.com/erkamyaman/rust-anything/pull/2493) | fix(profile): keep sources under library-named checkout folders | 2026-12-16 | +35 / -8 | 1 | 73.0 |
+| [#2434](https://github.com/erkamyaman/rust-anything/pull/2434) | fix(ts): track destructured module state and Object generic JSDoc maps | 2026-12-16 | +28 / -5 | 2 | 72.9 |
+| [#2513](https://github.com/erkamyaman/rust-anything/pull/2513) | fix(csharp-harness): check only the current platform's library | 2026-12-16 | +34 / -8 | 1 | 72.8 |
+| [#2454](https://github.com/erkamyaman/rust-anything/pull/2454) | fix(whole-app): ignore entry-point words in comments and strings | 2026-12-16 | +38 / -3 | 1 | 72.7 |
+| [#2442](https://github.com/erkamyaman/rust-anything/pull/2442) | fix(app-capture): publish case config only after case files move | 2026-12-16 | +36 / -4 | 1 | 72.5 |
+| [#2516](https://github.com/erkamyaman/rust-anything/pull/2516) | fix(python-obligations): follow parser factories returning constructors | 2026-12-16 | +37 / -3 | 1 | 72.5 |
+| [#2507](https://github.com/erkamyaman/rust-anything/pull/2507) | fix(spec): ignore longer macro names in placeholder scan | 2026-12-16 | +39 / -1 | 1 | 72.5 |
+| [#2477](https://github.com/erkamyaman/rust-anything/pull/2477) | fix(php-codegen): validate marker-shaped values before decoding | 2026-12-16 | +32 / -5 | 1 | 72.1 |
+| [#2489](https://github.com/erkamyaman/rust-anything/pull/2489) | fix(powershell-codegen): require exact marker values when decoding | 2026-12-16 | +28 / -9 | 1 | 72.1 |
+| [#2506](https://github.com/erkamyaman/rust-anything/pull/2506) | fix(batch): sanitize non-alphanumeric export names for batch types | 2026-12-16 | +29 / -6 | 1 | 71.7 |
+| [#2446](https://github.com/erkamyaman/rust-anything/pull/2446) | fix(http): reject conflicting Content-Length request headers | 2026-12-16 | +32 / -3 | 1 | 71.7 |
+| [#2517](https://github.com/erkamyaman/rust-anything/pull/2517) | fix(ts-obligations): expand chained yargs alias groups to a fixed point | 2026-12-16 | +32 / -3 | 1 | 71.7 |
 | [#2305](https://github.com/erkamyaman/rust-anything/pull/2305) | fix(csharp): copy int.MaxValue and long.MinValue defaults | 2026-12-13 | +42 / -2 | 2 | 71.6 |
 | [#2302](https://github.com/erkamyaman/rust-anything/pull/2302) | fix(cli): name shadow in cases help and the MCP cases tool | 2026-12-13 | +23 / -5 | 5 | 71.6 |
-| [#2299](https://github.com/erkamyaman/rust-anything/pull/2299) | fix(explain): count classes in brief's exports heading | 2026-12-13 | +42 / -2 | 1 | 70.0 |
-| [#2301](https://github.com/erkamyaman/rust-anything/pull/2301) | docs: name all four statuses and every manual switch | 2026-12-13 | +77 / -6 | 3 | 69.1 |
+| [#2514](https://github.com/erkamyaman/rust-anything/pull/2514) | fix(obligations): use cooked template text for shell expansion | 2026-12-16 | +33 / -1 | 1 | 71.5 |
+| [#2432](https://github.com/erkamyaman/rust-anything/pull/2432) | fix(python-obligations): read variables inside nested shell defaults | 2026-12-16 | +25 / -7 | 1 | 71.2 |
+| [#2508](https://github.com/erkamyaman/rust-anything/pull/2508) | fix(tolerance): recognize leading-dot floats in output lines | 2026-12-16 | +26 / -5 | 1 | 71.0 |
+| [#2498](https://github.com/erkamyaman/rust-anything/pull/2498) | fix(gate): recognize leading-dot floats in original number scans | 2026-12-16 | +28 / -2 | 1 | 70.8 |
+| [#2443](https://github.com/erkamyaman/rust-anything/pull/2443) | fix(coverage): reject fractional Python float markers | 2026-12-16 | +20 / -1 | 2 | 70.2 |
+| [#2299](https://github.com/erkamyaman/rust-anything/pull/2299) | fix(explain): count classes in brief's exports heading | 2026-12-13 | +42 / -2 | 1 | 70.1 |
+| [#2500](https://github.com/erkamyaman/rust-anything/pull/2500) | fix(delivery): count the real envelope when outlining objects | 2026-12-16 | +25 / -1 | 1 | 69.9 |
+| [#2502](https://github.com/erkamyaman/rust-anything/pull/2502) | fix(stdlib-copies): parse Python imports with trailing comments | 2026-12-16 | +23 / -3 | 1 | 69.9 |
+| [#2499](https://github.com/erkamyaman/rust-anything/pull/2499) | fix(batch): keep escaped quotes in Ruby parameter defaults | 2026-12-16 | +18 / -7 | 1 | 69.7 |
+| [#2478](https://github.com/erkamyaman/rust-anything/pull/2478) | fix(mutation): skip qualified test attributes | 2026-12-16 | +18 / -1 | 2 | 69.6 |
+| [#2496](https://github.com/erkamyaman/rust-anything/pull/2496) | fix(anneal): pass request and receipt paths relative to the crate | 2026-12-16 | +21 / -2 | 1 | 69.2 |
+| [#2301](https://github.com/erkamyaman/rust-anything/pull/2301) | docs: name all four statuses and every manual switch | 2026-12-13 | +77 / -6 | 3 | 69.2 |
 | [#2303](https://github.com/erkamyaman/rust-anything/pull/2303) | fix(swift): accept single-line raw string defaults | 2026-12-13 | +33 / -4 | 1 | 69.0 |
+| [#2485](https://github.com/erkamyaman/rust-anything/pull/2485) | fix(python-harness): decode dataclass init=False and derived fields | 2026-12-16 | +21 / -1 | 1 | 68.9 |
+| [#2452](https://github.com/erkamyaman/rust-anything/pull/2452) | fix(python-codegen): keep string defaults that use the other quote | 2026-12-16 | +19 / -3 | 1 | 68.9 |
 | [#1542](https://github.com/erkamyaman/rust-anything/pull/1542) | docs(shadow): name the switch each language reads (#1465) | 2026-12-05 | +45 / -7 | 6 | 68.5 |
+| [#2515](https://github.com/erkamyaman/rust-anything/pull/2515) | fix(doctor): report missing skill files as outdated | 2026-12-16 | +16 / -4 | 1 | 68.3 |
+| [#2501](https://github.com/erkamyaman/rust-anything/pull/2501) | fix(package): reject version ranges when pinning the original CLI | 2026-12-16 | +14 / -4 | 1 | 67.7 |
+| [#2495](https://github.com/erkamyaman/rust-anything/pull/2495) | fix(fuzz): require tuple values to match the declared length | 2026-12-16 | +14 / -3 | 1 | 67.4 |
+| [#2445](https://github.com/erkamyaman/rust-anything/pull/2445) | fix(effects): blank nested Swift block comments to the outer end | 2026-12-16 | +12 / -5 | 1 | 67.4 |
+| [#2450](https://github.com/erkamyaman/rust-anything/pull/2450) | fix(analyze): resolve root directory imports to index files | 2026-12-16 | +13 / -1 | 1 | 66.2 |
+| [#2518](https://github.com/erkamyaman/rust-anything/pull/2518) | fix(ts-exports): ignore declare fields when blocking classes | 2026-12-16 | +13 / -1 | 1 | 66.2 |
+| [#2504](https://github.com/erkamyaman/rust-anything/pull/2504) | fix(risks): detect TS regex literals after arrows and array openers | 2026-12-16 | +3 / -1 | 1 | 59.4 |
+| [#2423](https://github.com/erkamyaman/rust-anything/pull/2423) | test: register gate_junit suite in contributor guide and test areas | 2026-12-16 | +3 / -1 | 2 | 55.9 |
 
 ## BaaRai/ARTEX
 
-3 merged. 43182 stars.
+3 merged. 43589 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -205,13 +228,21 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3532 stars.
+3 merged. 3553 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
 | [#205](https://github.com/laravel/rust/pull/205) | Keep job tests in a file Cargo runs | 2026-12-12 | +10 / -1 | 1 | 52.2 |
 | [#208](https://github.com/laravel/rust/pull/208) | Call the sibling handler in the writing skill's action example | 2026-12-12 | +1 / -1 | 1 | 43.5 |
 | [#206](https://github.com/laravel/rust/pull/206) | Drop the unused prelude import from the writing skill's action example | 2026-12-12 | +0 / -1 | 1 | 41.0 |
+
+## pandaman64/lean-regex
+
+1 merged. 114 stars.
+
+| PR | Title | Merged | +/- | Files | Score |
+|---:|---|---|---:|---:|---:|
+| [#186](https://github.com/pandaman64/lean-regex/pull/186) | Improve parser error messages | 2026-12-16 | +786 / -573 | 4 | 80.3 |
 
 ## console-rs/console
 
@@ -223,7 +254,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rust-itertools/itertools
 
-1 merged. 3191 stars.
+1 merged. 3192 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -247,7 +278,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## indexmap-rs/indexmap
 
-1 merged. 2529 stars.
+1 merged. 2530 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -263,7 +294,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## console-rs/indicatif
 
-1 merged. 5244 stars.
+1 merged. 5245 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -279,12 +310,34 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## Closed without a merge
 
-58 pull requests were closed and never merged. 40 quote a public reason; 21 could get another try.
+80 pull requests were closed and never merged. 62 quote a public reason; 22 could get another try.
 
-Reasons: Duplicate or superseded (26), Already handled (3), Needs a reply or fix (2), Not accepted (8), Closed by you (7), No stated reason (12).
+Reasons: Duplicate or superseded (26), Already handled (3), Needs a reply or fix (2), Not accepted (29), Closed by you (7), No stated reason (13).
 
 | PR | Title | Repo | Closed | Why it closed | Next step |
 |---:|---|---|---|---|---|
+| [#677](https://github.com/zed-industries/gpui/pull/677) | gpui: Allocate click state lazily for stateful divs | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/677#issuecomment-7768911639)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#676](https://github.com/zed-industries/gpui/pull/676) | gpui: Gate accessibility debug capture in release builds | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/676#issuecomment-7768910713)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#668](https://github.com/zed-industries/gpui/pull/668) | gpui_platform_windows: Exclude the caret rect from IME candidate placement | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/668#issuecomment-7766229059)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#669](https://github.com/zed-industries/gpui/pull/669) | gpui: Apply enhanced font contrast to light text | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/669#issuecomment-7766228367)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#671](https://github.com/zed-industries/gpui/pull/671) | gpui_renderer_d3d11: Batch Direct3D atlas uploads per page | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/671#issuecomment-7766227478)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#673](https://github.com/zed-industries/gpui/pull/673) | gpui_platform_windows: Pin cached fallback font faces | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/673#issuecomment-7766226752)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#674](https://github.com/zed-industries/gpui/pull/674) | gpui_platform_macos: Use window resize cursors for resize styles | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/674#issuecomment-7766226028)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#650](https://github.com/zed-industries/gpui/pull/650) | gpui_platform_windows: Draw variable fonts at the requested weight | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/650#issuecomment-7765814304)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#651](https://github.com/zed-industries/gpui/pull/651) | gpui_platform_windows: Reopen straddling window bounds on the correct display | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/651#issuecomment-7765813381)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#652](https://github.com/zed-industries/gpui/pull/652) | gpui_platform_windows: Update Window::display after resizing onto another monitor | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/652#issuecomment-7765812529)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#653](https://github.com/zed-industries/gpui/pull/653) | gpui_platform_windows: Keep a fullscreen window onscreen when its monitor is gone | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/653#issuecomment-7765811198)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#654](https://github.com/zed-industries/gpui/pull/654) | gpui_renderer_d3d11: Release a closed window's resources without another frame | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/654#issuecomment-7765810020)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#655](https://github.com/zed-industries/gpui/pull/655) | gpui_platform_windows: Scroll one page for the page-scroll wheel setting | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/655#issuecomment-7765809135)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#656](https://github.com/zed-industries/gpui/pull/656) | gpui_platform_windows: Re-enable a dialog owner before hiding the dialog | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/656#issuecomment-7765808216)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#658](https://github.com/zed-industries/gpui/pull/658) | gpui: Hit-test window controls at the requested point | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/658#issuecomment-7765807386)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#659](https://github.com/zed-industries/gpui/pull/659) | gpui_platform_windows: Discard pending foreground tasks on shutdown | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/659#issuecomment-7765806564)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#660](https://github.com/zed-industries/gpui/pull/660) | gpui_platform_windows: Skip queued window operations after the window is destroyed | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/660#issuecomment-7765805664)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#661](https://github.com/zed-industries/gpui/pull/661) | gpui_platform_windows: Use the Windows 11 backdrop for blurred windows | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/661#issuecomment-7765804802)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#664](https://github.com/zed-industries/gpui/pull/664) | gpui_platform_windows: Skip the legacy accent for transparent windows | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/664#issuecomment-7765804021)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#665](https://github.com/zed-industries/gpui/pull/665) | gpui_platform_windows: Skip activation updates after a window is destroyed | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/665#issuecomment-7765803219)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#667](https://github.com/zed-industries/gpui/pull/667) | gpui_platform_windows: Deliver vsync frame requests as posted messages | `zed-industries/gpui` | 2026-12-16 | Not accepted — @Veykril: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have received sufficient individual review and t..." ([source](https://github.com/zed-industries/gpui/pull/667#issuecomment-7765802330)) | Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first. |
+| [#663](https://github.com/zed-industries/gpui/pull/663) | gpui: Add Window::cancel_ime for active IME compositions | `zed-industries/gpui` | 2026-12-16 | No stated reason — @Veykril: "Thanks for the contribution. This adds a new public API rather than changing what happens on focus loss. Our review capacity is limited, so we can’t review feature PRs opened au..." ([source](https://github.com/zed-industries/gpui/pull/663#issuecomment-7765748046)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#1568](https://github.com/BaaRai/ARTEX/pull/1568) | feat(orchestration): add set_finding_status agent tool | `BaaRai/ARTEX` | 2026-12-16 | Duplicate or superseded — @Bindles: "Closing as a later duplicate of #1567, which addresses #1519 first and already has maintainer review. Credit to @leninworld for the earlier tool implementation. The linked branc..." ([source](https://github.com/BaaRai/ARTEX/pull/1568#issuecomment-7756840302)) | No need to reopen. Follow the other pull request or issue and add anything missing there. |
 | [#1575](https://github.com/BaaRai/ARTEX/pull/1575) | fix(intercept): make delete-rule matching boundary-aware (#1571) | `BaaRai/ARTEX` | 2026-12-16 | Duplicate or superseded — @Bindles: "Closing as a later duplicate of #1573, which addresses #1571 first. Credit to @SLyHehe for the earlier fix. The linked branch remains available for reference." ([source](https://github.com/BaaRai/ARTEX/pull/1575#issuecomment-7756839571)) | No need to reopen. Follow the other pull request or issue and add anything missing there. |
 | [#1562](https://github.com/BaaRai/ARTEX/pull/1562) | fix(agent): stop a worker when claim heartbeats cannot be renewed | `BaaRai/ARTEX` | 2026-12-16 | Duplicate or superseded — @Bindles: "Closing this duplicate to follow the first-come rule. Earlier active PR #1546 by @lumpen-mya already covers heartbeat/claim-loss cancellation and includes the timer/ack fixes re..." ([source](https://github.com/BaaRai/ARTEX/pull/1562#issuecomment-7755485947)) | No need to reopen. Follow the other pull request or issue and add anything missing there. |
