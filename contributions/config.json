@@ -5,5 +5,10 @@
     "laravel/rust#206": "docs",
     "laravel/rust#208": "docs"
   },
-  "closed_overrides": {}
+  "closed_overrides": {},
+  "notifications": {
+    "mode": "none",
+    "webhook_format": "auto",
+    "open_prs": []
+  }
 }

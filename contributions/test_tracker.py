@@ -7,9 +7,11 @@ and never touch the cache or the real data.
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -251,7 +253,8 @@ def test_write_md():
 
 def test_config():
     saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
-             dict(refresh.CLOSED_OVERRIDES))
+             dict(refresh.CLOSED_OVERRIDES),
+             dict(refresh.NOTIFICATIONS, open_prs=set(refresh.NOTIFICATIONS["open_prs"])))
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
         path.write_text(json.dumps({
@@ -262,6 +265,11 @@ def test_config():
                 "o/r#8": {"reason": "not_accepted", "next_step": "Open an issue instead."},
                 "o/r#9": {"next_step": "Reply with the missing steps."},
             },
+            "notifications": {
+                "mode": "webhook",
+                "webhook_format": "discord",
+                "open_prs": ["o/r#7"],
+            },
         }))
         try:
             assert refresh.apply_config(refresh.load_config(path)) == "alice"
@@ -271,6 +279,9 @@ def test_config():
                 "reason": "not_accepted", "next_step": "Open an issue instead."}
             assert refresh.CLOSED_OVERRIDES[("o/r", 9)] == {
                 "reason": None, "next_step": "Reply with the missing steps."}
+            assert refresh.NOTIFICATIONS["mode"] == "webhook"
+            assert refresh.NOTIFICATIONS["webhook_format"] == "discord"
+            assert refresh.NOTIFICATIONS["open_prs"] == {("o/r", 7)}
             row = {"additions": 10, "deletions": 2, "repo_stars": 100, "files": 1,
                    "comments": 0, "review_comments": 0, "kind": "code"}
             total, _ = refresh.score(row)
@@ -283,12 +294,15 @@ def test_config():
             refresh.KIND_OVERRIDES.update(saved[2])
             refresh.CLOSED_OVERRIDES.clear()
             refresh.CLOSED_OVERRIDES.update(saved[3])
-    print("config: author, normalized weights, kind and closed reason overrides")
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update(saved[4])
+    print("config: author, normalized weights, overrides, and notifications")
 
 
 def test_config_errors():
     saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
-             dict(refresh.CLOSED_OVERRIDES))
+             dict(refresh.CLOSED_OVERRIDES),
+             dict(refresh.NOTIFICATIONS, open_prs=set(refresh.NOTIFICATIONS["open_prs"])))
     cases = [
         ("{", "Could not read"),
         ('{"author": 7}', "author must be a string"),
@@ -307,6 +321,13 @@ def test_config_errors():
          "non-empty string"),
         ('{"closed_overrides": {"o/r#7": {"reason": "unclear", "step": "x"}}}',
          "unknown field"),
+        ('{"notifications": []}', "must be an object"),
+        ('{"notifications": {"mode": "email"}}', "one of none, digest, webhook"),
+        ('{"notifications": {"webhook_format": "teams"}}', "auto, slack, discord, json"),
+        ('{"notifications": {"open_prs": "o/r#7"}}', "must be a list"),
+        ('{"notifications": {"open_prs": ["o/r"]}}', "owner/repo#123"),
+        ('{"notifications": {"open_prs": [7]}}', "owner/repo#123"),
+        ('{"notifications": {"extra": 1}}', "unknown field"),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
@@ -327,6 +348,8 @@ def test_config_errors():
             refresh.KIND_OVERRIDES.update(saved[2])
             refresh.CLOSED_OVERRIDES.clear()
             refresh.CLOSED_OVERRIDES.update(saved[3])
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update(saved[4])
     print("config: clear errors for bad JSON and values")
 
 
@@ -472,7 +495,11 @@ def test_pages_workflow():
     assert "actions/deploy-pages" in text
     assert "contributions/site/public/badge.svg" in text
     assert "contributions/site/public/card.svg" in text
-    print("workflow: schedule, manual run, and Pages deploy")
+    assert "NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}" in text
+    assert "NOTIFY_SMTP_HOST: ${{ secrets.NOTIFY_SMTP_HOST }}" in text
+    assert "NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}" in text
+    assert "contributions/notify_state.json" in text
+    print("workflow: schedule, manual run, notifications, and Pages deploy")
 
 
 def test_stale_clone_is_incomplete():
@@ -1022,6 +1049,250 @@ def test_write_md_closed_reasons():
     print("write_md closed reasons: reason, source link, and next step")
 
 
+def notification_doc():
+    return {
+        "author": "alice",
+        "generated_at": "2026-12-16T03:17:00+00:00",
+        "attention": [
+            {"id": "comment:o/r#1:11", "kind": "comment",
+             "title": "Comment needs a review",
+             "detail": '@bob commented on o/r#1: "Please check this."',
+             "repo": "o/r", "number": 1, "created_at": "2026-12-16T01:00:00Z",
+             "url": "https://github.com/o/r/pull/1#issuecomment-11"},
+            {"id": "review:o/r#9", "kind": "review_requested",
+             "title": "Review requested",
+             "detail": "o/r#9 asks for your review. Opened by @carol.",
+             "repo": "o/r", "number": 9, "created_at": "2026-12-15T00:00:00Z",
+             "url": "https://github.com/o/r/pull/9"},
+            {"id": "open:o/r#7", "kind": "open_pr", "title": "Open pull request",
+             "detail": "o/r#7 is open and waits for review (opened 2026-12-13).",
+             "repo": "o/r", "number": 7, "created_at": "2026-12-13T00:00:00Z",
+             "url": "https://github.com/o/r/pull/7"},
+            {"id": "open:o/r#8", "kind": "open_pr", "title": "Open pull request",
+             "detail": "o/r#8 is open and waits for review (opened 2026-12-14).",
+             "repo": "o/r", "number": 8, "created_at": "2026-12-14T00:00:00Z",
+             "url": "https://github.com/o/r/pull/8"},
+            {"id": "reverted:o/r#2", "kind": "reverted", "title": "Merge was reverted",
+             "detail": "o/r#2 was reverted.", "repo": "o/r", "number": 2,
+             "created_at": "2026-12-12T00:00:00Z", "url": "u2"},
+            {"id": "incomplete:data", "kind": "incomplete", "title": "Incomplete",
+             "detail": "A read failed.", "created_at": "2026-12-16T03:17:00Z"},
+        ],
+    }
+
+
+def test_notification_filter():
+    saved = dict(refresh.NOTIFICATIONS, open_prs=set(refresh.NOTIFICATIONS["open_prs"]))
+    try:
+        refresh.NOTIFICATIONS.clear()
+        refresh.NOTIFICATIONS.update({"mode": "webhook", "webhook_format": "auto",
+                                      "open_prs": set()})
+        doc = notification_doc()
+        ids = [item["id"] for item in refresh.notification_items(doc)]
+        assert ids == ["comment:o/r#1:11", "review:o/r#9"], ids
+        refresh.NOTIFICATIONS["open_prs"] = {("o/r", 7)}
+        ids = [item["id"] for item in refresh.notification_items(doc)]
+        assert ids == ["comment:o/r#1:11", "review:o/r#9", "open:o/r#7"], ids
+    finally:
+        refresh.NOTIFICATIONS.clear()
+        refresh.NOTIFICATIONS.update(saved)
+    print("notification filter: comments and reviews only, chosen open PRs included")
+
+
+def test_webhook_formats():
+    assert refresh.webhook_format_for("https://hooks.slack.com/services/T/B/X") == "slack"
+    assert refresh.webhook_format_for("https://discord.com/api/webhooks/1/x") == "discord"
+    assert refresh.webhook_format_for("https://example.com/hook") == "json"
+    assert refresh.webhook_format_for("https://hooks.slack.com/x", "json") == "json"
+    doc = {"author": "alice", "generated_at": "g"}
+    clip = refresh.webhook_payload("discord", "x" * 3000, [], doc)
+    assert len(clip["content"]) <= 1900 and clip["content"].endswith("...")
+    payload = refresh.webhook_payload("json", "text", [{"id": "x"}], doc)
+    assert payload["count"] == 1 and payload["text"] == "text"
+    assert payload["items"] == [{"id": "x"}] and payload["author"] == "alice"
+    print("webhook formats: Slack, Discord, generic JSON, and length limits")
+
+
+def test_send_notifications_webhook():
+    saved_notifications = dict(refresh.NOTIFICATIONS,
+                               open_prs=set(refresh.NOTIFICATIONS["open_prs"]))
+    saved_here, saved_post = refresh.HERE, refresh.post_webhook
+    saved_url = os.environ.pop("NOTIFY_WEBHOOK_URL", None)
+    calls = []
+    with tempfile.TemporaryDirectory() as tmp:
+        refresh.HERE = Path(tmp)
+        refresh.post_webhook = lambda url, payload: calls.append((url, payload))
+        try:
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update({"mode": "webhook", "webhook_format": "auto",
+                                          "open_prs": {("o/r", 7)}})
+            doc = notification_doc()
+            status = refresh.send_notifications(doc)
+            assert "saved baseline" in status and calls == [], (status, calls)
+            state = json.loads((Path(tmp) / "notify_state.json").read_text())
+            assert state["initialized"] is True
+            assert set(state["sent"]) == {"comment:o/r#1:11", "review:o/r#9"}
+
+            warnings = []
+            status = refresh.send_notifications(doc, warn=warnings.append)
+            assert status.startswith("failed") and calls == []
+            assert any("NOTIFY_WEBHOOK_URL" in warning for warning in warnings)
+            assert json.loads((Path(tmp) / "notify_state.json").read_text()) == state
+
+            os.environ["NOTIFY_WEBHOOK_URL"] = "https://hooks.slack.com/services/T/B/X"
+            status = refresh.send_notifications(doc)
+            assert "sent 1 item(s) to the slack webhook" in status
+            assert len(calls) == 1
+            url, payload = calls[0]
+            assert url.endswith("/X") and "text" in payload
+            assert "o/r#7" in payload["text"] and "o/r#8" not in payload["text"]
+            assert "Please check this" not in payload["text"]
+            state = json.loads((Path(tmp) / "notify_state.json").read_text())
+            assert "open:o/r#7" in state["sent"]
+
+            status = refresh.send_notifications(doc)
+            assert status == "no new items" and len(calls) == 1
+
+            doc["attention"].insert(0, {
+                "id": "comment:o/r#1:12", "kind": "comment",
+                "title": "Comment needs a review",
+                "detail": '@bob commented on o/r#1: "One more thing."',
+                "repo": "o/r", "number": 1, "created_at": "2026-12-16T05:00:00Z",
+                "url": "https://github.com/o/r/pull/1#issuecomment-12"})
+            status = refresh.send_notifications(doc)
+            assert "sent 1 item(s)" in status and len(calls) == 2
+            assert "One more thing" in calls[1][1]["text"]
+            assert "o/r#7" not in calls[1][1]["text"]
+        finally:
+            refresh.HERE, refresh.post_webhook = saved_here, saved_post
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update(saved_notifications)
+            if saved_url is None:
+                os.environ.pop("NOTIFY_WEBHOOK_URL", None)
+            else:
+                os.environ["NOTIFY_WEBHOOK_URL"] = saved_url
+    print("notifications webhook: baseline, missing URL retry, new items, chosen open PR")
+
+
+def test_send_notifications_digest():
+    saved_notifications = dict(refresh.NOTIFICATIONS,
+                               open_prs=set(refresh.NOTIFICATIONS["open_prs"]))
+    saved_here, saved_email = refresh.HERE, refresh.send_email_digest
+    emails = []
+    with tempfile.TemporaryDirectory() as tmp:
+        refresh.HERE = Path(tmp)
+        refresh.send_email_digest = lambda subject, body: emails.append((subject, body))
+        try:
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update({"mode": "digest", "webhook_format": "auto",
+                                          "open_prs": set()})
+            doc = notification_doc()
+            day1 = datetime(2026, 12, 16, 3, 17, tzinfo=timezone.utc)
+            status = refresh.send_notifications(doc, now=day1)
+            assert "saved baseline" in status and emails == []
+            doc["attention"].insert(0, {
+                "id": "comment:o/r#1:12", "kind": "comment",
+                "title": "Comment needs a review",
+                "detail": '@bob commented on o/r#1: "One more thing."',
+                "repo": "o/r", "number": 1, "created_at": "2026-12-16T05:00:00Z",
+                "url": "https://github.com/o/r/pull/1#issuecomment-12"})
+            status = refresh.send_notifications(doc, now=day1)
+            assert "skipped; digest already sent today" in status and emails == []
+
+            day2 = datetime(2026, 12, 17, 3, 17, tzinfo=timezone.utc)
+            status = refresh.send_notifications(doc, now=day2)
+            assert "sent 1 item(s) by email digest" in status, status
+            assert len(emails) == 1
+            subject, body = emails[0]
+            assert "daily digest" in subject and "1 new item(s)" in subject
+            assert "One more thing" in body and "o/r#7" not in body
+            assert "Chosen open pull requests" not in body
+            state = json.loads((Path(tmp) / "notify_state.json").read_text())
+            assert state["last_digest"] == "2026-12-17"
+
+            doc["attention"].insert(0, {
+                "id": "review:o/r#10", "kind": "review_requested",
+                "title": "Review requested",
+                "detail": "o/r#10 asks for your review.",
+                "repo": "o/r", "number": 10, "created_at": "2026-12-17T04:00:00Z",
+                "url": "https://github.com/o/r/pull/10"})
+            status = refresh.send_notifications(doc, now=day2)
+            assert "skipped; digest already sent today" in status and len(emails) == 1
+            day3 = datetime(2026, 12, 18, 3, 17, tzinfo=timezone.utc)
+            status = refresh.send_notifications(doc, now=day3)
+            assert "sent 1 item(s) by email digest" in status and len(emails) == 2
+            assert "o/r#10" in emails[1][1] and "One more thing" not in emails[1][1]
+        finally:
+            refresh.HERE, refresh.send_email_digest = saved_here, saved_email
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update(saved_notifications)
+    print("notifications digest: baseline, once per UTC day, only new items")
+
+
+def test_email_digest_smtp():
+    keys = ("NOTIFY_SMTP_HOST", "NOTIFY_SMTP_PORT", "NOTIFY_SMTP_USER",
+            "NOTIFY_SMTP_PASSWORD", "NOTIFY_EMAIL_FROM", "NOTIFY_EMAIL_TO")
+    saved_env = {key: os.environ.get(key) for key in keys}
+    saved_smtp, saved_ssl = refresh.smtplib.SMTP, refresh.smtplib.SMTP_SSL
+    sent = []
+
+    class FakeSMTP:
+        def __init__(self, host, port, timeout):
+            self.host, self.port, self.tls, self.login_args = host, port, False, None
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def ehlo(self):
+            pass
+
+        def has_extn(self, name):
+            return name == "starttls"
+
+        def starttls(self):
+            self.tls = True
+
+        def login(self, user, password):
+            self.login_args = (user, password)
+
+        def send_message(self, message):
+            sent.append((self, message))
+
+    try:
+        refresh.smtplib.SMTP = FakeSMTP
+        os.environ.update({"NOTIFY_SMTP_HOST": "smtp.example.com", "NOTIFY_SMTP_PORT": "587",
+                           "NOTIFY_SMTP_USER": "alice@example.com",
+                           "NOTIFY_SMTP_PASSWORD": "secret",
+                           "NOTIFY_EMAIL_TO": "alice@example.com"})
+        os.environ.pop("NOTIFY_EMAIL_FROM", None)
+        refresh.send_email_digest("Digest subject", "Digest body")
+        assert len(sent) == 1
+        server, message = sent[0]
+        assert server.host == "smtp.example.com" and server.port == 587
+        assert server.tls and server.login_args == ("alice@example.com", "secret")
+        assert message["Subject"] == "Digest subject"
+        assert message["From"] == "alice@example.com" and message["To"] == "alice@example.com"
+        assert "Digest body" in message.get_content()
+        os.environ.pop("NOTIFY_SMTP_HOST", None)
+        try:
+            refresh.send_email_digest("x", "y")
+        except RuntimeError as error:
+            assert "NOTIFY_SMTP_HOST" in str(error)
+        else:
+            raise AssertionError("accepted missing SMTP settings")
+    finally:
+        refresh.smtplib.SMTP, refresh.smtplib.SMTP_SSL = saved_smtp, saved_ssl
+        for key, value in saved_env.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+    print("email digest: STARTTLS, login, headers, and clear missing-setting error")
+
+
 def test_site_theme_and_notifications():
     html = (refresh.HERE / "site" / "public" / "index.html").read_text()
     assert "prefers-color-scheme: dark" in html
@@ -1078,6 +1349,11 @@ if __name__ == "__main__":
     test_collect_closed_details()
     test_closed_details_failure_and_previous()
     test_closed_reason_overrides()
+    test_notification_filter()
+    test_webhook_formats()
+    test_send_notifications_webhook()
+    test_send_notifications_digest()
+    test_email_digest_smtp()
     test_attention_reuses_closed_comments()
     test_build_doc_closed_reasons()
     test_write_md_closed_reasons()

@@ -10,7 +10,8 @@ without a merge, and the ones a later commit reverted. Closed pull requests
 get a reason, a short quote, and a next step, so you can see what to fix or
 what can still be reopened. The dashboard has light and dark mode. It also
 shows notifications when a comment needs a reply, a review waits for you, or
-another item needs your attention. One Python script builds the static
+another item needs your attention. It can also send new comments and review
+requests by a daily email digest or a webhook. One Python script builds the static
 dashboard, a live badge, and a profile card. There is no server and no
 database, and the data stays in your repository.
 
@@ -96,7 +97,47 @@ The tracker marks these items:
 Unread state is local to your browser. **Mark all read** keeps the items in the
 list but clears the badge. New items show as unread. A failed notification
 check warns and adds an incomplete item; it does not stop the core data
-refresh. The tracker does not send email or push messages.
+refresh.
+
+### Outside the dashboard: daily digest or webhook
+
+`config.json` can send new items outside the dashboard. External messages
+include new **comment** and **review_requested** items. They do not include
+**open pull requests** by default. To include chosen open pull requests, list
+their keys in `notifications.open_prs`, for example `"o/r#7"`. Reverted merges
+and data checks stay on the dashboard.
+
+Set `notifications.mode` to `digest`, `webhook`, or `none`:
+
+- `digest` sends one email at most once per UTC day. Use this setting to get a
+  daily digest.
+- `webhook` sends one JSON message on each refresh when new items exist. Slack
+  and Discord URLs are detected from the URL. Other URLs get a generic JSON
+  body with `author`, `generated_at`, `count`, `text`, and `items`. Set
+  `notifications.webhook_format` to `auto`, `slack`, `discord`, or `json` to
+  choose the body yourself.
+- `none` turns external messages off. This is the default.
+
+The tracker saves sent item IDs in `contributions/notify_state.json`. The first
+run with a mode other than `none` saves a baseline for existing comments and
+review requests and sends no message. Later runs send only new items. Chosen
+open pull requests are sent once after you add them. A failed send warns, leaves
+the state unchanged, and retries on the next run.
+
+Add these secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Use |
+| --- | --- |
+| `NOTIFY_WEBHOOK_URL` | Webhook URL for `webhook` mode. |
+| `NOTIFY_EMAIL_TO` | Recipient address for `digest` mode. |
+| `NOTIFY_EMAIL_FROM` | Sender address; defaults to `NOTIFY_SMTP_USER`. |
+| `NOTIFY_SMTP_HOST` | SMTP server host for `digest` mode. |
+| `NOTIFY_SMTP_PORT` | SMTP port; defaults to `587`. Port `465` uses SSL. |
+| `NOTIFY_SMTP_USER` | SMTP login; leave empty for a relay without login. |
+| `NOTIFY_SMTP_PASSWORD` | SMTP password or app password. |
+
+The workflow passes these secrets to `refresh.py` as environment variables. For
+local runs, set the same environment variables before you run the script.
 
 ## Why a pull request closed without a merge
 
@@ -168,7 +209,7 @@ can take a few minutes to appear.
 
 ## Make it yours
 
-`contributions/config.json` holds four things:
+`contributions/config.json` holds five things:
 
 ```json
 {
@@ -180,6 +221,11 @@ can take a few minutes to appear.
       "reason": "not_accepted",
       "next_step": "Do not reopen. Open an issue instead."
     }
+  },
+  "notifications": {
+    "mode": "none",
+    "webhook_format": "auto",
+    "open_prs": []
   }
 }
 ```
@@ -195,6 +241,12 @@ can take a few minutes to appear.
   `closed_by_you`, `automatic`, or `unclear`. `next_step` is optional; without
   it, the new reason uses its default next step. If you give only `next_step`,
   the detected reason stays.
+- `notifications` sends new comments and review requests outside the dashboard
+  by `digest` (one email per UTC day) or `webhook` (one message per refresh).
+  `mode` defaults to `none`. `open_prs` is a list of `owner/repo#123` pull
+  requests to include; open pull requests stay out when the list is empty.
+  `webhook_format` is `auto`, `slack`, `discord`, or `json`. See **Outside the
+  dashboard** above for the secrets.
 
 Change a weight and run the script again; the scores update from the cache
 without another fetch. To keep several authors, put each one in its own file:
@@ -215,15 +267,19 @@ GitHub Pages (free for public repositories). The page reads the author from
 1. Use this repository as a template, or fork it.
 2. Set `author` in `contributions/config.json` to your login.
 3. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
-4. Open **Actions → Refresh merge tracker → Run workflow**.
-5. Replace the badge and card URLs in `README.md` with your own Pages URL,
+4. Optional: add the notification secrets and set `notifications.mode` in
+   `config.json`. See **Outside the dashboard** above.
+5. Open **Actions → Refresh merge tracker → Run workflow**.
+6. Replace the badge and card URLs in `README.md` with your own Pages URL,
    such as `https://your-login.github.io/merge-tracker/`.
 
 The first run builds the data, closed reasons, and attention list, commits the
-JSON, Markdown, badge, and card, and publishes `contributions/site/public`. Later runs repeat on a schedule. If
+JSON, Markdown, badge, card, and notification state, and publishes
+`contributions/site/public`. Later runs repeat on a schedule. If
 GitHub disables Actions on the new repository, enable it in the Actions tab.
-The workflow uses the built-in `GITHUB_TOKEN`; you do not need to add a secret.
-Add a license of your choice before you share the template.
+The workflow uses the built-in `GITHUB_TOKEN`; add the notification secrets only
+if you turn on external messages. Add a license of your choice before you share
+the template.
 
 ## Website map
 
@@ -288,7 +344,8 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | Path | What it is |
 | --- | --- |
 | `contributions/refresh.py` | the fetch, score, revert check and writer |
-| `contributions/config.json` | author, weights, kind overrides, and closed reason overrides |
+| `contributions/config.json` | author, weights, overrides, and notification settings |
+| `contributions/notify_state.json` | saved IDs of sent external notifications (created when a mode is on) |
 | `contributions/merges.json` | the database: merges, closed pull requests with reasons, attention, totals |
 | `contributions/MERGES.md` | the same record as a Markdown map, with Needs attention and closed reasons |
 | `contributions/site/public/` | the dashboard, `data.json`, `badge.svg`, and `card.svg` |
@@ -340,6 +397,10 @@ cd contributions && python3 bench.py
 - Closed reasons come from public comments and keyword rules. A silent close
   shows **No stated reason**; it does not guess the maintainer's intent. Use
   `closed_overrides` in `config.json` to correct a wrong match.
+- External messages send new comments and review requests only. Open pull
+  requests stay out unless `notifications.open_prs` lists them. The first run
+  with notifications on saves a baseline and sends nothing. A webhook or email
+  failure warns and leaves the saved state unchanged, so the next run retries.
 
 ## Rust + GPUI version
 

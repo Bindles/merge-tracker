@@ -8,6 +8,7 @@ Outputs, all written from one run:
   site/public/data.json  the file the published site reads
   site/public/badge.svg  compact badge for a GitHub README
   site/public/card.svg   wide summary card for a GitHub README or profile
+  notify_state.json      sent notification IDs, when external messages are on
   repos/                 bare, blob-less clones, used to check for reverts
 
 A merge is marked reverted when a later commit on the default branch reverts
@@ -38,6 +39,7 @@ import json
 import math
 import os
 import re
+import smtplib
 import subprocess
 import time
 import urllib.error
@@ -45,6 +47,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from email.message import EmailMessage
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
@@ -77,6 +80,10 @@ KIND_OVERRIDES = {}
 # Fix a wrong closed-reason match or next step by hand. Set these in config.json
 # as closed_overrides. (repo, pr number) -> {"reason": key, "next_step": text}.
 CLOSED_OVERRIDES = {}
+
+# Send new comments and review requests outside the dashboard. Set these in
+# config.json as notifications. Open pull requests stay off unless listed.
+NOTIFICATIONS = {"mode": "none", "webhook_format": "auto", "open_prs": set()}
 
 # Notification order: comments first, then review requests, reverts, open PRs, data gaps.
 ATTENTION_ORDER = {"comment": 0, "review_requested": 1, "reverted": 2, "open_pr": 3,
@@ -249,6 +256,36 @@ def apply_config(raw):
         CLOSED_OVERRIDES[(repo, int(number))] = {
             "reason": reason, "next_step": next_step,
         }
+
+    notifications = raw.get("notifications", {})
+    if not isinstance(notifications, dict):
+        raise ConfigError("notifications must be an object.")
+    unknown = sorted(set(notifications) - {"mode", "webhook_format", "open_prs"})
+    if unknown:
+        raise ConfigError(f"notifications has unknown field {unknown[0]!r}; "
+                          "use mode, webhook_format, open_prs.")
+    mode = notifications.get("mode", "none")
+    if mode not in ("none", "digest", "webhook"):
+        raise ConfigError("notifications mode must be one of none, digest, webhook.")
+    webhook_format = notifications.get("webhook_format", "auto")
+    if webhook_format not in ("auto", "slack", "discord", "json"):
+        raise ConfigError("notifications webhook_format must be one of "
+                          "auto, slack, discord, json.")
+    open_prs = notifications.get("open_prs", [])
+    if not isinstance(open_prs, list):
+        raise ConfigError("notifications open_prs must be a list.")
+    chosen_open = set()
+    for key in open_prs:
+        if not isinstance(key, str):
+            raise ConfigError("notifications open_prs entries must look like owner/repo#123.")
+        repo, _, number = key.rpartition("#")
+        if not repo or not number.isdigit():
+            raise ConfigError(f"notifications open_prs entry {key!r} must look like "
+                              "owner/repo#123.")
+        chosen_open.add((repo, int(number)))
+    NOTIFICATIONS.clear()
+    NOTIFICATIONS.update({"mode": mode, "webhook_format": webhook_format,
+                          "open_prs": chosen_open})
     return author.strip()
 
 LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
@@ -1346,6 +1383,216 @@ def write_badges(doc):
     (site / "card.svg").write_text(card)
 
 
+NOTIFY_STATE_FILE = "notify_state.json"
+
+
+def load_notify_state():
+    """Read saved notification state, or start a fresh one."""
+    path = HERE / NOTIFY_STATE_FILE
+    try:
+        raw = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {"initialized": False, "last_digest": "", "sent": []}
+    if not isinstance(raw, dict):
+        return {"initialized": False, "last_digest": "", "sent": []}
+    sent = raw.get("sent")
+    sent = ([value for value in sent if isinstance(value, str)]
+            if isinstance(sent, list) else [])
+    last_digest = raw.get("last_digest") if isinstance(raw.get("last_digest"), str) else ""
+    return {"initialized": raw.get("initialized") is True,
+            "last_digest": last_digest, "sent": sent}
+
+
+def save_notify_state(state):
+    """Write the notification state, keeping the most recent 2000 item IDs."""
+    sent = list(dict.fromkeys(str(value) for value in state.get("sent") or []))
+    payload = {
+        "initialized": bool(state.get("initialized")),
+        "last_digest": state.get("last_digest") or "",
+        "sent": sent[-2000:],
+    }
+    (HERE / NOTIFY_STATE_FILE).write_text(json.dumps(payload, indent=2) + "\n")
+
+
+def notification_items(doc):
+    """Attention items that go to external messages."""
+    chosen = NOTIFICATIONS.get("open_prs") or set()
+    items = []
+    for item in doc.get("attention") or []:
+        kind = item.get("kind")
+        if kind in ("comment", "review_requested"):
+            items.append(item)
+        elif kind == "open_pr" and (item.get("repo"), item.get("number")) in chosen:
+            items.append(item)
+    return items
+
+
+def format_notification(items, author, generated_at):
+    """Plain text for the email digest or webhook message."""
+    lines = [f"Merge tracker for {author} — {generated_at[:10]}", ""]
+    groups = (
+        ("Comments and review requests", [item for item in items
+                                           if item.get("kind") in ("comment", "review_requested")]),
+        ("Chosen open pull requests", [item for item in items if item.get("kind") == "open_pr"]),
+    )
+    for heading, group in groups:
+        if not group:
+            continue
+        lines.append(heading + ":")
+        for item in group:
+            lines.append(f"- {item.get('title', 'Item')}: {item.get('detail', '')}")
+            if item.get("url"):
+                lines.append(f"  {item['url']}")
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def clip_text(text, limit):
+    """Shorten a message to fit a webhook limit."""
+    if len(text) <= limit:
+        return text
+    return text[:max(0, limit - 3)].rstrip() + "..."
+
+
+def webhook_format_for(url, configured="auto"):
+    """Pick a webhook payload shape from the URL or the config value."""
+    if configured and configured != "auto":
+        return configured
+    low = url.lower()
+    if "hooks.slack.com" in low or "slack.com/services" in low:
+        return "slack"
+    if "discord.com/api/webhooks" in low or "discordapp.com/api/webhooks" in low:
+        return "discord"
+    return "json"
+
+
+def webhook_payload(fmt, text, items, doc):
+    """Build the JSON body for Slack, Discord, or a generic webhook."""
+    if fmt == "slack":
+        return {"text": clip_text(text, 3900)}
+    if fmt == "discord":
+        return {"content": clip_text(text, 1900)}
+    return {
+        "author": doc.get("author"),
+        "generated_at": doc.get("generated_at"),
+        "count": len(items),
+        "text": text,
+        "items": items,
+    }
+
+
+def post_webhook(url, payload):
+    """POST one JSON body to a webhook URL."""
+    request = urllib.request.Request(
+        url, data=json.dumps(payload).encode("utf-8"), method="POST",
+        headers={"Content-Type": "application/json", "User-Agent": "merge-tracker"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        response.read()
+
+
+def send_webhook(doc, items, text):
+    """Send new items to the configured webhook. Returns the payload format."""
+    url = os.environ.get("NOTIFY_WEBHOOK_URL", "").strip()
+    if not url:
+        raise RuntimeError("NOTIFY_WEBHOOK_URL is not set")
+    fmt = webhook_format_for(url, NOTIFICATIONS.get("webhook_format") or "auto")
+    post_webhook(url, webhook_payload(fmt, text, items, doc))
+    return fmt
+
+
+def send_email_digest(subject, body):
+    """Send one plain-text digest email through the SMTP settings in the env."""
+    host = os.environ.get("NOTIFY_SMTP_HOST", "").strip()
+    to = os.environ.get("NOTIFY_EMAIL_TO", "").strip()
+    user = os.environ.get("NOTIFY_SMTP_USER", "").strip()
+    sender = os.environ.get("NOTIFY_EMAIL_FROM", "").strip() or user
+    if not host or not to or not sender:
+        raise RuntimeError("set NOTIFY_SMTP_HOST, NOTIFY_EMAIL_TO, and "
+                           "NOTIFY_EMAIL_FROM or NOTIFY_SMTP_USER")
+    port_text = os.environ.get("NOTIFY_SMTP_PORT", "587").strip() or "587"
+    try:
+        port = int(port_text)
+    except ValueError as error:
+        raise RuntimeError("NOTIFY_SMTP_PORT must be a number") from error
+    password = os.environ.get("NOTIFY_SMTP_PASSWORD", "")
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = sender
+    message["To"] = to
+    message.set_content(body)
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, timeout=30) as server:
+            if user:
+                server.login(user, password)
+            server.send_message(message)
+    else:
+        with smtplib.SMTP(host, port, timeout=30) as server:
+            server.ehlo()
+            if server.has_extn("starttls"):
+                server.starttls()
+                server.ehlo()
+            if user:
+                server.login(user, password)
+            server.send_message(message)
+
+
+def send_notifications(doc, now=None, warn=None):
+    """Send new comments and review requests by daily digest or webhook.
+
+    Returns a short status string. A failed send leaves the saved state alone,
+    so the next run tries again. The first run saves a baseline and sends
+    nothing for comments and review requests that already exist.
+    """
+    warn = warn or (lambda message: None)
+    mode = NOTIFICATIONS.get("mode", "none")
+    if mode == "none":
+        return "disabled"
+    now = now or datetime.now(timezone.utc)
+    today = now.date().isoformat()
+    state = load_notify_state()
+    eligible = notification_items(doc)
+    if not state.get("initialized"):
+        baseline = [item["id"] for item in eligible
+                    if item.get("kind") in ("comment", "review_requested")]
+        state = {
+            "initialized": True,
+            "last_digest": today if mode == "digest" else "",
+            "sent": list(dict.fromkeys(list(state.get("sent") or []) + baseline)),
+        }
+        save_notify_state(state)
+        return f"saved baseline ({len(baseline)} existing item(s)); no message sent"
+    if mode == "digest" and state.get("last_digest") == today:
+        return "skipped; digest already sent today"
+    sent = set(state.get("sent") or [])
+    new_items = [item for item in eligible if item.get("id") not in sent]
+    if not new_items:
+        if mode == "digest":
+            state["last_digest"] = today
+            save_notify_state(state)
+        return "no new items"
+    text = format_notification(new_items, doc.get("author") or AUTHOR,
+                               doc.get("generated_at") or now.isoformat(timespec="seconds"))
+    try:
+        if mode == "webhook":
+            fmt = send_webhook(doc, new_items, text)
+            status = f"sent {len(new_items)} item(s) to the {fmt} webhook"
+        else:
+            subject = (f"Merge tracker daily digest: {len(new_items)} new item(s) "
+                       f"for {doc.get('author') or AUTHOR}")
+            send_email_digest(subject, text)
+            status = f"sent {len(new_items)} item(s) by email digest"
+    except Exception as error:
+        warn(f"notifications: {error}")
+        return "failed; will retry next run"
+    state["initialized"] = True
+    state["sent"] = list(dict.fromkeys(list(state.get("sent") or []) +
+                                       [item["id"] for item in new_items]))
+    if mode == "digest":
+        state["last_digest"] = today
+    save_notify_state(state)
+    return status
+
+
 def main():
     global AUTHOR
     parser = argparse.ArgumentParser(description="Refresh the merge tracker.")
@@ -1423,6 +1670,10 @@ def main():
     write_files(doc)
     write_md(doc)
     write_badges(doc)
+
+    notification_status = send_notifications(doc, warn=print)
+    if notification_status != "disabled":
+        print(f"Notifications: {notification_status}")
 
     print(f"{len(merged.rows)} merges (search said {merged.total}, {merged.pages} page(s)), "
           f"{len(closed.rows)} closed without a merge (said {closed.total}), "
