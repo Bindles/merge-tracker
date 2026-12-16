@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-14T01:46:30+00:00",
+  "generated_at": "2026-12-16T02:39:28+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -15,32 +15,37 @@
     "talk": 15
   },
   "totals": {
-    "merges": 32,
-    "closed": 53,
+    "merges": 40,
+    "closed": 58,
     "reverted": 0,
-    "search_total": 32,
+    "search_total": 40,
     "search_complete": true,
     "details_complete": true,
-    "closed_total": 53,
+    "closed_total": 58,
     "closed_complete": true,
     "reverts_complete": true,
     "pages_read": 1,
     "closed_pages": 1,
-    "repos": 11,
-    "lines": 5976,
-    "files": 90,
-    "score": 2142.6
+    "repos": 12,
+    "lines": 6801,
+    "files": 147,
+    "score": 2705.8
   },
   "repos": {
+    "BaaRai/ARTEX": {
+      "stars": 42978,
+      "language": "Go",
+      "forks": 15445
+    },
     "console-rs/console": {
-      "stars": 1204,
+      "stars": 1205,
       "language": "Rust",
-      "forks": 153
+      "forks": 154
     },
     "console-rs/dialoguer": {
-      "stars": 1627,
+      "stars": 1626,
       "language": "Rust",
-      "forks": 184
+      "forks": 183
     },
     "console-rs/indicatif": {
       "stars": 5244,
@@ -48,19 +53,19 @@
       "forks": 315
     },
     "crossterm-rs/crossterm": {
-      "stars": 4288,
+      "stars": 4291,
       "language": "Rust",
-      "forks": 499
+      "forks": 503
     },
     "erkamyaman/rust-anything": {
-      "stars": 16541,
+      "stars": 16932,
       "language": "Rust",
-      "forks": 1410
+      "forks": 1439
     },
     "indexmap-rs/indexmap": {
-      "stars": 2600,
+      "stars": 2529,
       "language": "Rust",
-      "forks": 202
+      "forks": 203
     },
     "jpechaves/steam_api": {
       "stars": 4,
@@ -68,27 +73,259 @@
       "forks": 2
     },
     "laravel/rust": {
-      "stars": 3385,
+      "stars": 3526,
       "language": "TypeScript",
-      "forks": 181
+      "forks": 183
     },
     "rust-itertools/itertools": {
-      "stars": 3190,
+      "stars": 3191,
       "language": "Rust",
-      "forks": 374
+      "forks": 376
     },
     "tj/terminal-table": {
       "stars": 1578,
       "language": "Ruby",
-      "forks": 127
+      "forks": 126
     },
     "withoutboats/heck": {
-      "stars": 605,
+      "stars": 606,
       "language": "Rust",
       "forks": 49
     }
   },
   "merges": [
+    {
+      "repo": "jpechaves/steam_api",
+      "number": 197,
+      "title": "Fix gemspec description, duplicate metadata and push host",
+      "url": "https://github.com/jpechaves/steam_api/pull/197",
+      "created_at": "2026-12-09T03:24:05Z",
+      "comments": 5,
+      "kind": "code",
+      "merged_at": "2026-12-15T23:55:22Z",
+      "additions": 13,
+      "deletions": 4,
+      "files": 4,
+      "commits": 3,
+      "review_comments": 5,
+      "merge_commit": "ccc39c6bbe8897ed4b9696d50dbbc9b3cc89f434",
+      "repo_stars": 4,
+      "hours_to_merge": 164.5,
+      "score": 52.1,
+      "parts": {
+        "impact": 0.45,
+        "reach": 0.16,
+        "scope": 0.63,
+        "talk": 0.86,
+        "kind": 1.0
+      },
+      "tier": "large",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "BaaRai/ARTEX",
+      "number": 1497,
+      "title": "fix(agent): bound the seed budget and keep transport timeouts as runner outages",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1497",
+      "created_at": "2026-12-14T21:09:00Z",
+      "comments": 4,
+      "kind": "code",
+      "merged_at": "2026-12-15T20:50:04Z",
+      "additions": 203,
+      "deletions": 32,
+      "files": 5,
+      "commits": 1,
+      "review_comments": 4,
+      "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
+      "repo_stars": 42978,
+      "hours_to_merge": 23.7,
+      "score": 89.1,
+      "parts": {
+        "impact": 0.85,
+        "reach": 1.0,
+        "scope": 0.7,
+        "talk": 0.79,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "BaaRai/ARTEX",
+      "number": 1493,
+      "title": "sandbox: do not report a call's own context ending as a runner outage",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1493",
+      "created_at": "2026-12-14T20:34:11Z",
+      "comments": 1,
+      "kind": "code",
+      "merged_at": "2026-12-14T22:13:33Z",
+      "additions": 27,
+      "deletions": 5,
+      "files": 3,
+      "commits": 1,
+      "review_comments": 1,
+      "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
+      "repo_stars": 42978,
+      "hours_to_merge": 1.7,
+      "score": 71.2,
+      "parts": {
+        "impact": 0.55,
+        "reach": 1.0,
+        "scope": 0.54,
+        "talk": 0.4,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "BaaRai/ARTEX",
+      "number": 1496,
+      "title": "fix(scope): promote legacy host cidr row on operator approval",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1496",
+      "created_at": "2026-12-14T21:03:06Z",
+      "comments": 1,
+      "kind": "code",
+      "merged_at": "2026-12-14T22:13:29Z",
+      "additions": 85,
+      "deletions": 0,
+      "files": 2,
+      "commits": 1,
+      "review_comments": 1,
+      "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
+      "repo_stars": 42978,
+      "hours_to_merge": 1.2,
+      "score": 76.1,
+      "parts": {
+        "impact": 0.7,
+        "reach": 1.0,
+        "scope": 0.43,
+        "talk": 0.4,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "erkamyaman/rust-anything",
+      "number": 2350,
+      "title": "Count an exactly representable Python int in coverage",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2350",
+      "created_at": "2026-12-13T22:37:19Z",
+      "comments": 2,
+      "kind": "code",
+      "merged_at": "2026-12-14T17:19:01Z",
+      "additions": 59,
+      "deletions": 5,
+      "files": 3,
+      "commits": 3,
+      "review_comments": 2,
+      "merge_commit": "8963231b55e82c70ede0389fc512127b793c2070",
+      "repo_stars": 16932,
+      "hours_to_merge": 18.7,
+      "score": 76.9,
+      "parts": {
+        "impact": 0.65,
+        "reach": 0.98,
+        "scope": 0.54,
+        "talk": 0.58,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "erkamyaman/rust-anything",
+      "number": 2349,
+      "title": "Read Python name bindings in source order",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2349",
+      "created_at": "2026-12-13T22:34:22Z",
+      "comments": 1,
+      "kind": "code",
+      "merged_at": "2026-12-14T17:19:00Z",
+      "additions": 248,
+      "deletions": 28,
+      "files": 2,
+      "commits": 2,
+      "review_comments": 1,
+      "merge_commit": "7dd0aa9500554fffcc449b8c67c473ea8ee13b25",
+      "repo_stars": 16932,
+      "hours_to_merge": 18.7,
+      "score": 83.0,
+      "parts": {
+        "impact": 0.88,
+        "reach": 0.98,
+        "scope": 0.43,
+        "talk": 0.4,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "jpechaves/steam_api",
+      "number": 199,
+      "title": "Skip git updates during a release dry run",
+      "url": "https://github.com/jpechaves/steam_api/pull/199",
+      "created_at": "2026-12-09T03:28:23Z",
+      "comments": 2,
+      "kind": "code",
+      "merged_at": "2026-12-14T14:39:28Z",
+      "additions": 37,
+      "deletions": 7,
+      "files": 3,
+      "commits": 1,
+      "review_comments": 2,
+      "merge_commit": "4072b4d34863f1d565495683d56eea9d218e5d66",
+      "repo_stars": 4,
+      "hours_to_merge": 131.2,
+      "score": 54.1,
+      "parts": {
+        "impact": 0.59,
+        "reach": 0.16,
+        "scope": 0.54,
+        "talk": 0.58,
+        "kind": 1.0
+      },
+      "tier": "large",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "jpechaves/steam_api",
+      "number": 196,
+      "title": "Add frozen_string_literal to every lib file",
+      "url": "https://github.com/jpechaves/steam_api/pull/196",
+      "created_at": "2026-12-09T01:09:46Z",
+      "comments": 1,
+      "kind": "code",
+      "merged_at": "2026-12-14T14:39:13Z",
+      "additions": 72,
+      "deletions": 0,
+      "files": 35,
+      "commits": 1,
+      "review_comments": 1,
+      "merge_commit": "b639c4b165c6b87e81854a27c2ba89e66afb5f73",
+      "repo_stars": 4,
+      "hours_to_merge": 133.5,
+      "score": 59.8,
+      "parts": {
+        "impact": 0.67,
+        "reach": 0.16,
+        "scope": 1.0,
+        "talk": 0.4,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
     {
       "repo": "rust-itertools/itertools",
       "number": 1154,
@@ -104,7 +341,7 @@
       "commits": 1,
       "review_comments": 2,
       "merge_commit": "bb52c929248ffa62065797b0a6cba89667b267fd",
-      "repo_stars": 3190,
+      "repo_stars": 3191,
       "hours_to_merge": 119.5,
       "score": 50.1,
       "parts": {
@@ -133,9 +370,9 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "24e1cbcce82ddd577f2b3efba1d64761bdacbf28",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
-      "score": 87.5,
+      "score": 87.6,
       "parts": {
         "impact": 0.97,
         "reach": 0.98,
@@ -162,9 +399,9 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "3137fdb869004619cc79b8a11d5483c7472be065",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
-      "score": 85.8,
+      "score": 85.9,
       "parts": {
         "impact": 0.95,
         "reach": 0.98,
@@ -191,7 +428,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "32240d963dd6043e64246762794200383ed922da",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 79.4,
       "parts": {
@@ -220,9 +457,9 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "f5f7b74f282bfa20aca20d39cc359e839d71a0c6",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
-      "score": 76.7,
+      "score": 76.8,
       "parts": {
         "impact": 0.76,
         "reach": 0.98,
@@ -249,7 +486,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "066bd03d1fb46bac0740edc74b16660af0a025e6",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 74.8,
       "parts": {
@@ -278,7 +515,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "d51d2471f2f2015fac14acdb4e4fc2e230e7a9a0",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -307,9 +544,9 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
-      "score": 71.5,
+      "score": 71.6,
       "parts": {
         "impact": 0.53,
         "reach": 0.98,
@@ -336,7 +573,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "188c2c217bb42e012046daa33a2446b97bcd0926",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 70.0,
       "parts": {
@@ -365,9 +602,9 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "add878b076257b948375d0903d4495a7ae03ffa2",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
-      "score": 68.9,
+      "score": 69.0,
       "parts": {
         "impact": 0.57,
         "reach": 0.98,
@@ -394,9 +631,9 @@
       "commits": 7,
       "review_comments": 2,
       "merge_commit": "f3f6a854f4d5ca32e1cdfed85cc10a625b9a33e4",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 11.2,
-      "score": 94.3,
+      "score": 94.4,
       "parts": {
         "impact": 1.0,
         "reach": 0.98,
@@ -423,7 +660,7 @@
       "commits": 5,
       "review_comments": 1,
       "merge_commit": "bbf7ee299bdfd878ae6d91e6189ebc38c73449f6",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 92.5,
       "parts": {
@@ -452,7 +689,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "5049f5d9514f172dcb249f3cb5d5b3a933976f1a",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 90.5,
       "parts": {
@@ -481,9 +718,9 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "6050c780b065d722f72f91c219f81e9b68d46111",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
-      "score": 85.9,
+      "score": 86.0,
       "parts": {
         "impact": 0.89,
         "reach": 0.98,
@@ -510,7 +747,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "48e7ec3518b2246ad93fe730d68c493d1eee280b",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 84.7,
       "parts": {
@@ -539,7 +776,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "ece464ab7cec60171a2ccc9b9fca242d7dbcb592",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 76.4,
       "parts": {
@@ -568,7 +805,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "05fa04d4ebc84b57ae502d61a420f6f915a3b3d1",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 75.7,
       "parts": {
@@ -597,7 +834,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "a2250fb1f2dfcd7ece19a9fd8340ab1a4de67463",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.0,
       "score": 69.1,
       "parts": {
@@ -626,9 +863,9 @@
       "commits": 2,
       "review_comments": 2,
       "merge_commit": "dba6abd42c380021c57457c77e37c9b1178c62de",
-      "repo_stars": 3385,
+      "repo_stars": 3526,
       "hours_to_merge": 51.4,
-      "score": 52.1,
+      "score": 52.2,
       "parts": {
         "impact": 0.39,
         "reach": 0.82,
@@ -655,9 +892,9 @@
       "commits": 1,
       "review_comments": 2,
       "merge_commit": "1dfcc89daa3e2f144153739340f07e3c5b2d62f2",
-      "repo_stars": 3385,
+      "repo_stars": 3526,
       "hours_to_merge": 51.4,
-      "score": 43.4,
+      "score": 43.5,
       "parts": {
         "impact": 0.17,
         "reach": 0.82,
@@ -684,9 +921,9 @@
       "commits": 1,
       "review_comments": 2,
       "merge_commit": "a428fc38633c025ebef7e340a42731b848e73b64",
-      "repo_stars": 3385,
+      "repo_stars": 3526,
       "hours_to_merge": 51.4,
-      "score": 40.9,
+      "score": 41.0,
       "parts": {
         "impact": 0.11,
         "reach": 0.82,
@@ -713,9 +950,9 @@
       "commits": 2,
       "review_comments": 0,
       "merge_commit": "0fcb334d32fea1e59dc8894d6d6d6f8552ad7e63",
-      "repo_stars": 2600,
+      "repo_stars": 2529,
       "hours_to_merge": 54.9,
-      "score": 48.8,
+      "score": 48.7,
       "parts": {
         "impact": 0.47,
         "reach": 0.79,
@@ -742,7 +979,7 @@
       "commits": 2,
       "review_comments": 0,
       "merge_commit": "1facf09f2698641a1100ad4acc331a8aa82c728f",
-      "repo_stars": 605,
+      "repo_stars": 606,
       "hours_to_merge": 49.4,
       "score": 35.0,
       "parts": {
@@ -800,7 +1037,7 @@
       "commits": 1,
       "review_comments": 0,
       "merge_commit": "17c167088fe3df0ce945752819c798bbf6c9bb16",
-      "repo_stars": 1204,
+      "repo_stars": 1205,
       "hours_to_merge": 15.7,
       "score": 59.8,
       "parts": {
@@ -829,7 +1066,7 @@
       "commits": 1,
       "review_comments": 0,
       "merge_commit": "ac785d360a0d9234e8276f3b423a94c746741ddd",
-      "repo_stars": 1627,
+      "repo_stars": 1626,
       "hours_to_merge": 12.8,
       "score": 38.9,
       "parts": {
@@ -916,7 +1153,7 @@
       "commits": 1,
       "review_comments": 0,
       "merge_commit": "67a566f5c37613c6315d2ac7d22665f6546e1a63",
-      "repo_stars": 4288,
+      "repo_stars": 4291,
       "hours_to_merge": 0.3,
       "score": 48.9,
       "parts": {
@@ -945,7 +1182,7 @@
       "commits": 2,
       "review_comments": 2,
       "merge_commit": "dd49c0e95dcc8dba13402ee8185db8375414f8cb",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 16.7,
       "score": 79.6,
       "parts": {
@@ -974,7 +1211,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "61363e39c9b45f40a90cdc0584d7ffbd2b7f9179",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.3,
       "score": 80.8,
       "parts": {
@@ -1003,7 +1240,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "dcd5923ebe8a731cd93d37e52003fd1656d255db",
-      "repo_stars": 16541,
+      "repo_stars": 16932,
       "hours_to_merge": 12.1,
       "score": 68.4,
       "parts": {
@@ -1019,6 +1256,51 @@
     }
   ],
   "closed": [
+    {
+      "repo": "BaaRai/ARTEX",
+      "number": 1568,
+      "title": "feat(orchestration): add set_finding_status agent tool",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1568",
+      "created_at": "2026-12-16T00:28:31Z",
+      "comments": 2,
+      "closed_at": "2026-12-16T02:20:55Z"
+    },
+    {
+      "repo": "BaaRai/ARTEX",
+      "number": 1575,
+      "title": "fix(intercept): make delete-rule matching boundary-aware (#1571)",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1575",
+      "created_at": "2026-12-16T01:46:38Z",
+      "comments": 2,
+      "closed_at": "2026-12-16T02:20:53Z"
+    },
+    {
+      "repo": "BaaRai/ARTEX",
+      "number": 1562,
+      "title": "fix(agent): stop a worker when claim heartbeats cannot be renewed",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1562",
+      "created_at": "2026-12-15T21:57:51Z",
+      "comments": 2,
+      "closed_at": "2026-12-16T01:11:53Z"
+    },
+    {
+      "repo": "laravel/rust",
+      "number": 216,
+      "title": "Require a signed-in user for the example private channel",
+      "url": "https://github.com/laravel/rust/pull/216",
+      "created_at": "2026-12-13T07:41:53Z",
+      "comments": 4,
+      "closed_at": "2026-12-15T21:00:16Z"
+    },
+    {
+      "repo": "BaaRai/ARTEX",
+      "number": 1492,
+      "title": "Hash the planning fingerprint with sha256 so FIPS PostgreSQL does not reject it",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1492",
+      "created_at": "2026-12-14T20:27:13Z",
+      "comments": 2,
+      "closed_at": "2026-12-14T21:12:17Z"
+    },
     {
       "repo": "laravel/rust",
       "number": 215,

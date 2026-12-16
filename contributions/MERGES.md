@@ -1,79 +1,95 @@
 # Merge map — Bindles
 
-Generated 2026-12-14T01:46:30Z from the GitHub API. 32 merged pull requests in 11 repos, 5976 lines in total. 53 pull requests closed without a merge.
+Generated 2026-12-16T02:39:28Z from the GitHub API. 40 merged pull requests in 12 repos, 6801 lines in total. 58 pull requests closed without a merge.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 | Repo | Merges | Lines | Best | Mean | Closed |
 |---|---:|---:|---:|---:|---:|
-| `erkamyaman/rust-anything` | 20 | 5830 | 94.3 | 79.2 | 12 |
-| `laravel/rust` | 3 | 14 | 52.1 | 45.5 | 18 |
+| `erkamyaman/rust-anything` | 22 | 6170 | 94.4 | 79.3 | 12 |
+| `BaaRai/ARTEX` | 3 | 352 | 89.1 | 78.8 | 4 |
+| `jpechaves/steam_api` | 4 | 183 | 59.8 | 54.5 | 0 |
+| `laravel/rust` | 3 | 14 | 52.2 | 45.6 | 19 |
 | `console-rs/console` | 1 | 30 | 59.8 | 59.8 | 0 |
-| `jpechaves/steam_api` | 1 | 50 | 51.9 | 51.9 | 0 |
 | `rust-itertools/itertools` | 1 | 6 | 50.1 | 50.1 | 0 |
 | `tj/terminal-table` | 1 | 6 | 50.0 | 50.0 | 1 |
 | `crossterm-rs/crossterm` | 1 | 12 | 48.9 | 48.9 | 0 |
-| `indexmap-rs/indexmap` | 1 | 19 | 48.8 | 48.8 | 1 |
+| `indexmap-rs/indexmap` | 1 | 19 | 48.7 | 48.7 | 1 |
 | `console-rs/dialoguer` | 1 | 4 | 38.9 | 38.9 | 0 |
 | `console-rs/indicatif` | 1 | 2 | 38.7 | 38.7 | 0 |
 | `withoutboats/heck` | 1 | 3 | 35.0 | 35.0 | 1 |
 
 ## erkamyaman/rust-anything
 
-20 merged. 16541 stars.
+22 merged. 16932 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
-| [#2315](https://github.com/erkamyaman/rust-anything/pull/2315) | Refuse Python, Go and effect cases the bridge cannot honor | 2026-12-13 | +920 / -50 | 9 | 94.3 |
+| [#2315](https://github.com/erkamyaman/rust-anything/pull/2315) | Refuse Python, Go and effect cases the bridge cannot honor | 2026-12-13 | +920 / -50 | 9 | 94.4 |
 | [#2308](https://github.com/erkamyaman/rust-anything/pull/2308) | fix(go): treat a package as one unit, bridge defined types, honour build tags | 2026-12-13 | +1166 / -163 | 9 | 92.5 |
 | [#2310](https://github.com/erkamyaman/rust-anything/pull/2310) | fix(python): keep the unit's exception class and its arguments | 2026-12-13 | +750 / -47 | 5 | 90.5 |
-| [#2312](https://github.com/erkamyaman/rust-anything/pull/2312) | fix(c): refuse packed structs and a char** that does not come from the first string | 2026-12-13 | +453 / -28 | 3 | 87.5 |
-| [#2311](https://github.com/erkamyaman/rust-anything/pull/2311) | fix(effects): resolve imports before judging a call | 2026-12-13 | +282 / -6 | 5 | 85.9 |
-| [#2307](https://github.com/erkamyaman/rust-anything/pull/2307) | fix(java): export statics from records, interfaces, enums and nested types | 2026-12-13 | +285 / -155 | 2 | 85.8 |
+| [#2312](https://github.com/erkamyaman/rust-anything/pull/2312) | fix(c): refuse packed structs and a char** that does not come from the first string | 2026-12-13 | +453 / -28 | 3 | 87.6 |
+| [#2311](https://github.com/erkamyaman/rust-anything/pull/2311) | fix(effects): resolve imports before judging a call | 2026-12-13 | +282 / -6 | 5 | 86.0 |
+| [#2307](https://github.com/erkamyaman/rust-anything/pull/2307) | fix(java): export statics from records, interfaces, enums and nested types | 2026-12-13 | +285 / -155 | 2 | 85.9 |
 | [#2314](https://github.com/erkamyaman/rust-anything/pull/2314) | fix(php): carry keyed arrays as maps and refuse func_get_args | 2026-12-13 | +298 / -7 | 3 | 84.7 |
+| [#2349](https://github.com/erkamyaman/rust-anything/pull/2349) | Read Python name bindings in source order | 2026-12-14 | +248 / -28 | 2 | 83.0 |
 | [#1541](https://github.com/erkamyaman/rust-anything/pull/1541) | fix(effects): see a call with a space before its parenthesis (#1499) | 2026-12-05 | +116 / -10 | 5 | 80.8 |
 | [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.6 |
 | [#2304](https://github.com/erkamyaman/rust-anything/pull/2304) | fix(powershell): ignore comments when reading RequiredModules | 2026-12-13 | +194 / -7 | 1 | 79.4 |
-| [#2300](https://github.com/erkamyaman/rust-anything/pull/2300) | fix(effects): find fully qualified JVM calls | 2026-12-13 | +118 / -13 | 1 | 76.7 |
+| [#2350](https://github.com/erkamyaman/rust-anything/pull/2350) | Count an exactly representable Python int in coverage | 2026-12-14 | +59 / -5 | 3 | 76.9 |
+| [#2300](https://github.com/erkamyaman/rust-anything/pull/2300) | fix(effects): find fully qualified JVM calls | 2026-12-13 | +118 / -13 | 1 | 76.8 |
 | [#2313](https://github.com/erkamyaman/rust-anything/pull/2313) | fix(shadow): make a journal line a valid record input line | 2026-12-13 | +77 / -3 | 3 | 76.4 |
 | [#2306](https://github.com/erkamyaman/rust-anything/pull/2306) | fix(kotlin): give unsigned types their own bridge reason | 2026-12-13 | +70 / -16 | 2 | 75.7 |
 | [#2309](https://github.com/erkamyaman/rust-anything/pull/2309) | docs: record the audited batch and the wire marker exception | 2026-12-13 | +207 / -1 | 3 | 74.8 |
 | [#2305](https://github.com/erkamyaman/rust-anything/pull/2305) | fix(csharp): copy int.MaxValue and long.MinValue defaults | 2026-12-13 | +42 / -2 | 2 | 71.6 |
-| [#2302](https://github.com/erkamyaman/rust-anything/pull/2302) | fix(cli): name shadow in cases help and the MCP cases tool | 2026-12-13 | +23 / -5 | 5 | 71.5 |
+| [#2302](https://github.com/erkamyaman/rust-anything/pull/2302) | fix(cli): name shadow in cases help and the MCP cases tool | 2026-12-13 | +23 / -5 | 5 | 71.6 |
 | [#2299](https://github.com/erkamyaman/rust-anything/pull/2299) | fix(explain): count classes in brief's exports heading | 2026-12-13 | +42 / -2 | 1 | 70.0 |
 | [#2301](https://github.com/erkamyaman/rust-anything/pull/2301) | docs: name all four statuses and every manual switch | 2026-12-13 | +77 / -6 | 3 | 69.1 |
-| [#2303](https://github.com/erkamyaman/rust-anything/pull/2303) | fix(swift): accept single-line raw string defaults | 2026-12-13 | +33 / -4 | 1 | 68.9 |
+| [#2303](https://github.com/erkamyaman/rust-anything/pull/2303) | fix(swift): accept single-line raw string defaults | 2026-12-13 | +33 / -4 | 1 | 69.0 |
 | [#1542](https://github.com/erkamyaman/rust-anything/pull/1542) | docs(shadow): name the switch each language reads (#1465) | 2026-12-05 | +45 / -7 | 6 | 68.4 |
 
-## laravel/rust
+## BaaRai/ARTEX
 
-3 merged. 3385 stars.
+3 merged. 42978 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
-| [#205](https://github.com/laravel/rust/pull/205) | Keep job tests in a file Cargo runs | 2026-12-12 | +10 / -1 | 1 | 52.1 |
-| [#208](https://github.com/laravel/rust/pull/208) | Call the sibling handler in the writing skill's action example | 2026-12-12 | +1 / -1 | 1 | 43.4 |
-| [#206](https://github.com/laravel/rust/pull/206) | Drop the unused prelude import from the writing skill's action example | 2026-12-12 | +0 / -1 | 1 | 40.9 |
+| [#1497](https://github.com/BaaRai/ARTEX/pull/1497) | fix(agent): bound the seed budget and keep transport timeouts as runner outages | 2026-12-15 | +203 / -32 | 5 | 89.1 |
+| [#1496](https://github.com/BaaRai/ARTEX/pull/1496) | fix(scope): promote legacy host cidr row on operator approval | 2026-12-14 | +85 / -0 | 2 | 76.1 |
+| [#1493](https://github.com/BaaRai/ARTEX/pull/1493) | sandbox: do not report a call's own context ending as a runner outage | 2026-12-14 | +27 / -5 | 3 | 71.2 |
+
+## jpechaves/steam_api
+
+4 merged. 4 stars.
+
+| PR | Title | Merged | +/- | Files | Score |
+|---:|---|---|---:|---:|---:|
+| [#196](https://github.com/jpechaves/steam_api/pull/196) | Add frozen_string_literal to every lib file | 2026-12-14 | +72 / -0 | 35 | 59.8 |
+| [#199](https://github.com/jpechaves/steam_api/pull/199) | Skip git updates during a release dry run | 2026-12-14 | +37 / -7 | 3 | 54.1 |
+| [#197](https://github.com/jpechaves/steam_api/pull/197) | Fix gemspec description, duplicate metadata and push host | 2026-12-15 | +13 / -4 | 4 | 52.1 |
+| [#198](https://github.com/jpechaves/steam_api/pull/198) | Reject untracked files before releasing the gem | 2026-12-10 | +44 / -6 | 2 | 51.9 |
+
+## laravel/rust
+
+3 merged. 3526 stars.
+
+| PR | Title | Merged | +/- | Files | Score |
+|---:|---|---|---:|---:|---:|
+| [#205](https://github.com/laravel/rust/pull/205) | Keep job tests in a file Cargo runs | 2026-12-12 | +10 / -1 | 1 | 52.2 |
+| [#208](https://github.com/laravel/rust/pull/208) | Call the sibling handler in the writing skill's action example | 2026-12-12 | +1 / -1 | 1 | 43.5 |
+| [#206](https://github.com/laravel/rust/pull/206) | Drop the unused prelude import from the writing skill's action example | 2026-12-12 | +0 / -1 | 1 | 41.0 |
 
 ## console-rs/console
 
-1 merged. 1204 stars.
+1 merged. 1205 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
 | [#321](https://github.com/console-rs/console/pull/321) | Treat an empty NO_COLOR as inactive | 2026-12-09 | +28 / -2 | 3 | 59.8 |
 
-## jpechaves/steam_api
-
-1 merged. 4 stars.
-
-| PR | Title | Merged | +/- | Files | Score |
-|---:|---|---|---:|---:|---:|
-| [#198](https://github.com/jpechaves/steam_api/pull/198) | Reject untracked files before releasing the gem | 2026-12-10 | +44 / -6 | 2 | 51.9 |
-
 ## rust-itertools/itertools
 
-1 merged. 3190 stars.
+1 merged. 3191 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -89,7 +105,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## crossterm-rs/crossterm
 
-1 merged. 4288 stars.
+1 merged. 4291 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -97,15 +113,15 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## indexmap-rs/indexmap
 
-1 merged. 2600 stars.
+1 merged. 2529 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
-| [#457](https://github.com/indexmap-rs/indexmap/pull/457) | Add insertion-order example to README | 2026-12-11 | +19 / -0 | 1 | 48.8 |
+| [#457](https://github.com/indexmap-rs/indexmap/pull/457) | Add insertion-order example to README | 2026-12-11 | +19 / -0 | 1 | 48.7 |
 
 ## console-rs/dialoguer
 
-1 merged. 1627 stars.
+1 merged. 1626 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -121,7 +137,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## withoutboats/heck
 
-1 merged. 605 stars.
+1 merged. 606 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -129,10 +145,15 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## Closed without a merge
 
-53 pull requests were closed and never merged.
+58 pull requests were closed and never merged.
 
 | PR | Title | Repo | Closed | Comments |
 |---:|---|---|---|---:|
+| [#1568](https://github.com/BaaRai/ARTEX/pull/1568) | feat(orchestration): add set_finding_status agent tool | `BaaRai/ARTEX` | 2026-12-16 | 2 |
+| [#1575](https://github.com/BaaRai/ARTEX/pull/1575) | fix(intercept): make delete-rule matching boundary-aware (#1571) | `BaaRai/ARTEX` | 2026-12-16 | 2 |
+| [#1562](https://github.com/BaaRai/ARTEX/pull/1562) | fix(agent): stop a worker when claim heartbeats cannot be renewed | `BaaRai/ARTEX` | 2026-12-16 | 2 |
+| [#216](https://github.com/laravel/rust/pull/216) | Require a signed-in user for the example private channel | `laravel/rust` | 2026-12-15 | 4 |
+| [#1492](https://github.com/BaaRai/ARTEX/pull/1492) | Hash the planning fingerprint with sha256 so FIPS PostgreSQL does not reject it | `BaaRai/ARTEX` | 2026-12-14 | 2 |
 | [#215](https://github.com/laravel/rust/pull/215) | Point the auth skill at the auth docs | `laravel/rust` | 2026-12-13 | 1 |
 | [#209](https://github.com/laravel/rust/pull/209) | Point the auth skill at the auth docs | `laravel/rust` | 2026-12-13 | 2 |
 | [#211](https://github.com/laravel/rust/pull/211) | Expand the validation skill with custom rules, nested input, uploads, and PATCH | `laravel/rust` | 2026-12-12 | 3 |
