@@ -740,7 +740,46 @@ def test_closed_reason_classification():
                    "created_at": "2026-12-16T02:20:56Z"}]
     got = refresh.classify_closed(row, [], [], events_bot, "alice")
     assert got["close_reason"] == "automatic" and got["revive"] == "maybe"
-    print("closed reasons: duplicate, already done, refused, changes, self, silent, bot")
+
+    landed = {"user": {"login": "carol", "type": "User"},
+              "body": "Thanks! #1999 fixed #1998 first and has landed, so I'm closing this one.",
+              "created_at": "2026-12-16T02:20:55Z", "html_url": "c5"}
+    events6 = [{"event": "closed", "actor": {"login": "carol", "type": "User"},
+                "created_at": "2026-12-16T02:20:56Z"}]
+    got = refresh.classify_closed(row, [landed], [], events6, "alice")
+    assert got["close_reason"] == "duplicate" and got["revive"] == "no"
+
+    already_open = {"user": {"login": "carol", "type": "User"},
+                    "body": "#750 is already opened to fix this more broadly.",
+                    "created_at": "2026-12-16T02:20:55Z", "html_url": "c6"}
+    got = refresh.classify_closed(row, [already_open], [], events6, "alice")
+    assert got["close_reason"] == "duplicate" and got["revive"] == "no"
+
+    question = {"user": {"login": "carol", "type": "User"},
+                "body": "The docs it has access to talks about how to do all this?",
+                "created_at": "2026-12-16T02:20:55Z", "html_url": "c7"}
+    got = refresh.classify_closed(row, [question], [], events6, "alice")
+    assert got["close_reason"] == "needs_info" and got["revive"] == "yes"
+
+    repro = {"user": {"login": "carol", "type": "User"},
+             "body": "We could not reproduce this bug with the current main branch.",
+             "created_at": "2026-12-16T02:20:55Z", "html_url": "c8"}
+    got = refresh.classify_closed(row, [repro], [], events6, "alice")
+    assert got["close_reason"] == "needs_info" and got["revive"] == "yes"
+
+    policy = {"user": {"login": "carol", "type": "User"},
+              "body": "This is in violation of our AI policy",
+              "created_at": "2026-12-16T02:20:55Z", "html_url": "c9"}
+    got = refresh.classify_closed(row, [policy], [], events6, "alice")
+    assert got["close_reason"] == "not_accepted" and got["revive"] == "no"
+
+    # A test result that says a guest was refused is not a rejection.
+    guest = {"user": {"login": "alice", "type": "User"},
+             "body": "The three channel tests pass: guest refused, owner granted.",
+             "created_at": "2026-12-13T21:03:08Z", "html_url": "c10"}
+    got = refresh.classify_closed(row, [guest], [], events_bob, "alice")
+    assert got["close_reason"] == "unclear", got
+    print("closed reasons: duplicate, already done, needs reply, changes, refused, self, silent, bot")
 
 
 def test_collect_closed_details():

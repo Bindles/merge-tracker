@@ -111,8 +111,9 @@ worth another try. The closed table also has a text filter.
 | --- | --- | --- |
 | Duplicate or superseded | Another pull request or issue covers the same work. | No need to reopen; follow the other item. |
 | Already handled | The change already exists in the code or docs. | No need to reopen; look for a gap that still exists. |
-| Changes or update needed | Feedback, a rebase, or a failing check blocked it. | Fix it, then ask to reopen or open a new pull request. |
-| Not accepted | A maintainer declined the change or the approach. | Do not reopen unless the scope changes. |
+| Needs a reply or fix | A maintainer asked a question, wanted a reproduction, or said it could not be reproduced. | Answer or add the missing detail, then ask to reopen or open a new pull request. |
+| Changes or update needed | A rebase, test, or other code change blocked it. | Fix the feedback, then ask to reopen or open a new pull request. |
+| Not accepted | A maintainer declined the change, approach, or policy fit. | Do not reopen unless the scope changes. |
 | Closed by you | You closed it without a blocking reason. | Reopen it if the change still fits. |
 | Closed by a bot | A bot closed it, for example a stale bot. | Check the bot reason, then update and retry if it still fits. |
 | No stated reason | Someone else closed it and left no usable comment. | Ask why first; reopen only if it still applies. |

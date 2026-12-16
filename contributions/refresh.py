@@ -92,6 +92,10 @@ CLOSED_REASONS = {
         "label": "Changes or update needed", "revive": "yes",
         "next_step": "Fix the feedback, rebase if needed, then ask to reopen or open a new pull request.",
     },
+    "needs_info": {
+        "label": "Needs a reply or fix", "revive": "yes",
+        "next_step": "Answer the feedback or fix the issue, then ask to reopen or open a new pull request.",
+    },
     "not_accepted": {
         "label": "Not accepted", "revive": "no",
         "next_step": "Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first.",
@@ -109,7 +113,7 @@ CLOSED_REASONS = {
         "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies.",
     },
 }
-CLOSED_REASON_ORDER = ("duplicate", "already_done", "needs_changes", "not_accepted",
+CLOSED_REASON_ORDER = ("duplicate", "already_done", "needs_info", "needs_changes", "not_accepted",
                        "closed_by_you", "automatic", "unclear")
 CLOSED_REASON_FIELDS = ("closed_by", "closed_by_you", "close_reason", "reason_label",
                         "reason_detail", "reason_quote", "reason_url", "revive", "next_step")
@@ -117,22 +121,28 @@ REASON_PATTERNS = tuple((key, tuple(re.compile(pattern, re.I) for pattern in pat
                         for key, patterns in (
     ("duplicate", (
         r"\bduplicates?\b", r"\bsupersed(?:e|ed|es|ing)\b", r"\blanded first\b",
-        r"\balready (?:merged|landed|fixed|covered|implemented|handled|done)\b",
+        r"\b(?:has |have )?landed\b", r"\b(?:fixed|addressed|resolved|covered|implemented)\b[^.]{0,80}\bfirst\b",
+        r"\balready (?:merged|landed|fixed|fixes|covered|implemented|handled|done|opened|added)\b",
         r"\bsame (?:change|fix|patch|thing|work)\b", r"\breplaced by\b",
-        r"\bcovered by\b", r"\bfollow the first[- ]come\b", r"\b(?:another|other) pr\b",
+        r"\bcovered by\b", r"\bin favor of #\d+\b", r"\bfollow the first[- ]come\b",
+        r"\brepeats? (?:closed|an? earlier|#\d+)", r"\b(?:another|other) pr\b",
     )),
     ("already_done", (
-        r"\balready (?:names?|has|have|contains?|lists?|includes?|supports?|uses?|does|handles?|exists?|in the|on line|points?)\b",
+        r"\balready (?:names?|has|have|contains?|lists?|includes?|supports?|uses?|does|handles?|exists?|added|present|in main|on main|in the|on line|points?)\b",
         r"\bno longer needed\b", r"\bnot needed\b", r"\bredundant\b", r"\bsame links?\b",
     )),
     ("not_accepted", (
         r"\bwon'?t merge\b", r"\bwill not merge\b", r"\bnot (?:going to|gonna) merge\b",
         r"\bnot planned\b", r"\bnot accepting\b", r"\bout of scope\b", r"\bnot in scope\b",
         r"\bnot a fit\b", r"\bnot interested\b", r"\bdon'?t want\b", r"\bdo not want\b",
-        r"\brefus(?:e|ed|es|ing)\b", r"\bdeclin(?:e|ed|es|ing)\b", r"\bno plans?\b",
-        r"\bplease refrain\b", r"\bai[- ]generated\b", r"\bspam\b",
+        r"\bno plans?\b", r"\bplease refrain\b", r"\bai[- ]generated\b", r"\bspam\b",
         r"\bwrong repo(?:sitory)?\b", r"\bnot something we\b",
         r"\bclosed (?:as )?(?:not planned|out of scope)\b",
+        r"\b(?:ai|llm)\s+policy\b", r"\bpolicy\b[^.]{0,40}\b(?:violat|breach)",
+        r"\bviolat(?:e|es|ed|ing|ion)\b[^.]{0,60}\bpolicy\b",
+        r"\b(?:don'?t|do not|does not) intend\b", r"\bi prefer\b", r"\bunmaintained\b",
+        r"\bintended,? documented behavior\b", r"\bworks as intended\b", r"\bby design\b",
+        r"\bwe (?:refuse|decline|declined)\b",
     )),
     ("needs_changes", (
         r"\bchanges? requested\b", r"\brequest(?:ed|ing)? changes?\b",
@@ -141,6 +151,11 @@ REASON_PATTERNS = tuple((key, tuple(re.compile(pattern, re.I) for pattern in pat
         r"\bfailing (?:tests?|checks?|ci)\b", r"\bci (?:is )?(?:failing|failed|red)\b",
         r"\bmerge conflicts?\b", r"\bconflicts? (?:now|with)\b", r"\boutdated\b",
         r"\bstale\b", r"\brebase\b", r"\bdoes not pass\b", r"\bnot passing\b",
+    )),
+    ("needs_info", (
+        r"\bcould not reproduce\b", r"\bcannot reproduce\b", r"\bcan't reproduce\b",
+        r"\bnot reproducible\b", r"\bneeds? (?:a )?(?:repro|reproduction|more info|details|clarification)\b",
+        r"\bplease (?:explain|clarify|provide|share|confirm)\b",
     )),
 ))
 
@@ -583,6 +598,9 @@ def classify_closed(row, comments=None, reviews=None, events=None, author=None):
                 return key
         if message["state"] == "CHANGES_REQUESTED":
             return "needs_changes"
+        if (message["login"].lower() != author.lower()
+                and message["body"].rstrip().endswith("?") and len(message["body"]) <= 500):
+            return "needs_info"
         return None
 
     def detail_for(message):

@@ -529,9 +529,9 @@ function draw() {
 
   const closed = d.closed || [];
   const CLOSED_LABELS = {duplicate: "Duplicate", already_done: "Already handled",
-    needs_changes: "Needs changes", not_accepted: "Not accepted", closed_by_you: "Closed by you",
-    automatic: "Closed by bot", unclear: "No reason stated"};
-  const CLOSED_ORDER = ["duplicate", "already_done", "needs_changes", "not_accepted",
+    needs_info: "Needs reply", needs_changes: "Needs changes", not_accepted: "Not accepted",
+    closed_by_you: "Closed by you", automatic: "Closed by bot", unclear: "No reason stated"};
+  const CLOSED_ORDER = ["duplicate", "already_done", "needs_info", "needs_changes", "not_accepted",
     "closed_by_you", "automatic", "unclear"];
   const reasonCounts = {};
   closed.forEach(r => {
