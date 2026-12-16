@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-16T06:47:04+00:00",
+  "generated_at": "2026-12-16T06:59:31+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -46,9 +46,9 @@
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 43172,
+      "stars": 43182,
       "language": "Go",
-      "forks": 15525
+      "forks": 15529
     },
     "console-rs/console": {
       "stars": 1205,
@@ -71,7 +71,7 @@
       "forks": 503
     },
     "erkamyaman/rust-anything": {
-      "stars": 16952,
+      "stars": 16956,
       "language": "Rust",
       "forks": 1437
     },
@@ -121,6 +121,7 @@
       "files": 4,
       "commits": 3,
       "review_comments": 5,
+      "pull_review_comments": 0,
       "merge_commit": "ccc39c6bbe8897ed4b9696d50dbbc9b3cc89f434",
       "repo_stars": 4,
       "hours_to_merge": 164.5,
@@ -150,8 +151,9 @@
       "files": 5,
       "commits": 1,
       "review_comments": 4,
+      "pull_review_comments": 0,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 43172,
+      "repo_stars": 43182,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -179,8 +181,9 @@
       "files": 3,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 43172,
+      "repo_stars": 43182,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -208,8 +211,9 @@
       "files": 2,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 43172,
+      "repo_stars": 43182,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
@@ -237,8 +241,9 @@
       "files": 3,
       "commits": 3,
       "review_comments": 2,
+      "pull_review_comments": 1,
       "merge_commit": "8963231b55e82c70ede0389fc512127b793c2070",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 18.7,
       "score": 76.9,
       "parts": {
@@ -266,8 +271,9 @@
       "files": 2,
       "commits": 2,
       "review_comments": 1,
+      "pull_review_comments": 4,
       "merge_commit": "7dd0aa9500554fffcc449b8c67c473ea8ee13b25",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 18.7,
       "score": 83.0,
       "parts": {
@@ -295,6 +301,7 @@
       "files": 3,
       "commits": 1,
       "review_comments": 2,
+      "pull_review_comments": 0,
       "merge_commit": "4072b4d34863f1d565495683d56eea9d218e5d66",
       "repo_stars": 4,
       "hours_to_merge": 131.2,
@@ -324,6 +331,7 @@
       "files": 35,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 2,
       "merge_commit": "b639c4b165c6b87e81854a27c2ba89e66afb5f73",
       "repo_stars": 4,
       "hours_to_merge": 133.5,
@@ -353,6 +361,7 @@
       "files": 2,
       "commits": 1,
       "review_comments": 2,
+      "pull_review_comments": 0,
       "merge_commit": "bb52c929248ffa62065797b0a6cba89667b267fd",
       "repo_stars": 3191,
       "hours_to_merge": 119.5,
@@ -382,8 +391,9 @@
       "files": 3,
       "commits": 2,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "24e1cbcce82ddd577f2b3efba1d64761bdacbf28",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 87.6,
       "parts": {
@@ -411,8 +421,9 @@
       "files": 2,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "3137fdb869004619cc79b8a11d5483c7472be065",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 85.9,
       "parts": {
@@ -440,8 +451,9 @@
       "files": 1,
       "commits": 4,
       "review_comments": 1,
+      "pull_review_comments": 10,
       "merge_commit": "32240d963dd6043e64246762794200383ed922da",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 79.4,
       "parts": {
@@ -469,8 +481,9 @@
       "files": 1,
       "commits": 4,
       "review_comments": 1,
+      "pull_review_comments": 8,
       "merge_commit": "f5f7b74f282bfa20aca20d39cc359e839d71a0c6",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 76.8,
       "parts": {
@@ -498,8 +511,9 @@
       "files": 3,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "066bd03d1fb46bac0740edc74b16660af0a025e6",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 74.8,
       "parts": {
@@ -527,8 +541,9 @@
       "files": 2,
       "commits": 3,
       "review_comments": 1,
+      "pull_review_comments": 2,
       "merge_commit": "d51d2471f2f2015fac14acdb4e4fc2e230e7a9a0",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -556,8 +571,9 @@
       "files": 5,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -585,8 +601,9 @@
       "files": 1,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "188c2c217bb42e012046daa33a2446b97bcd0926",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 70.0,
       "parts": {
@@ -614,8 +631,9 @@
       "files": 1,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "add878b076257b948375d0903d4495a7ae03ffa2",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 69.0,
       "parts": {
@@ -643,8 +661,9 @@
       "files": 9,
       "commits": 7,
       "review_comments": 2,
+      "pull_review_comments": 17,
       "merge_commit": "f3f6a854f4d5ca32e1cdfed85cc10a625b9a33e4",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 11.2,
       "score": 94.4,
       "parts": {
@@ -672,8 +691,9 @@
       "files": 9,
       "commits": 5,
       "review_comments": 1,
+      "pull_review_comments": 49,
       "merge_commit": "bbf7ee299bdfd878ae6d91e6189ebc38c73449f6",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 92.5,
       "parts": {
@@ -701,8 +721,9 @@
       "files": 5,
       "commits": 4,
       "review_comments": 1,
+      "pull_review_comments": 25,
       "merge_commit": "5049f5d9514f172dcb249f3cb5d5b3a933976f1a",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 90.5,
       "parts": {
@@ -730,8 +751,9 @@
       "files": 5,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "6050c780b065d722f72f91c219f81e9b68d46111",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 86.0,
       "parts": {
@@ -759,8 +781,9 @@
       "files": 3,
       "commits": 3,
       "review_comments": 1,
+      "pull_review_comments": 22,
       "merge_commit": "48e7ec3518b2246ad93fe730d68c493d1eee280b",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 84.7,
       "parts": {
@@ -788,8 +811,9 @@
       "files": 3,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "ece464ab7cec60171a2ccc9b9fca242d7dbcb592",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 76.4,
       "parts": {
@@ -817,8 +841,9 @@
       "files": 2,
       "commits": 4,
       "review_comments": 1,
+      "pull_review_comments": 5,
       "merge_commit": "05fa04d4ebc84b57ae502d61a420f6f915a3b3d1",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 75.7,
       "parts": {
@@ -846,8 +871,9 @@
       "files": 3,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "a2250fb1f2dfcd7ece19a9fd8340ab1a4de67463",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.0,
       "score": 69.1,
       "parts": {
@@ -875,6 +901,7 @@
       "files": 1,
       "commits": 2,
       "review_comments": 2,
+      "pull_review_comments": 0,
       "merge_commit": "dba6abd42c380021c57457c77e37c9b1178c62de",
       "repo_stars": 3532,
       "hours_to_merge": 51.4,
@@ -904,6 +931,7 @@
       "files": 1,
       "commits": 1,
       "review_comments": 2,
+      "pull_review_comments": 0,
       "merge_commit": "1dfcc89daa3e2f144153739340f07e3c5b2d62f2",
       "repo_stars": 3532,
       "hours_to_merge": 51.4,
@@ -933,6 +961,7 @@
       "files": 1,
       "commits": 1,
       "review_comments": 2,
+      "pull_review_comments": 0,
       "merge_commit": "a428fc38633c025ebef7e340a42731b848e73b64",
       "repo_stars": 3532,
       "hours_to_merge": 51.4,
@@ -962,6 +991,7 @@
       "files": 1,
       "commits": 2,
       "review_comments": 0,
+      "pull_review_comments": 1,
       "merge_commit": "0fcb334d32fea1e59dc8894d6d6d6f8552ad7e63",
       "repo_stars": 2529,
       "hours_to_merge": 54.9,
@@ -991,6 +1021,7 @@
       "files": 1,
       "commits": 2,
       "review_comments": 0,
+      "pull_review_comments": 1,
       "merge_commit": "1facf09f2698641a1100ad4acc331a8aa82c728f",
       "repo_stars": 606,
       "hours_to_merge": 49.4,
@@ -1020,6 +1051,7 @@
       "files": 2,
       "commits": 1,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "c557a5f3129adc0c84d0280f0c9415054895636a",
       "repo_stars": 4,
       "hours_to_merge": 41.8,
@@ -1049,6 +1081,7 @@
       "files": 3,
       "commits": 1,
       "review_comments": 0,
+      "pull_review_comments": 0,
       "merge_commit": "17c167088fe3df0ce945752819c798bbf6c9bb16",
       "repo_stars": 1205,
       "hours_to_merge": 15.7,
@@ -1078,6 +1111,7 @@
       "files": 1,
       "commits": 1,
       "review_comments": 0,
+      "pull_review_comments": 0,
       "merge_commit": "ac785d360a0d9234e8276f3b423a94c746741ddd",
       "repo_stars": 1626,
       "hours_to_merge": 12.8,
@@ -1107,6 +1141,7 @@
       "files": 1,
       "commits": 1,
       "review_comments": 0,
+      "pull_review_comments": 0,
       "merge_commit": "e946637a43b5898abecfb52ef5df6f79d0b26ea8",
       "repo_stars": 5244,
       "hours_to_merge": 12.7,
@@ -1136,6 +1171,7 @@
       "files": 2,
       "commits": 1,
       "review_comments": 0,
+      "pull_review_comments": 0,
       "merge_commit": "6e0b66176b1dbc020ad44799b49dbc3b5119f04e",
       "repo_stars": 1578,
       "hours_to_merge": 0.1,
@@ -1165,6 +1201,7 @@
       "files": 2,
       "commits": 1,
       "review_comments": 0,
+      "pull_review_comments": 0,
       "merge_commit": "67a566f5c37613c6315d2ac7d22665f6546e1a63",
       "repo_stars": 4291,
       "hours_to_merge": 0.3,
@@ -1194,8 +1231,9 @@
       "files": 3,
       "commits": 2,
       "review_comments": 2,
+      "pull_review_comments": 0,
       "merge_commit": "dd49c0e95dcc8dba13402ee8185db8375414f8cb",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 16.7,
       "score": 79.6,
       "parts": {
@@ -1223,8 +1261,9 @@
       "files": 5,
       "commits": 2,
       "review_comments": 1,
+      "pull_review_comments": 0,
       "merge_commit": "61363e39c9b45f40a90cdc0584d7ffbd2b7f9179",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.3,
       "score": 80.8,
       "parts": {
@@ -1252,8 +1291,9 @@
       "files": 6,
       "commits": 2,
       "review_comments": 1,
+      "pull_review_comments": 1,
       "merge_commit": "dcd5923ebe8a731cd93d37e52003fd1656d255db",
-      "repo_stars": 16952,
+      "repo_stars": 16956,
       "hours_to_merge": 12.1,
       "score": 68.5,
       "parts": {
@@ -2316,17 +2356,6 @@
   ],
   "attention": [
     {
-      "id": "comment:BaaRai/ARTEX#1569:7758697984",
-      "kind": "comment",
-      "title": "Comment needs a review",
-      "detail": "@atmos commented on BaaRai/ARTEX#1569: \"> You\u2019ve exhausted your trial carrots for reviews. this one is fine\"",
-      "repo": "BaaRai/ARTEX",
-      "number": 1569,
-      "author": "atmos",
-      "created_at": "2026-12-16T03:59:45Z",
-      "url": "https://github.com/BaaRai/ARTEX/pull/1569#issuecomment-7758697984"
-    },
-    {
       "id": "comment:rust-lang/hashbrown#777:7733542863",
       "kind": "comment",
       "title": "Comment needs a review",
@@ -2336,17 +2365,6 @@
       "author": "oli-obk",
       "created_at": "2026-12-15T11:37:11Z",
       "url": "https://github.com/rust-lang/hashbrown/pull/777#issuecomment-7733542863"
-    },
-    {
-      "id": "comment:tokio-rs/bytes#881:7615265005",
-      "kind": "comment",
-      "title": "Comment needs a review",
-      "detail": "@AmmarBasha2011 commented on tokio-rs/bytes#881: \"Checked `try_slice` against `slice` as the reference over 115 cases (23 ranges x 5 buffer shapes: heap, static, empty, a sub-slice, a fro...\"",
-      "repo": "tokio-rs/bytes",
-      "number": 881,
-      "author": "AmmarBasha2011",
-      "created_at": "2026-12-11T08:54:42Z",
-      "url": "https://github.com/tokio-rs/bytes/pull/881#issuecomment-7615265005"
     },
     {
       "id": "comment:sharkdp/fd#2259:7612352660",
@@ -2360,6 +2378,17 @@
       "url": "https://github.com/sharkdp/fd/pull/2259#issuecomment-7612352660"
     },
     {
+      "id": "comment:indexmap-rs/indexmap#457:4882916459",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@cuviper commented on indexmap-rs/indexmap#457: \"Let's make it a little more obvious that these values are not treated like indices. ```suggestion map.insert(\"b\", 20); map.insert(\"a\", 10...\"",
+      "repo": "indexmap-rs/indexmap",
+      "number": 457,
+      "author": "cuviper",
+      "created_at": "2026-12-11T03:59:57Z",
+      "url": "https://github.com/indexmap-rs/indexmap/pull/457#discussion_r4882916459"
+    },
+    {
       "id": "comment:indexmap-rs/indexmap#458:7609173219",
       "kind": "comment",
       "title": "Comment needs a review",
@@ -2369,6 +2398,17 @@
       "author": "cuviper",
       "created_at": "2026-12-11T03:51:24Z",
       "url": "https://github.com/indexmap-rs/indexmap/pull/458#issuecomment-7609173219"
+    },
+    {
+      "id": "comment:withoutboats/heck#72:4880302512",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@jplatte commented on withoutboats/heck#72: \"I think the code sample is noise. It makes this little piece of info that's not central to the docs stand out way too much. The example i...\"",
+      "repo": "withoutboats/heck",
+      "number": 72,
+      "author": "jplatte",
+      "created_at": "2026-12-10T22:36:38Z",
+      "url": "https://github.com/withoutboats/heck/pull/72#discussion_r4880302512"
     },
     {
       "id": "comment:withoutboats/heck#73:7602717145",
@@ -2382,17 +2422,6 @@
       "url": "https://github.com/withoutboats/heck/pull/73#issuecomment-7602717145"
     },
     {
-      "id": "comment:rust-itertools/itertools#1154:7599802149",
-      "kind": "comment",
-      "title": "Comment needs a review",
-      "detail": "@phimuemue commented on rust-itertools/itertools#1154: \"I think our CI has a big bug that prevents this PR from being merged, because it only modifies md-files. @jswrenn it seems I'm not author...\"",
-      "repo": "rust-itertools/itertools",
-      "number": 1154,
-      "author": "phimuemue",
-      "created_at": "2026-12-10T20:41:03Z",
-      "url": "https://github.com/rust-itertools/itertools/pull/1154#issuecomment-7599802149"
-    },
-    {
       "id": "comment:jpechaves/steam_api#198:7589646456",
       "kind": "comment",
       "title": "Comment needs a review",
@@ -2404,15 +2433,15 @@
       "url": "https://github.com/jpechaves/steam_api/pull/198#issuecomment-7589646456"
     },
     {
-      "id": "comment:laravel/rust#193:7559526553",
+      "id": "comment:laravel/rust#193:4871998751",
       "kind": "comment",
       "title": "Comment needs a review",
-      "detail": "@taylorotwell commented on laravel/rust#193: \"This is an automated, agent-powered review. What this changes is intended, documented behavior. The default seeder in `database/seeders/m...\"",
+      "detail": "@ThijsZijdel commented on laravel/rust#193: \"A row count still passes if the second seed resets a name someone edited. Renaming the seeded user between runs covers that case while ke...\"",
       "repo": "laravel/rust",
       "number": 193,
-      "author": "taylorotwell",
-      "created_at": "2026-12-09T17:13:08Z",
-      "url": "https://github.com/laravel/rust/pull/193#issuecomment-7559526553"
+      "author": "ThijsZijdel",
+      "created_at": "2026-12-10T12:05:50Z",
+      "url": "https://github.com/laravel/rust/pull/193#discussion_r4871998751"
     },
     {
       "id": "comment:laravel/rust#192:7559451572",
@@ -2435,6 +2464,17 @@
       "author": "erkamyaman",
       "created_at": "2026-12-09T11:24:58Z",
       "url": "https://github.com/erkamyaman/rust-anything/pull/1784#issuecomment-7549421698"
+    },
+    {
+      "id": "comment:rust-itertools/itertools#1154:7546916561",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@phimuemue commented on rust-itertools/itertools#1154: \"@jswrenn Do you know why github does not merge this? Is there a problem with the CI?\"",
+      "repo": "rust-itertools/itertools",
+      "number": 1154,
+      "author": "phimuemue",
+      "created_at": "2026-12-09T09:44:17Z",
+      "url": "https://github.com/rust-itertools/itertools/pull/1154#issuecomment-7546916561"
     },
     {
       "id": "comment:chronotope/chrono#1834:7545903774",
@@ -2591,17 +2631,6 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2009#issuecomment-7542371008"
     },
     {
-      "id": "comment:rust-lang/rust#167308:7540309768",
-      "kind": "comment",
-      "title": "Comment needs a review",
-      "detail": "@Kivooeo commented on rust-lang/rust#167308: \"Hi, you need to read our LLM policy before opening a PR\"",
-      "repo": "rust-lang/rust",
-      "number": 167308,
-      "author": "Kivooeo",
-      "created_at": "2026-12-09T04:26:07Z",
-      "url": "https://github.com/rust-lang/rust/pull/167308#issuecomment-7540309768"
-    },
-    {
       "id": "comment:Byron/dua-cli#455:7540058423",
       "kind": "comment",
       "title": "Comment needs a review",
@@ -2611,6 +2640,17 @@
       "author": "Byron",
       "created_at": "2026-12-09T04:11:56Z",
       "url": "https://github.com/Byron/dua-cli/pull/455#issuecomment-7540058423"
+    },
+    {
+      "id": "comment:rust-lang/rust#167308:7539633617",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@rustbot commented on rust-lang/rust#167308: \"Thanks for the pull request, and welcome! The Rust Project has assigned @ChrisDenton (or someone else) to review your changes, you should...\"",
+      "repo": "rust-lang/rust",
+      "number": 167308,
+      "author": "rustbot",
+      "created_at": "2026-12-09T03:47:44Z",
+      "url": "https://github.com/rust-lang/rust/pull/167308#issuecomment-7539633617"
     },
     {
       "id": "comment:tj/terminal-table#150:7538138089",

@@ -1,6 +1,6 @@
 # Merge map — Bindles
 
-Generated 2026-12-16T06:47:04Z from the GitHub API. 40 merged pull requests in 12 repos, 6801 lines in total. 58 pull requests closed without a merge.
+Generated 2026-12-16T06:59:31Z from the GitHub API. 40 merged pull requests in 12 repos, 6801 lines in total. 58 pull requests closed without a merge.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
@@ -8,17 +8,17 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 129 item(s) need a look.
 
-- **Comment needs a review** — @atmos commented on BaaRai/ARTEX#1569: "> You’ve exhausted your trial carrots for reviews. this one is fine" [Open](https://github.com/BaaRai/ARTEX/pull/1569#issuecomment-7758697984)
 - **Comment needs a review** — @oli-obk commented on rust-lang/hashbrown#777: "Hi, For the last year we have been receiving an increased amount of slop by users running bots that generate PRs and issues. We have no w..." [Open](https://github.com/rust-lang/hashbrown/pull/777#issuecomment-7733542863)
-- **Comment needs a review** — @AmmarBasha2011 commented on tokio-rs/bytes#881: "Checked `try_slice` against `slice` as the reference over 115 cases (23 ranges x 5 buffer shapes: heap, static, empty, a sub-slice, a fro..." [Open](https://github.com/tokio-rs/bytes/pull/881#issuecomment-7615265005)
 - **Comment needs a review** — @tmccombs commented on sharkdp/fd#2259: "Please refrain from posting AI generated comments on PRs. See CONTRIBUTING.md" [Open](https://github.com/sharkdp/fd/pull/2259#issuecomment-7612352660)
+- **Comment needs a review** — @cuviper commented on indexmap-rs/indexmap#457: "Let's make it a little more obvious that these values are not treated like indices. ```suggestion map.insert("b", 20); map.insert("a", 10..." [Open](https://github.com/indexmap-rs/indexmap/pull/457#discussion_r4882916459)
 - **Comment needs a review** — @cuviper commented on indexmap-rs/indexmap#458: "Thanks, but I prefer the type-level docs of #454." [Open](https://github.com/indexmap-rs/indexmap/pull/458#issuecomment-7609173219)
+- **Comment needs a review** — @jplatte commented on withoutboats/heck#72: "I think the code sample is noise. It makes this little piece of info that's not central to the docs stand out way too much. The example i..." [Open](https://github.com/withoutboats/heck/pull/72#discussion_r4880302512)
 - **Comment needs a review** — @jplatte commented on withoutboats/heck#73: "Sorry, but I don't intend to add any new cases. There is an issue about having something more generic at #6, but looks like the author re..." [Open](https://github.com/withoutboats/heck/pull/73#issuecomment-7602717145)
-- **Comment needs a review** — @phimuemue commented on rust-itertools/itertools#1154: "I think our CI has a big bug that prevents this PR from being merged, because it only modifies md-files. @jswrenn it seems I'm not author..." [Open](https://github.com/rust-itertools/itertools/pull/1154#issuecomment-7599802149)
 - **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#198: "Heads-up: the Audit workflow (bundler-audit) fails on this branch because of the addressable advisories fixed in #201, which is now merge..." [Open](https://github.com/jpechaves/steam_api/pull/198#issuecomment-7589646456)
-- **Comment needs a review** — @taylorotwell commented on laravel/rust#193: "This is an automated, agent-powered review. What this changes is intended, documented behavior. The default seeder in `database/seeders/m..." [Open](https://github.com/laravel/rust/pull/193#issuecomment-7559526553)
+- **Comment needs a review** — @ThijsZijdel commented on laravel/rust#193: "A row count still passes if the second seed resets a name someone edited. Renaming the seeded user between runs covers that case while ke..." [Open](https://github.com/laravel/rust/pull/193#discussion_r4871998751)
 - **Comment needs a review** — @taylorotwell commented on laravel/rust#192: "This is an automated, agent-powered review. We could not reproduce this bug. `resources/js/app.tsx` is the Vite entry module with no impo..." [Open](https://github.com/laravel/rust/pull/192#issuecomment-7559451572)
 - **Comment needs a review** — @erkamyaman commented on erkamyaman/rust-anything#1784: "Thank you @Bindles! Your Rust Anything badge and cards are updated (Contributor, #49 of 113): https://github.com/erkamyaman/rust-anything..." [Open](https://github.com/erkamyaman/rust-anything/pull/1784#issuecomment-7549421698)
+- **Comment needs a review** — @phimuemue commented on rust-itertools/itertools#1154: "@jswrenn Do you know why github does not merge this? Is there a problem with the CI?" [Open](https://github.com/rust-itertools/itertools/pull/1154#issuecomment-7546916561)
 - **Comment needs a review** — @djc commented on chronotope/chrono#1834: "chrono is unmaintained: - https://github.com/chronotope/chrono/issues/1768 https://rustsec.org/advisories/RUSTSEC-2026-0543.html" [Open](https://github.com/chronotope/chrono/pull/1834#issuecomment-7545903774)
 - **Comment needs a review** — @erkamyaman commented on erkamyaman/rust-anything#2015: "Thanks @Bindles for the alternative! #1999 fixed #1998 first and has landed, so I'm closing this one." [Open](https://github.com/erkamyaman/rust-anything/pull/2015#issuecomment-7542847541)
 - **Comment needs a review** — @erkamyaman commented on erkamyaman/rust-anything#2014: "Thanks @Bindles for the alternative! #1997 (Swift raw strings, #1996) and #1995 (nested block comments) landed first, so I'm closing this..." [Open](https://github.com/erkamyaman/rust-anything/pull/2014#issuecomment-7542833018)
@@ -33,8 +33,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Comment needs a review** — @erkamyaman commented on erkamyaman/rust-anything#2010: "Thanks @Bindles for the alternative! #1942 fixed #1931 first and has landed, so I'm closing this one." [Open](https://github.com/erkamyaman/rust-anything/pull/2010#issuecomment-7542373957)
 - **Comment needs a review** — @erkamyaman commented on erkamyaman/rust-anything#2007: "Thanks @Bindles for the alternative! #1941 fixed #1927 first (including the `rust_literal` side) and has landed, so I'm closing this one." [Open](https://github.com/erkamyaman/rust-anything/pull/2007#issuecomment-7542371772)
 - **Comment needs a review** — @erkamyaman commented on erkamyaman/rust-anything#2009: "Thanks @Bindles for the alternative! #1937 fixed #1929 first and has landed, so I'm closing this one." [Open](https://github.com/erkamyaman/rust-anything/pull/2009#issuecomment-7542371008)
-- **Comment needs a review** — @Kivooeo commented on rust-lang/rust#167308: "Hi, you need to read our LLM policy before opening a PR" [Open](https://github.com/rust-lang/rust/pull/167308#issuecomment-7540309768)
 - **Comment needs a review** — @Byron commented on Byron/dua-cli#455: "Superseded by https://github.com/Byron/dua-cli/pull/456" [Open](https://github.com/Byron/dua-cli/pull/455#issuecomment-7540058423)
+- **Comment needs a review** — @rustbot commented on rust-lang/rust#167308: "Thanks for the pull request, and welcome! The Rust Project has assigned @ChrisDenton (or someone else) to review your changes, you should..." [Open](https://github.com/rust-lang/rust/pull/167308#issuecomment-7539633617)
 - **Comment needs a review** — @nateberkopec commented on tj/terminal-table#150: "Closing in favor of #151, thanks for the idea" [Open](https://github.com/tj/terminal-table/pull/150#issuecomment-7538138089)
 - **Comment needs a review** — @epage commented on rust-cli/anstyle#381: "This is in violation of our AI policy" [Open](https://github.com/rust-cli/anstyle/pull/381#issuecomment-7532093039)
 - **Comment needs a review** — @epage commented on toml-rs/toml#1271: "This is in violation of our AI policy" [Open](https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246)
@@ -155,7 +155,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-22 merged. 16952 stars.
+22 merged. 16956 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -184,7 +184,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-3 merged. 43172 stars.
+3 merged. 43182 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
