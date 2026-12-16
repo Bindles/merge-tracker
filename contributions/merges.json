@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-16T04:15:45+00:00",
+  "generated_at": "2026-12-16T04:18:02+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -35,7 +35,7 @@
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 43054,
+      "stars": 43057,
       "language": "Go",
       "forks": 15481
     },
@@ -60,7 +60,7 @@
       "forks": 503
     },
     "erkamyaman/rust-anything": {
-      "stars": 16941,
+      "stars": 16942,
       "language": "Rust",
       "forks": 1438
     },
@@ -140,7 +140,7 @@
       "commits": 1,
       "review_comments": 4,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 43054,
+      "repo_stars": 43057,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -169,7 +169,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 43054,
+      "repo_stars": 43057,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -198,7 +198,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 43054,
+      "repo_stars": 43057,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
@@ -227,7 +227,7 @@
       "commits": 3,
       "review_comments": 2,
       "merge_commit": "8963231b55e82c70ede0389fc512127b793c2070",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 18.7,
       "score": 76.9,
       "parts": {
@@ -256,7 +256,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "7dd0aa9500554fffcc449b8c67c473ea8ee13b25",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 18.7,
       "score": 83.0,
       "parts": {
@@ -372,7 +372,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "24e1cbcce82ddd577f2b3efba1d64761bdacbf28",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 87.6,
       "parts": {
@@ -401,7 +401,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "3137fdb869004619cc79b8a11d5483c7472be065",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 85.9,
       "parts": {
@@ -430,7 +430,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "32240d963dd6043e64246762794200383ed922da",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 79.4,
       "parts": {
@@ -459,7 +459,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "f5f7b74f282bfa20aca20d39cc359e839d71a0c6",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 76.8,
       "parts": {
@@ -488,7 +488,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "066bd03d1fb46bac0740edc74b16660af0a025e6",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 74.8,
       "parts": {
@@ -517,7 +517,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "d51d2471f2f2015fac14acdb4e4fc2e230e7a9a0",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -546,7 +546,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -575,7 +575,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "188c2c217bb42e012046daa33a2446b97bcd0926",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 70.0,
       "parts": {
@@ -604,7 +604,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "add878b076257b948375d0903d4495a7ae03ffa2",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 69.0,
       "parts": {
@@ -633,7 +633,7 @@
       "commits": 7,
       "review_comments": 2,
       "merge_commit": "f3f6a854f4d5ca32e1cdfed85cc10a625b9a33e4",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 11.2,
       "score": 94.4,
       "parts": {
@@ -662,7 +662,7 @@
       "commits": 5,
       "review_comments": 1,
       "merge_commit": "bbf7ee299bdfd878ae6d91e6189ebc38c73449f6",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 92.5,
       "parts": {
@@ -691,7 +691,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "5049f5d9514f172dcb249f3cb5d5b3a933976f1a",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 90.5,
       "parts": {
@@ -720,7 +720,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "6050c780b065d722f72f91c219f81e9b68d46111",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 86.0,
       "parts": {
@@ -749,7 +749,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "48e7ec3518b2246ad93fe730d68c493d1eee280b",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 84.7,
       "parts": {
@@ -778,7 +778,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "ece464ab7cec60171a2ccc9b9fca242d7dbcb592",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 76.4,
       "parts": {
@@ -807,7 +807,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "05fa04d4ebc84b57ae502d61a420f6f915a3b3d1",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 75.7,
       "parts": {
@@ -836,7 +836,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "a2250fb1f2dfcd7ece19a9fd8340ab1a4de67463",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.0,
       "score": 69.1,
       "parts": {
@@ -1184,7 +1184,7 @@
       "commits": 2,
       "review_comments": 2,
       "merge_commit": "dd49c0e95dcc8dba13402ee8185db8375414f8cb",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 16.7,
       "score": 79.6,
       "parts": {
@@ -1213,7 +1213,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "61363e39c9b45f40a90cdc0584d7ffbd2b7f9179",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.3,
       "score": 80.8,
       "parts": {
@@ -1242,7 +1242,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "dcd5923ebe8a731cd93d37e52003fd1656d255db",
-      "repo_stars": 16941,
+      "repo_stars": 16942,
       "hours_to_merge": 12.1,
       "score": 68.4,
       "parts": {
