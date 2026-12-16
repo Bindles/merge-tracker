@@ -99,9 +99,12 @@ the active lists. They remain in the **Hidden** tab so you can bring them back.
 
 The tracker marks these items:
 
-- **Comment needs a review:** someone else wrote the latest comment on one of
-  your pull requests after your last reply. Bot comments and your own comments
-  do not count.
+- **Comment needs a review:** someone else wrote a comment on one of your pull
+  requests after your last reply. Your issue comments and review comments count
+  as replies. Short thanks or LGTM replies are ignored unless they mention you
+  or ask a question. A comment that mentions you or asks a question stays
+  flagged even if a later short thanks follows. Bot comments and your own
+  comments do not count.
 - **Review requested:** GitHub reports an open pull request with you as a
   requested reviewer.
 - **Open pull request:** one of your pull requests is still open.

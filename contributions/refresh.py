@@ -537,7 +537,8 @@ def base_row(item):
     }
 
 
-DETAIL_FIELDS = ("additions", "deletions", "files", "commits", "review_comments", "merge_commit")
+DETAIL_FIELDS = ("additions", "deletions", "files", "commits", "review_comments",
+                 "pull_review_comments", "merge_commit")
 
 
 def collect_merged(refresh=False, warn=None, jobs=None, previous=None):
@@ -557,7 +558,8 @@ def collect_merged(refresh=False, warn=None, jobs=None, previous=None):
         row.update({"kind": KIND_OVERRIDES.get((repo, number), kind_of(item["title"])),
                     "merged_at": item.get("pull_request", {}).get("merged_at"),
                     "additions": None, "deletions": None, "files": None,
-                    "commits": None, "review_comments": None, "merge_commit": None})
+                    "commits": None, "review_comments": None,
+                    "pull_review_comments": None, "merge_commit": None})
         try:
             pr = api(f"https://api.github.com/repos/{repo}/pulls/{number}", refresh)
         except Exception as e:  # keep the row, report the gap
@@ -572,6 +574,7 @@ def collect_merged(refresh=False, warn=None, jobs=None, previous=None):
             "files": pr.get("changed_files"),
             "commits": pr.get("commits"),
             "review_comments": pr.get("comments"),
+            "pull_review_comments": pr.get("review_comments"),
             "merge_commit": pr.get("merge_commit_sha"),
             "merged_at": pr.get("merged_at") or row["merged_at"],
         })
@@ -861,8 +864,69 @@ def collect_closed_details(rows, refresh=False, warn=None, jobs=None, previous=N
     return not failures, threads
 
 
+SHORT_ACK_VOCAB = frozenset("""
+thanks thank you thx ty many big huge a an the lot so much very again for your yours this that these those
+fix fixed fixes fixing review reviewed reviews help helped helpful work update updated updates change changes
+changed pr patch code lgtm looks look good great nice awesome perfect cool amazing appreciate appreciated
+appreciation quick fast promptly patience understanding support info details information feedback response reply
+time contribution contributions effort efforts and all cheers ship it to me my from is was are were best
+detailed thorough kind clear explanation clarification consideration
+""".split())
+SHORT_ACK_TRIGGERS = ("thanks", "thank", "thx", "ty", "lgtm")
+QUESTION_OPENER = re.compile(
+    r"^(?:any (?:update|news|progress|thoughts|chance)\b"
+    r"|(?:can|could|would|will) you\b"
+    r"|(?:what|why|how|when|where|who|which)\b"
+    r"|(?:is|are|was|were|do|does|did|should) (?:you|we|i|this|that|it|there|the|any)\b"
+    r"|have you\b|has (?:this|it|anyone)\b)",
+    re.I,
+)
+
+
+def plain_comment(body):
+    """Comment text without quoted lines, code, or markup noise."""
+    lines = [line for line in (body or "").splitlines()
+             if not line.lstrip().startswith(">")]
+    return " ".join(clean_text("\n".join(lines), limit=0).split())
+
+
+def short_ack(body):
+    """True for a short thanks or LGTM reply that needs no answer."""
+    text = re.sub(r"https?://\S+", " ", plain_comment(body).lower())
+    if not text or "?" in text or "？" in text or len(text) > 80:
+        return False
+    words = re.findall(r"[a-z0-9']+", text)
+    if not words or len(words) > 8:
+        return False
+    normalized = " ".join(words)
+    if (not any(word in words for word in SHORT_ACK_TRIGGERS)
+            and "looks good" not in normalized and "ship it" not in normalized):
+        return False
+    return all(word in SHORT_ACK_VOCAB for word in words)
+
+
+def mentions_author(body, author):
+    if not author:
+        return False
+    text = plain_comment(body)
+    return bool(re.search(r"(?<![\w-])@" + re.escape(author) + r"(?![\w-])", text, re.I))
+
+
+def asks_question(body):
+    text = re.sub(r"https?://\S+", " ", plain_comment(body)).strip()
+    if "?" in text or "？" in text:
+        return True
+    return bool(QUESTION_OPENER.match(text))
+
+
 def comment_attention(repo, number, pr_url, author, comments):
-    """One attention item when another person's latest comment waits for the author."""
+    """One attention item when a comment needs the author's reply.
+
+    Your own issue and review comments clear earlier comments. Short thanks or
+    LGTM replies are ignored unless they mention you or ask a question. A
+    waiting comment that mentions you or asks a question stays flagged even if
+    a later short thanks follows.
+    """
     def login_of(comment):
         return ((comment.get("user") or {}).get("login") or "")
 
@@ -876,12 +940,18 @@ def comment_attention(repo, number, pr_url, author, comments):
     mine = [c for c in ordered if login_of(c).lower() == author.lower()]
     last_mine = mine[-1]["created_at"] if mine else ""
     waiting = [c for c in ordered
-               if not is_bot(c) and login_of(c).lower() != author.lower()]
+               if not is_bot(c) and login_of(c).lower() != author.lower()
+               and c["created_at"] > last_mine]
     if not waiting:
         return None
-    last = waiting[-1]
-    if last["created_at"] <= last_mine:
-        return None
+    important = [c for c in waiting
+                 if mentions_author(c.get("body"), author) or asks_question(c.get("body"))]
+    if important:
+        last = important[-1]
+    else:
+        last = waiting[-1]
+        if short_ack(last.get("body")):
+            return None
 
     body = " ".join((last.get("body") or "").split())
     excerpt = body[:137] + "..." if len(body) > 140 else body
@@ -969,44 +1039,46 @@ def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None, cl
 
     def add_target(row, status, check_reviews):
         key = (row["repo"], row["number"])
+        review_count = row.get("pull_review_comments")
+        if review_count is None:
+            review_count = row.get("review_comments") or 0
         target = targets.setdefault(key, {
             "repo": row["repo"], "number": row["number"], "status": status,
             "comments": row.get("comments") or 0,
-            "review_comments": row.get("review_comments") or 0,
-            "url": row["url"], "check_reviews": check_reviews,
+            "review_comments": review_count,
+            "url": row["url"], "check_reviews": False,
         })
+        target["review_comments"] = max(target.get("review_comments") or 0, review_count)
         if check_reviews:
             target["check_reviews"] = True
 
     for row in rows:
         add_target(row, "merged", True)
     for row in closed_rows:
-        add_target(row, "closed", False)
+        add_target(row, "closed", True)
     for item in open_rows:
         add_target(base_row(item), "open", True)
 
     checks = []
     for target in targets.values():
-        if (target["comments"] > 0 or
-                (target["check_reviews"] and
-                 (target["review_comments"] > 0 or target["status"] == "open"))):
+        if (target["comments"] > 0 or target["status"] == "open"
+                or (target["check_reviews"] and target["review_comments"] > 0)):
             checks.append(target)
 
     def check(target):
         repo, number = target["repo"], target["number"]
-        if (target["status"] == "closed" and closed_comments is not None
-                and (repo, number) in closed_comments):
-            return comment_attention(repo, number, target["url"], AUTHOR,
-                                     closed_comments[(repo, number)]), []
         comments, failures = [], []
-        if target["comments"] > 0:
+        reused = (target["status"] == "closed" and closed_comments is not None
+                  and (repo, number) in closed_comments)
+        if reused:
+            comments += closed_comments[(repo, number)]
+        elif target["comments"] > 0:
             try:
                 comments += get_all(
                     f"https://api.github.com/repos/{repo}/issues/{number}/comments", refresh)
             except Exception as e:
                 failures.append(f"{repo}#{number} comments: {e}")
-        if target["check_reviews"] and (target["review_comments"] > 0
-                                        or target["status"] == "open"):
+        if target["check_reviews"]:
             try:
                 comments += get_all(
                     f"https://api.github.com/repos/{repo}/pulls/{number}/comments", refresh)

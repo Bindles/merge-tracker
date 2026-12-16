@@ -658,6 +658,50 @@ def test_comment_attention():
     print("comment attention: other people wait, bots and replies clear")
 
 
+def test_comment_attention_smart():
+    def comment(cid, login, body, when, kind="issue"):
+        return {"id": cid, "user": {"login": login, "type": "User"}, "body": body,
+                "created_at": when, "html_url": "c" + str(cid), "kind": kind}
+
+    base = [comment(1, "alice", "Mine", "2026-12-01T00:00:00Z")]
+    for body in ("Thanks!", "Thank you for the review!", "LGTM", "LGTM, thanks!",
+                 "Thanks for the review, LGTM!", "Looks good to me!",
+                 "Thanks!\n\n> Can you check the old question?\n\nThanks!"):
+        got = refresh.comment_attention("o/r", 5, "pr", "alice",
+                                        base + [comment(2, "bob", body, "2026-12-02T00:00:00Z")])
+        assert got is None, (body, got)
+
+    mentioned = refresh.comment_attention(
+        "o/r", 5, "pr", "alice",
+        base + [comment(2, "bob", "Thanks @alice!", "2026-12-02T00:00:00Z")])
+    assert mentioned and mentioned["id"] == "comment:o/r#5:2"
+    asked = refresh.comment_attention(
+        "o/r", 5, "pr", "alice",
+        base + [comment(2, "bob", "Thanks, can you check the edge case?", "2026-12-02T00:00:00Z")])
+    assert asked and asked["id"] == "comment:o/r#5:2" and "edge case" in asked["detail"]
+    no_mark = refresh.comment_attention(
+        "o/r", 5, "pr", "alice",
+        base + [comment(2, "bob", "Any update on this", "2026-12-02T00:00:00Z")])
+    assert no_mark and no_mark["id"] == "comment:o/r#5:2"
+
+    # A question stays flagged when a short thanks follows it.
+    comments = [base[0],
+                comment(2, "bob", "Can you rename this?", "2026-12-02T00:00:00Z"),
+                comment(3, "bob", "Thanks!", "2026-12-03T00:00:00Z")]
+    got = refresh.comment_attention("o/r", 5, "pr", "alice", comments)
+    assert got and got["id"] == "comment:o/r#5:2"
+
+    # My review comment counts as a reply.
+    comments.append(comment(4, "alice", "Done in the latest commit.",
+                            "2026-12-04T00:00:00Z", kind="review"))
+    assert refresh.comment_attention("o/r", 5, "pr", "alice", comments) is None
+    normal = refresh.comment_attention(
+        "o/r", 5, "pr", "alice",
+        base + [comment(2, "bob", "Please rename this.", "2026-12-02T00:00:00Z")])
+    assert normal and normal["id"] == "comment:o/r#5:2"
+    print("comment attention: short thanks/LGTM ignored; mentions, questions, and review replies work")
+
+
 def test_collect_attention():
     saved_author, saved_api = refresh.AUTHOR, refresh.api
     refresh.AUTHOR = "alice"
@@ -687,6 +731,8 @@ def test_collect_attention():
             return [{"id": 31, "user": {"login": "alice", "type": "User"},
                      "body": "Fixed.", "created_at": "2026-12-15T10:00:00Z",
                      "html_url": "u"}]
+        if "/pulls/3/comments" in url:
+            return []
         if "/pulls/7/comments" in url:
             return []
         raise AssertionError("unexpected URL " + url)
@@ -713,6 +759,66 @@ def test_collect_attention():
     assert by_kind["review_requested"]["number"] == 9
     assert not any(item.get("number") == 3 for item in items)
     print("attention: unanswered comments, review requests, and open pull requests")
+
+
+def test_collect_attention_review_comments():
+    saved_author, saved_api = refresh.AUTHOR, refresh.api
+    refresh.AUTHOR = "alice"
+    called = []
+
+    def fake(url, refresh_flag=False):
+        called.append(url)
+        if "search/issues" in url:
+            return {"total_count": 0, "items": []}
+        if "/issues/1/comments" in url:
+            return [{"id": 11, "user": {"login": "bob", "type": "User"},
+                     "body": "Can you check this?", "created_at": "2026-12-15T10:00:00Z",
+                     "html_url": "i11"}]
+        if "/pulls/1/comments" in url:
+            return [{"id": 12, "user": {"login": "alice", "type": "User"},
+                     "body": "Fixed in the latest push.",
+                     "created_at": "2026-12-15T11:00:00Z", "html_url": "r12"}]
+        if "/pulls/2/comments" in url:
+            return [{"id": 21, "user": {"login": "bob", "type": "User"},
+                     "body": "LGTM!", "created_at": "2026-12-15T10:00:00Z",
+                     "html_url": "r21"}]
+        if "/pulls/3/comments" in url:
+            return [{"id": 31, "user": {"login": "bob", "type": "User"},
+                     "body": "Can you rename this?", "created_at": "2026-12-15T10:00:00Z",
+                     "html_url": "r31"}]
+        if "/pulls/4/comments" in url:
+            return [{"id": 41, "user": {"login": "alice", "type": "User"},
+                     "body": "Done in a review comment.",
+                     "created_at": "2026-12-15T11:00:00Z", "html_url": "r41"}]
+        if "/issues/" in url or "/pulls/" in url:
+            return []
+        raise AssertionError("unexpected URL " + url)
+
+    refresh.api = fake
+    try:
+        merged = [
+            {"repo": "o/r", "number": 1, "url": "u1", "comments": 1,
+             "pull_review_comments": 0},
+            {"repo": "o/r", "number": 2, "url": "u2", "comments": 0,
+             "pull_review_comments": 1},
+            {"repo": "o/r", "number": 3, "url": "u3", "comments": 0,
+             "pull_review_comments": 1},
+        ]
+        closed = [{"repo": "o/r", "number": 4, "url": "u4", "comments": 1}]
+        closed_comments = {("o/r", 4): [
+            {"id": 40, "user": {"login": "bob", "type": "User"},
+             "body": "Can you check this?", "created_at": "2026-12-15T10:00:00Z",
+             "html_url": "i40"}]}
+        items, complete = refresh.collect_attention(
+            merged, closed, jobs=2, closed_comments=closed_comments)
+    finally:
+        refresh.api, refresh.AUTHOR = saved_api, saved_author
+    assert complete is True
+    comments = [item for item in items if item["kind"] == "comment"]
+    assert [item["number"] for item in comments] == [3], comments
+    assert comments[0]["id"] == "comment:o/r#3:31" and "rename" in comments[0]["detail"]
+    assert not any("/issues/4/comments" in url for url in called), called
+    print("attention: review comments count as replies and review questions are flagged")
 
 
 def test_attention_failure_is_incomplete():
@@ -1028,6 +1134,8 @@ def test_attention_reuses_closed_comments():
     refresh.AUTHOR = "alice"
 
     def fake(url, refresh_flag=False):
+        if "/pulls/1/comments" in url:
+            return []
         if "search/issues" in url:
             return {"total_count": 0, "items": []}
         raise AssertionError("should not fetch comments again: " + url)
@@ -1465,7 +1573,9 @@ if __name__ == "__main__":
     test_all_pages_fail()
     test_page_error()
     test_comment_attention()
+    test_comment_attention_smart()
     test_collect_attention()
+    test_collect_attention_review_comments()
     test_attention_failure_is_incomplete()
     test_build_doc_attention()
     test_write_badges()
