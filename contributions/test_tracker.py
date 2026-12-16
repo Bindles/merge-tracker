@@ -679,6 +679,216 @@ def test_write_badges():
     print("badges: badge.svg and card.svg are valid SVG with current totals")
 
 
+def test_closed_reason_classification():
+    row = {"repo": "o/r", "number": 1, "title": "fix: thing", "url": "pr-url",
+           "closed_at": "2026-12-16T02:20:55Z"}
+    bot = {"id": 1, "user": {"login": "coderabbitai[bot]", "type": "Bot"},
+           "body": "<!-- coderabbit-ai-generated:v1 --> Review failed",
+           "created_at": "2026-12-15T00:00:00Z", "html_url": "bot"}
+    events = [{"event": "closed", "actor": {"login": "alice", "type": "User"},
+               "created_at": "2026-12-16T02:20:56Z"}]
+
+    dup = {"id": 2, "user": {"login": "alice", "type": "User"},
+           "body": "Closing as a later duplicate of #1567, which addresses #1519 first.",
+           "created_at": "2026-12-16T02:20:55Z", "html_url": "c2"}
+    got = refresh.classify_closed(row, [bot, dup], [], events, "alice")
+    assert got["close_reason"] == "duplicate" and got["revive"] == "no"
+    assert got["closed_by"] == "alice" and got["closed_by_you"] is True
+    assert "#1567" in got["reason_quote"] and got["reason_url"] == "c2"
+
+    done = {"id": 3, "user": {"login": "alice", "type": "User"},
+            "body": "The skill already names these pages on line 8, so this adds a second list.",
+            "created_at": "2026-12-13T02:51:11Z", "html_url": "c3"}
+    events3 = [{"event": "closed", "actor": {"login": "alice", "type": "User"},
+                "created_at": "2026-12-13T02:51:12Z"}]
+    got = refresh.classify_closed(row, [bot, done], [], events3, "alice")
+    assert got["close_reason"] == "already_done" and got["revive"] == "no"
+
+    review = {"user": {"login": "tmccombs", "type": "User"}, "state": "CHANGES_REQUESTED",
+              "body": "See the linked issue", "submitted_at": "2026-12-09T06:58:23Z",
+              "html_url": "r1"}
+    refuse = {"id": 4, "user": {"login": "tmccombs", "type": "User"},
+              "body": "Please refrain from posting AI generated comments on PRs. See CONTRIBUTING.md",
+              "created_at": "2026-12-11T06:37:50Z", "html_url": "c4"}
+    events4 = [{"event": "closed", "actor": {"login": "tmccombs", "type": "User"},
+                "created_at": "2026-12-11T06:37:49Z"}]
+    got = refresh.classify_closed(row, [refuse], [review], events4, "alice")
+    assert got["close_reason"] == "not_accepted" and got["revive"] == "no"
+    assert got["closed_by"] == "tmccombs" and got["closed_by_you"] is False
+    assert "tmccombs" in got["reason_detail"]
+
+    ask = {"user": {"login": "bob", "type": "User"}, "state": "CHANGES_REQUESTED",
+           "body": "Please add a test for the empty case.", "submitted_at": "2026-12-10T00:00:00Z",
+           "html_url": "r2"}
+    events5 = [{"event": "closed", "actor": {"login": "bob", "type": "User"},
+                "created_at": "2026-12-11T00:00:00Z"}]
+    got = refresh.classify_closed(row, [], [ask], events5, "alice")
+    assert got["close_reason"] == "needs_changes" and got["revive"] == "yes"
+    assert "requested changes" in got["reason_detail"] and got["reason_url"] == "r2"
+
+    got = refresh.classify_closed(row, [], [], events, "alice")
+    assert got["close_reason"] == "closed_by_you" and got["revive"] == "yes"
+    assert "without a closing comment" in got["reason_detail"]
+
+    events_bob = [{"event": "closed", "actor": {"login": "bob", "type": "User"},
+                   "created_at": "2026-12-16T02:20:56Z"}]
+    got = refresh.classify_closed(row, [], [], events_bob, "alice")
+    assert got["close_reason"] == "unclear" and got["revive"] == "maybe"
+    assert got["closed_by"] == "bob" and got["reason_quote"] == ""
+
+    events_bot = [{"event": "closed", "actor": {"login": "stale[bot]", "type": "Bot"},
+                   "created_at": "2026-12-16T02:20:56Z"}]
+    got = refresh.classify_closed(row, [], [], events_bot, "alice")
+    assert got["close_reason"] == "automatic" and got["revive"] == "maybe"
+    print("closed reasons: duplicate, already done, refused, changes, self, silent, bot")
+
+
+def test_collect_closed_details():
+    saved_author, saved_api = refresh.AUTHOR, refresh.api
+    refresh.AUTHOR = "alice"
+
+    def fake(url, refresh_flag=False):
+        if "/issues/1/timeline" in url:
+            return [
+                {"event": "commented", "id": 11, "user": {"login": "alice", "type": "User"},
+                 "body": "Closing as duplicate of #9.", "created_at": "2026-12-16T02:20:55Z",
+                 "html_url": "c11"},
+                {"event": "closed", "actor": {"login": "alice", "type": "User"},
+                 "created_at": "2026-12-16T02:20:56Z"},
+            ]
+        if "/pulls/1/reviews" in url:
+            return []
+        raise AssertionError("unexpected URL " + url)
+
+    refresh.api = fake
+    try:
+        rows = [{"repo": "o/r", "number": 1, "title": "t", "url": "pr",
+                 "comments": 1, "closed_at": "2026-12-16T02:20:56Z"}]
+        complete, threads = refresh.collect_closed_details(rows, jobs=1)
+    finally:
+        refresh.api, refresh.AUTHOR = saved_api, saved_author
+    assert complete is True
+    assert rows[0]["close_reason"] == "duplicate" and rows[0]["revive"] == "no"
+    assert len(threads[("o/r", 1)]) == 1 and threads[("o/r", 1)][0]["id"] == 11
+    print("closed details: timeline comments give a reason and reuse for attention")
+
+
+def test_closed_details_failure_and_previous():
+    saved_api = refresh.api
+
+    def broken(url, refresh_flag=False):
+        raise RuntimeError("boom")
+
+    refresh.api = broken
+    try:
+        warnings = []
+        old_reason = {key: "old" for key in refresh.CLOSED_REASON_FIELDS}
+        old_reason["close_reason"] = "duplicate"
+        row = {"repo": "o/r", "number": 1, "title": "t", "url": "pr",
+               "comments": 0, "closed_at": "2026-12-16T02:20:56Z"}
+        complete, threads = refresh.collect_closed_details(
+            [row], warn=warnings.append, jobs=1, previous={("o/r", 1): dict(old_reason)})
+        assert complete is True and row["close_reason"] == "duplicate"
+        assert threads == {}
+        assert any("kept the last reason" in note for note in warnings), warnings
+
+        warnings = []
+        row = {"repo": "o/r", "number": 2, "title": "t", "url": "pr",
+               "comments": 0, "closed_at": "2026-12-16T02:20:56Z"}
+        complete, threads = refresh.collect_closed_details([row], warn=warnings.append, jobs=1)
+        assert complete is False and "close_reason" not in row
+        assert any("closed:" in note and "boom" in note for note in warnings), warnings
+    finally:
+        refresh.api = saved_api
+    print("closed details failure: keeps the last reason or marks the check incomplete")
+
+
+def test_attention_reuses_closed_comments():
+    saved_author, saved_api = refresh.AUTHOR, refresh.api
+    refresh.AUTHOR = "alice"
+
+    def fake(url, refresh_flag=False):
+        if "search/issues" in url:
+            return {"total_count": 0, "items": []}
+        raise AssertionError("should not fetch comments again: " + url)
+
+    refresh.api = fake
+    try:
+        closed = [{"repo": "o/r", "number": 1, "title": "t", "url": "pr",
+                   "comments": 1, "closed_at": "2026-12-15T00:00:00Z"}]
+        comments = [{"id": 5, "user": {"login": "bob", "type": "User"},
+                     "body": "Any update on this?", "created_at": "2026-12-15T10:00:00Z",
+                     "html_url": "c5"}]
+        items, complete = refresh.collect_attention(
+            [], closed, jobs=1, closed_comments={("o/r", 1): comments})
+    finally:
+        refresh.api, refresh.AUTHOR = saved_api, saved_author
+    assert complete is True
+    assert any(item["kind"] == "comment" and item["number"] == 1 for item in items), items
+    print("attention: closed timeline comments are reused without a second fetch")
+
+
+def test_build_doc_closed_reasons():
+    saved_author = refresh.AUTHOR
+    refresh.AUTHOR = "alice"
+    try:
+        rows = [{"repo": "o/r", "number": 1, "additions": 10, "deletions": 2, "files": 1,
+                 "score": 30.0, "reverted": False}]
+        merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+        closed_rows = [
+            {"repo": "o/r", "number": 2, "title": "dup", "url": "u2",
+             "closed_at": "2026-12-02T00:00:00Z", "comments": 1,
+             "close_reason": "duplicate", "revive": "no", "reason_quote": "Closing as duplicate",
+             "reason_label": "Duplicate or superseded", "reason_detail": "@alice: ...",
+             "next_step": "No need to reopen.", "reason_url": "c2"},
+            {"repo": "o/r", "number": 3, "title": "fix", "url": "u3",
+             "closed_at": "2026-12-03T00:00:00Z", "comments": 0,
+             "close_reason": "closed_by_you", "revive": "yes", "reason_quote": "",
+             "reason_label": "Closed by you", "reason_detail": "Closed by @alice.",
+             "next_step": "Reopen it if the change still fits.", "reason_url": "u3"},
+        ]
+        closed = refresh.Result(closed_rows, 2, 1)
+        doc = refresh.build_doc(merged, closed, closed_reasons_complete=False)
+        totals = doc["totals"]
+        assert totals["closed_reasons"] == {"duplicate": 1, "closed_by_you": 1}
+        assert totals["closed_revivable"] == 1 and totals["closed_with_reason"] == 1
+        assert totals["closed_reasons_complete"] is False
+        ids = [item["id"] for item in doc["attention"]]
+        assert "incomplete:closed" in ids, ids
+        assert any("closed pull request reasons" in item["detail"] for item in doc["attention"])
+    finally:
+        refresh.AUTHOR = saved_author
+    print("build_doc closed reasons: counts and incomplete marker")
+
+
+def test_write_md_closed_reasons():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = refresh.HERE
+        refresh.HERE = Path(tmp)
+        try:
+            rows = [{"repo": "o/r", "number": 1, "title": "fix: one", "url": "u",
+                     "merged_at": "2026-12-01T00:00:00Z", "additions": 10, "deletions": 2,
+                     "files": 1, "score": 30.0, "repo_stars": 5, "reverted": False}]
+            merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+            closed = refresh.Result([{
+                "repo": "o/r", "number": 2, "title": "old | thing", "url": "u2",
+                "closed_at": "2026-12-02T00:00:00Z", "comments": 1,
+                "close_reason": "needs_changes", "revive": "yes",
+                "reason_quote": "Please add tests", "reason_label": "Changes or update needed",
+                "reason_detail": '@bob: "Please add tests"', "reason_url": "c2",
+                "next_step": "Fix the feedback, rebase if needed, then ask to reopen or open a new pull request.",
+            }], 1, 1)
+            refresh.write_md(refresh.build_doc(merged, closed))
+            text = (Path(tmp) / "MERGES.md").read_text()
+            assert "| PR | Title | Repo | Closed | Why it closed | Next step |" in text
+            assert "Changes or update needed" in text and "Please add tests" in text
+            assert "old / thing" in text and "Reasons: Changes or update needed (1)." in text
+            assert "1 could get another try" in text and "([source](c2))" in text
+        finally:
+            refresh.HERE = saved
+    print("write_md closed reasons: reason, source link, and next step")
+
+
 def test_site_theme_and_notifications():
     html = (refresh.HERE / "site" / "public" / "index.html").read_text()
     assert "prefers-color-scheme: dark" in html
@@ -692,6 +902,9 @@ def test_site_theme_and_notifications():
     assert "Open pull requests · lower priority" in html
     assert "Low priority" in html and ".notif-item.low" in html
     assert 'e.stopPropagation();\n  notifFilter = b.dataset.filter;' in html
+    assert 'id="closed-note"' in html and 'id="closed-chips"' in html
+    assert "Could retry" in html and "Why it closed" in html and "Next step" in html
+    assert "closed_reasons_complete" in html and ".reason-tag.try" in html
     assert "badge.svg" in html and "card.svg" in html
     assert "Show it on your GitHub" in html
     print("site: light and dark mode, notifications, and GitHub share card")
@@ -728,5 +941,11 @@ if __name__ == "__main__":
     test_attention_failure_is_incomplete()
     test_build_doc_attention()
     test_write_badges()
+    test_closed_reason_classification()
+    test_collect_closed_details()
+    test_closed_details_failure_and_previous()
+    test_attention_reuses_closed_comments()
+    test_build_doc_closed_reasons()
+    test_write_md_closed_reasons()
     test_site_theme_and_notifications()
     print("all tracker tests passed")

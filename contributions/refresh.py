@@ -78,6 +78,72 @@ KIND_OVERRIDES = {}
 ATTENTION_ORDER = {"comment": 0, "review_requested": 1, "reverted": 2, "open_pr": 3,
                    "incomplete": 4}
 
+# Why a closed pull request did not merge, and what to do next.
+CLOSED_REASONS = {
+    "duplicate": {
+        "label": "Duplicate or superseded", "revive": "no",
+        "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there.",
+    },
+    "already_done": {
+        "label": "Already handled", "revive": "no",
+        "next_step": "No need to reopen. Check the current code first and focus on a gap that still exists.",
+    },
+    "needs_changes": {
+        "label": "Changes or update needed", "revive": "yes",
+        "next_step": "Fix the feedback, rebase if needed, then ask to reopen or open a new pull request.",
+    },
+    "not_accepted": {
+        "label": "Not accepted", "revive": "no",
+        "next_step": "Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first.",
+    },
+    "closed_by_you": {
+        "label": "Closed by you", "revive": "yes",
+        "next_step": "Reopen it if the change still fits, and add a short note for reviewers.",
+    },
+    "automatic": {
+        "label": "Closed by a bot", "revive": "maybe",
+        "next_step": "Check why the bot closed it. If the change still fits, update it and reopen or open a new pull request.",
+    },
+    "unclear": {
+        "label": "No stated reason", "revive": "maybe",
+        "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies.",
+    },
+}
+CLOSED_REASON_ORDER = ("duplicate", "already_done", "needs_changes", "not_accepted",
+                       "closed_by_you", "automatic", "unclear")
+CLOSED_REASON_FIELDS = ("closed_by", "closed_by_you", "close_reason", "reason_label",
+                        "reason_detail", "reason_quote", "reason_url", "revive", "next_step")
+REASON_PATTERNS = tuple((key, tuple(re.compile(pattern, re.I) for pattern in patterns))
+                        for key, patterns in (
+    ("duplicate", (
+        r"\bduplicates?\b", r"\bsupersed(?:e|ed|es|ing)\b", r"\blanded first\b",
+        r"\balready (?:merged|landed|fixed|covered|implemented|handled|done)\b",
+        r"\bsame (?:change|fix|patch|thing|work)\b", r"\breplaced by\b",
+        r"\bcovered by\b", r"\bfollow the first[- ]come\b", r"\b(?:another|other) pr\b",
+    )),
+    ("already_done", (
+        r"\balready (?:names?|has|have|contains?|lists?|includes?|supports?|uses?|does|handles?|exists?|in the|on line|points?)\b",
+        r"\bno longer needed\b", r"\bnot needed\b", r"\bredundant\b", r"\bsame links?\b",
+    )),
+    ("not_accepted", (
+        r"\bwon'?t merge\b", r"\bwill not merge\b", r"\bnot (?:going to|gonna) merge\b",
+        r"\bnot planned\b", r"\bnot accepting\b", r"\bout of scope\b", r"\bnot in scope\b",
+        r"\bnot a fit\b", r"\bnot interested\b", r"\bdon'?t want\b", r"\bdo not want\b",
+        r"\brefus(?:e|ed|es|ing)\b", r"\bdeclin(?:e|ed|es|ing)\b", r"\bno plans?\b",
+        r"\bplease refrain\b", r"\bai[- ]generated\b", r"\bspam\b",
+        r"\bwrong repo(?:sitory)?\b", r"\bnot something we\b",
+        r"\bclosed (?:as )?(?:not planned|out of scope)\b",
+    )),
+    ("needs_changes", (
+        r"\bchanges? requested\b", r"\brequest(?:ed|ing)? changes?\b",
+        r"\bneeds? (?:a )?(?:rebase|tests?|changes?|update|work|fix)\b",
+        r"\bplease (?:fix|update|rebase|rework|address|add|run|resolve|squash|make|reopen)\b",
+        r"\bfailing (?:tests?|checks?|ci)\b", r"\bci (?:is )?(?:failing|failed|red)\b",
+        r"\bmerge conflicts?\b", r"\bconflicts? (?:now|with)\b", r"\boutdated\b",
+        r"\bstale\b", r"\brebase\b", r"\bdoes not pass\b", r"\bnot passing\b",
+    )),
+))
+
 AUTHOR = ""
 
 
@@ -414,6 +480,211 @@ def get_all(url, refresh=False):
         page += 1
 
 
+def is_bot_user(user):
+    login = ((user or {}).get("login") or "").lower()
+    return ((user or {}).get("type") == "Bot" or login.endswith("[bot]")
+            or login in {"coderabbitai", "github-actions", "dependabot", "stale", "codecov"})
+
+
+def is_bot_comment(comment):
+    if is_bot_user(comment.get("user") or comment.get("actor") or {}):
+        return True
+    body = (comment.get("body") or "").lower()
+    return "coderabbit-ai-generated" in body or "<!-- this is an auto-generated comment" in body
+
+
+def clean_text(value, limit=180):
+    """Plain text from a comment body, shortened for a quote."""
+    text = re.sub(r"<!--.*?-->", " ", value or "", flags=re.S)
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"(?m)^\s*(?:>+|#{1,6}|[-+*])\s*", "", text)
+    text = re.sub(r"[*_`]+", "", text)
+    text = " ".join(text.split())
+    if limit and len(text) > limit:
+        text = text[:limit - 3].rstrip() + "..."
+    return text
+
+
+def close_hours_apart(created_at, closed_at):
+    created, closed = parse_time(created_at), parse_time(closed_at)
+    if not created or not closed:
+        return False
+    return abs((created - closed).total_seconds()) <= 24 * 3600
+
+
+def closed_reason(key, closer, author_closed, detail, quote, url, pr_url):
+    info = CLOSED_REASONS[key]
+    return {
+        "closed_by": closer or None,
+        "closed_by_you": author_closed,
+        "close_reason": key,
+        "reason_label": info["label"],
+        "reason_detail": detail,
+        "reason_quote": quote,
+        "reason_url": url or pr_url,
+        "revive": info["revive"],
+        "next_step": info["next_step"],
+    }
+
+
+def classify_closed(row, comments=None, reviews=None, events=None, author=None):
+    """Explain one closed pull request from its comments, reviews, and close event."""
+    author = author or AUTHOR
+    pr_url = row.get("url")
+    closed_at = row.get("closed_at")
+    events = sorted(events or [], key=lambda event: event.get("created_at") or "")
+    closed_events = [event for event in events if event.get("event") == "closed"]
+    closer_user = {}
+    if closed_events:
+        last = closed_events[-1]
+        closer_user = last.get("actor") or last.get("user") or {}
+    closer = closer_user.get("login") or ""
+    author_closed = bool(closer) and closer.lower() == author.lower()
+    bot_closed = bool(closer) and is_bot_user(closer_user)
+
+    messages = []
+    for comment in comments or []:
+        if is_bot_comment(comment):
+            continue
+        user = comment.get("user") or comment.get("actor") or {}
+        full = clean_text(comment.get("body"), limit=4000)
+        if not full:
+            continue
+        messages.append({
+            "login": user.get("login") or "", "body": full, "text": full.lower(),
+            "quote": clean_text(full, limit=180), "created_at": comment.get("created_at") or "",
+            "url": comment.get("html_url") or pr_url, "kind": "comment", "state": "",
+        })
+    for review in reviews or []:
+        user = review.get("user") or {}
+        if is_bot_user(user):
+            continue
+        full = clean_text(review.get("body"), limit=4000)
+        state = (review.get("state") or "").upper()
+        if not full and state != "CHANGES_REQUESTED":
+            continue
+        text = full.lower()
+        if state == "CHANGES_REQUESTED":
+            text += " changes requested"
+        messages.append({
+            "login": user.get("login") or "", "body": full or "Changes requested.",
+            "text": text, "quote": clean_text(full, limit=180) or "Changes requested.",
+            "created_at": review.get("submitted_at") or "",
+            "url": review.get("html_url") or pr_url, "kind": "review", "state": state,
+        })
+    messages.sort(key=lambda message: message["created_at"])
+
+    def matched_reason(message):
+        for key, patterns in REASON_PATTERNS:
+            if any(pattern.search(message["text"]) for pattern in patterns):
+                return key
+        if message["state"] == "CHANGES_REQUESTED":
+            return "needs_changes"
+        return None
+
+    def detail_for(message):
+        who = f"@{message['login']}" if message["login"] else "A reviewer"
+        if message["kind"] == "review" and message["state"] == "CHANGES_REQUESTED":
+            if not message["body"] or message["body"] == "Changes requested.":
+                return f"{who} requested changes."
+            return f'{who} requested changes: "{message["quote"]}"'
+        if message["quote"]:
+            return f'{who}: "{message["quote"]}"'
+        return f"Closed by {who}."
+
+    for message in reversed(messages):
+        key = matched_reason(message)
+        if key:
+            return closed_reason(key, closer, author_closed, detail_for(message),
+                                 message["quote"], message["url"], pr_url)
+
+    if bot_closed:
+        return closed_reason("automatic", closer, author_closed,
+                             f"Closed by @{closer}.", "", pr_url, pr_url)
+    if author_closed:
+        near = [message for message in messages
+                if message["login"].lower() == author.lower()
+                and close_hours_apart(message["created_at"], closed_at)]
+        if near:
+            message = near[-1]
+            return closed_reason("closed_by_you", closer, True, detail_for(message),
+                                 message["quote"], message["url"], pr_url)
+        return closed_reason("closed_by_you", closer, True,
+                             f"Closed by @{closer} without a closing comment.", "", pr_url, pr_url)
+
+    near_closer = [message for message in messages
+                   if closer and message["login"].lower() == closer.lower()
+                   and close_hours_apart(message["created_at"], closed_at)]
+    if near_closer:
+        message = near_closer[-1]
+        return closed_reason("unclear", closer, False, detail_for(message),
+                             message["quote"], message["url"], pr_url)
+    detail = f"Closed by @{closer} without a closing comment." if closer else "No closing comment was found."
+    return closed_reason("unclear", closer, False, detail, "", pr_url, pr_url)
+
+
+def collect_closed_details(rows, refresh=False, warn=None, jobs=None, previous=None):
+    """Add a reason and next step to each closed pull request.
+
+    Returns (complete, threads). threads maps (repo, number) to the issue
+    comments found in the timeline, so the attention check can reuse them.
+    A failed read keeps the last good reason when one exists and warns.
+    """
+    warn = warn or (lambda message: None)
+    jobs = max(1, jobs or JOBS)
+    previous = previous or {}
+
+    def detail(row):
+        repo, number = row["repo"], row["number"]
+        try:
+            events = get_all(f"https://api.github.com/repos/{repo}/issues/{number}/timeline", refresh)
+            reviews = get_all(f"https://api.github.com/repos/{repo}/pulls/{number}/reviews", refresh)
+        except Exception as e:
+            old = previous.get((repo, number))
+            if old and old.get("close_reason"):
+                row.update({key: old.get(key) for key in CLOSED_REASON_FIELDS})
+                return "kept", [], f"{repo}#{number}: {e} (kept the last reason)"
+            return "failed", [], f"{repo}#{number}: {e}"
+        comments = []
+        for event in events:
+            if event.get("event") == "commented" and event.get("body") is not None:
+                comments.append({
+                    "id": event.get("id"),
+                    "user": event.get("user") or event.get("actor") or {},
+                    "body": event.get("body") or "",
+                    "created_at": event.get("created_at"),
+                    "html_url": event.get("html_url"),
+                })
+        row.update(classify_closed(row, comments, reviews, events))
+        return "ok", comments, None
+
+    if rows:
+        with ThreadPoolExecutor(max_workers=min(jobs, len(rows))) as pool:
+            results = list(pool.map(detail, rows))
+    else:
+        results = []
+    threads, failures, kept = {}, [], []
+    for row, (status, comments, message) in zip(rows, results):
+        if status == "ok":
+            threads[(row["repo"], row["number"])] = comments
+        elif status == "kept":
+            kept.append(message)
+        else:
+            failures.append(message)
+    for failure in failures[:5]:
+        warn(f"closed: {failure}")
+    if len(failures) > 5:
+        warn(f"closed: {len(failures) - 5} more lookups failed")
+    for note in kept[:5]:
+        warn(f"closed: {note}")
+    if len(kept) > 5:
+        warn(f"closed: {len(kept) - 5} more kept old reasons")
+    return not failures, threads
+
+
 def comment_attention(repo, number, pr_url, author, comments):
     """One attention item when another person's latest comment waits for the author."""
     def login_of(comment):
@@ -454,7 +725,7 @@ def comment_attention(repo, number, pr_url, author, comments):
     }
 
 
-def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None):
+def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None, closed_comments=None):
     """Open pull requests, review requests, and comments that wait for a reply.
 
     Returns (items, complete). A failed lookup warns, marks complete False, and
@@ -547,6 +818,10 @@ def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None):
 
     def check(target):
         repo, number = target["repo"], target["number"]
+        if (target["status"] == "closed" and closed_comments is not None
+                and (repo, number) in closed_comments):
+            return comment_attention(repo, number, target["url"], AUTHOR,
+                                     closed_comments[(repo, number)]), []
         comments, failures = [], []
         if target["comments"] > 0:
             try:
@@ -734,7 +1009,7 @@ def previous_reverts(doc):
 
 
 def build_doc(merged, closed, reverts_complete=True, attention=None,
-              attention_complete=True):
+              attention_complete=True, closed_reasons_complete=True):
     rows = merged.rows
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     totals = {
@@ -755,6 +1030,16 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
         "files": sum(r["files"] or 0 for r in rows),
         "score": round(sum(r["score"] for r in rows), 1),
     }
+    reason_counts = {}
+    for row in closed.rows:
+        key = row.get("close_reason")
+        if key:
+            reason_counts[key] = reason_counts.get(key, 0) + 1
+    totals["closed_reasons"] = reason_counts
+    totals["closed_revivable"] = sum(1 for row in closed.rows
+                                      if row.get("revive") in ("yes", "maybe"))
+    totals["closed_with_reason"] = sum(1 for row in closed.rows if row.get("reason_quote"))
+    totals["closed_reasons_complete"] = closed_reasons_complete
     attention_items, seen = [], set()
 
     def add(item):
@@ -787,6 +1072,8 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
         gaps.append(f"read {len(closed.rows)} of {totals['closed_total']} closed pull requests")
     if not totals["reverts_complete"]:
         gaps.append("the revert check did not finish")
+    if not totals["closed_reasons_complete"]:
+        gaps.append("some closed pull request reasons were not read")
     if gaps:
         add({
             "id": "incomplete:data",
@@ -801,6 +1088,14 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
             "kind": "incomplete",
             "title": "Notification checks incomplete",
             "detail": "Some open pull request, review, or comment checks failed. Run the refresh again.",
+            "created_at": generated,
+        })
+    if not closed_reasons_complete:
+        add({
+            "id": "incomplete:closed",
+            "kind": "incomplete",
+            "title": "Closed pull request reasons incomplete",
+            "detail": "Some closed pull request details did not load. Run the refresh again.",
             "created_at": generated,
         })
     attention_items.sort(key=lambda item: item.get("created_at") or "", reverse=True)
@@ -853,6 +1148,8 @@ def write_md(doc):
         gaps.append(f"read {len(closed)} of {totals['closed_total']} closed pull requests")
     if not totals["reverts_complete"]:
         gaps.append("the revert check did not finish")
+    if not totals.get("closed_reasons_complete", True):
+        gaps.append("some closed pull request reasons were not read")
     if gaps:
         out += ["**Incomplete:** " + "; ".join(gaps) + ".", ""]
 
@@ -888,11 +1185,30 @@ def write_md(doc):
                        f"{r['files'] if r['files'] is not None else '?'} | {r['score']}{note} |")
 
     out += ["", "## Closed without a merge", "",
-            f"{len(closed)} pull requests were closed and never merged.", "",
-            "| PR | Title | Repo | Closed | Comments |", "|---:|---|---|---|---:|"]
+            f"{len(closed)} pull requests were closed and never merged. "
+            f"{totals.get('closed_with_reason', 0)} quote a public reason; "
+            f"{totals.get('closed_revivable', 0)} could get another try.", ""]
+    reason_counts = totals.get("closed_reasons") or {}
+    if reason_counts:
+        order = {key: index for index, key in enumerate(CLOSED_REASON_ORDER)}
+        parts = [f"{CLOSED_REASONS.get(key, {}).get('label', key)} ({count})"
+                 for key, count in sorted(reason_counts.items(),
+                                           key=lambda pair: order.get(pair[0], 99))]
+        out += ["Reasons: " + ", ".join(parts) + ".", ""]
+
+    def cell(value):
+        return str(value or "").replace("|", "/").replace("\n", " ")
+
+    out += ["| PR | Title | Repo | Closed | Why it closed | Next step |",
+            "|---:|---|---|---|---|---|"]
     for r in closed:
-        out.append(f"| [#{r['number']}]({r['url']}) | {r['title'].replace('|', '/')} "
-                   f"| `{r['repo']}` | {(r['closed_at'] or '')[:10]} | {r['comments']} |")
+        why = (f"{r.get('reason_label') or CLOSED_REASONS['unclear']['label']} — "
+               f"{r.get('reason_detail') or 'No closing comment was found.'}")
+        if r.get("reason_url"):
+            why += f" ([source]({r['reason_url']}))"
+        out.append(f"| [#{r['number']}]({r['url']}) | {cell(r['title'])} "
+                   f"| `{r['repo']}` | {(r['closed_at'] or '')[:10]} "
+                   f"| {cell(why)} | {cell(r.get('next_step') or '')} |")
 
     reverted = [r for r in rows if r.get("reverted")]
     if reverted:
@@ -1005,13 +1321,17 @@ def main():
         return 1
 
     closed = collect_closed(args.refresh, warn=print)
+    old_closed, old_closed_total = previous_closed(past)
     if closed.total is None or len(closed.rows) < closed.total:
-        old, old_total = previous_closed(past)
-        if not old:
+        if not old_closed:
             print("Nothing was read, so no output file was changed.")
             return 1
-        print(f"The closed list is short or missing; kept the last {len(old)} rows.")
-        closed = Result(old, old_total, closed.pages)
+        print(f"The closed list is short or missing; kept the last {len(old_closed)} rows.")
+        closed = Result(old_closed, old_closed_total, closed.pages)
+    old_closed_rows = {(r["repo"], r["number"]): r for r in old_closed}
+    closed_reasons_complete, closed_comments = collect_closed_details(
+        closed.rows, refresh=args.refresh, warn=print, jobs=args.jobs,
+        previous=old_closed_rows)
 
     marks, reverts_complete = collect_reverts(merged.rows, warn=print, jobs=args.jobs)
     if not reverts_complete:
@@ -1025,9 +1345,11 @@ def main():
     apply_reverts(merged.rows, marks)
 
     attention, attention_complete = collect_attention(
-        merged.rows, closed.rows, refresh=args.refresh, warn=print, jobs=args.jobs)
+        merged.rows, closed.rows, refresh=args.refresh, warn=print, jobs=args.jobs,
+        closed_comments=closed_comments)
     doc = build_doc(merged, closed, reverts_complete, attention=attention,
-                    attention_complete=attention_complete)
+                    attention_complete=attention_complete,
+                    closed_reasons_complete=closed_reasons_complete)
     write_files(doc)
     write_md(doc)
     write_badges(doc)
@@ -1054,6 +1376,9 @@ def main():
     if not attention_complete:
         print("WARNING: one or more notification checks did not finish; "
               "the attention list may be short.")
+    if not closed_reasons_complete:
+        print("WARNING: one or more closed pull request reason lookups did not finish; "
+              "some reasons may be missing.")
     return 0 if core_ok else 1
 
 

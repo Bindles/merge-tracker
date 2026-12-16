@@ -6,11 +6,13 @@
 [![Merge tracker card](https://bindles.github.io/merge-tracker/card.svg)](https://bindles.github.io/merge-tracker/)
 
 A record of your merged pull requests: size, score, the ones that closed
-without a merge, and the ones a later commit reverted. The dashboard has light
-and dark mode. It also shows notifications when a comment needs a reply, a
-review waits for you, or another item needs your attention. One Python script
-builds the static dashboard, a live badge, and a profile card. There is no
-server and no database, and the data stays in your repository.
+without a merge, and the ones a later commit reverted. Closed pull requests
+get a reason, a short quote, and a next step, so you can see what to fix or
+what can still be reopened. The dashboard has light and dark mode. It also
+shows notifications when a comment needs a reply, a review waits for you, or
+another item needs your attention. One Python script builds the static
+dashboard, a live badge, and a profile card. There is no server and no
+database, and the data stays in your repository.
 
 Live demo: <https://bindles.github.io/merge-tracker/>.
 
@@ -96,6 +98,30 @@ list but clears the badge. New items show as unread. A failed notification
 check warns and adds an incomplete item; it does not stop the core data
 refresh. The tracker does not send email or push messages.
 
+## Why a pull request closed without a merge
+
+Each closed pull request gets a `close_reason`, a short `reason_detail` with a
+source link, and a `next_step`. The tracker reads the timeline, comments, and
+reviews. Bot comments are ignored. It finds the closer, looks for a matching
+closing comment or review, and quotes the source. The dashboard shows a
+summary, reason filters, and a **Could retry** chip, so you can find items
+worth another try. The closed table also has a text filter.
+
+| Reason | What it means | Next step |
+| --- | --- | --- |
+| Duplicate or superseded | Another pull request or issue covers the same work. | No need to reopen; follow the other item. |
+| Already handled | The change already exists in the code or docs. | No need to reopen; look for a gap that still exists. |
+| Changes or update needed | Feedback, a rebase, or a failing check blocked it. | Fix it, then ask to reopen or open a new pull request. |
+| Not accepted | A maintainer declined the change or the approach. | Do not reopen unless the scope changes. |
+| Closed by you | You closed it without a blocking reason. | Reopen it if the change still fits. |
+| Closed by a bot | A bot closed it, for example a stale bot. | Check the bot reason, then update and retry if it still fits. |
+| No stated reason | Someone else closed it and left no usable comment. | Ask why first; reopen only if it still applies. |
+
+`totals.closed_reasons` counts each reason, `totals.closed_revivable` counts
+items marked `yes` or `maybe`, and `totals.closed_with_reason` counts items
+with a quote. The reason comes from keyword rules and public text, not a
+maintainer's private intent. Read the linked comment before you act on it.
+
 ## Show it on your GitHub
 
 `refresh.py` writes two SVGs to the site:
@@ -175,8 +201,8 @@ GitHub Pages (free for public repositories). The page reads the author from
 5. Replace the badge and card URLs in `README.md` with your own Pages URL,
    such as `https://your-login.github.io/merge-tracker/`.
 
-The first run builds the data and attention list, commits the JSON, Markdown,
-badge, and card, and publishes `contributions/site/public`. Later runs repeat on a schedule. If
+The first run builds the data, closed reasons, and attention list, commits the
+JSON, Markdown, badge, and card, and publishes `contributions/site/public`. Later runs repeat on a schedule. If
 GitHub disables Actions on the new repository, enable it in the Actions tab.
 The workflow uses the built-in `GITHUB_TOKEN`; you do not need to add a secret.
 Add a license of your choice before you share the template.
@@ -196,7 +222,7 @@ calls GitHub once for the live count:
 | Where they landed | `merges[].repo`, `score` | Repo bars by total score |
 | Biggest merges | `merges` | Top five by score |
 | Every merge | `merges` | Filter, sort, and score table |
-| Closed without merging | `closed` | Closed pull request table |
+| Closed without merging | `closed`, `totals.closed_reasons`, `totals.closed_revivable` | Reason summary, filters, source quotes, and next steps |
 | Show it on your GitHub | site URL, `badge.svg`, `card.svg` | SVG previews and copyable Markdown |
 | Footer | `generated_at`, `weights` | Build time and score weights |
 | Live count | `author` in a GitHub search | Warning when the page is behind GitHub |
@@ -245,8 +271,8 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | --- | --- |
 | `contributions/refresh.py` | the fetch, score, revert check and writer |
 | `contributions/config.json` | author, weights and kind overrides |
-| `contributions/merges.json` | the database: merges, closed pull requests, attention, totals |
-| `contributions/MERGES.md` | the same record as a Markdown map, with a Needs attention section |
+| `contributions/merges.json` | the database: merges, closed pull requests with reasons, attention, totals |
+| `contributions/MERGES.md` | the same record as a Markdown map, with Needs attention and closed reasons |
 | `contributions/site/public/` | the dashboard, `data.json`, `badge.svg`, and `card.svg` |
 | `contributions/site/manifest.json`, `worker.js` | Freebuff preview wrapper; GitHub Pages does not use it |
 | `contributions/test_tracker.py` | tests with a fake API; no network |
@@ -289,6 +315,12 @@ cd contributions && python3 bench.py
   comments. A failed notification lookup warns and adds an incomplete item;
   it does not block the core refresh. Bots do not trigger alerts. Read state
   stays in your browser's `localStorage`.
+- Closed reason checks add two requests per closed pull request: its timeline
+  and its reviews. A failed lookup keeps the last good reason when one exists;
+  otherwise it warns and adds an incomplete item. The timeline comments are
+  reused for the notification check, so they are not fetched twice.
+- Closed reasons come from public comments and keyword rules. A silent close
+  shows **No stated reason**; it does not guess the maintainer's intent.
 
 ## Rust + GPUI version
 
