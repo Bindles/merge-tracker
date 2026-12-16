@@ -5,6 +5,8 @@ without a merge, and the ones a later commit reverted. One Python script
 builds a static dashboard. There is no server and no database, and the data
 stays in your repository.
 
+Live demo: <https://bindles.github.io/merge-tracker/>.
+
 ## Quick start
 
 You need Python 3.10 or newer and git. A GitHub token is optional but useful.
