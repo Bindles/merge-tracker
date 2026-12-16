@@ -39,6 +39,20 @@ main{max-width:1060px;margin:0 auto;padding:40px 20px 72px}
 .notif-item{display:block;padding:10px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg);color:var(--ink);text-decoration:none}
 .notif-item:hover{border-color:var(--blue)}
 .notif-item.read{opacity:.58}
+.notif-item.read:hover{opacity:1}
+.notif-main{display:block;color:inherit;text-decoration:none}
+.notif-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.notif-actions button,.notif-actions select{font:inherit;font-size:11px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--dim);cursor:pointer;line-height:1.3}
+.notif-actions button:hover,.notif-actions select:hover{border-color:var(--blue);color:var(--ink)}
+.notif-actions select{min-width:0;margin-left:0;padding:3px 6px}
+.notif-hidden-note{font-size:11px;color:var(--dim)}
+.notif-sync{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:12px;color:var(--dim)}
+.notif-sync-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.notif-sync-box{margin-top:8px}
+.notif-sync-box p{margin:0 0 8px;line-height:1.4}
+.notif-sync-box input{width:100%;min-width:0;margin:0 0 8px;font-size:12px}
+.notif-sync-box .row{display:flex;gap:6px;flex-wrap:wrap}
+.sync-msg{margin:6px 0 0!important;font-size:11px}
 .notif-title{display:block;font-weight:600;font-size:13px;margin:3px 0 2px}
 .notif-kind{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--blue)}
 .notif-detail{display:block;color:var(--dim);font-size:12.5px;line-height:1.45}
@@ -157,6 +171,22 @@ footer code{background:var(--track);padding:1px 5px;border-radius:4px;font-size:
           </div>
           <div id="notif-tabs" class="notif-tabs" role="tablist" aria-label="Filter notifications"></div>
           <div id="notif-list"></div>
+          <div class="notif-sync">
+            <div class="notif-sync-row">
+              <span id="sync-status">Saved on this device</span>
+              <button id="sync-toggle" class="tool small" type="button">Sync…</button>
+            </div>
+            <div id="sync-box" class="notif-sync-box" hidden>
+              <p>Sync read, snooze, and dismiss state through <code id="sync-repo"></code>. The token stays in this browser.</p>
+              <input id="sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub token">
+              <div class="row">
+                <button id="sync-save" class="tool small" type="button">Save and sync</button>
+                <button id="sync-now" class="tool small" type="button">Sync now</button>
+                <button id="sync-clear" class="tool small" type="button">Stop syncing</button>
+              </div>
+              <p id="sync-msg" class="sync-msg"></p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -185,6 +215,8 @@ let pick = null, query = "", sort = {k: "score", dir: -1}, closedPick = "";
 
 const THEME_KEY = "merge-tracker-theme";
 const READ_KEY = "merge-tracker-read";
+const STATE_KEY = "merge-tracker-state";
+const SYNC_TOKEN_KEY = "merge-tracker-sync-token";
 const ATTN_LABEL = {comment: "Reply needed", review_requested: "Review requested",
   open_pr: "Open pull request", reverted: "Reverted", incomplete: "Data check"};
 const ATTN_GROUP = {comment: "action", review_requested: "action",
@@ -197,11 +229,225 @@ const ATTN_GROUPS = [
 let ATTENTION = [];
 let BADGE_OPEN_PRS = false;
 let notifFilter = "action";
-let READ = new Set();
-try {
-  const raw = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
-  if (Array.isArray(raw)) READ = new Set(raw.filter(x => typeof x === "string"));
-} catch (e) {}
+let STATE = {version: 1, items: {}};
+let SYNC = {repo: "", branch: "notification-state", path: "notification-state.json"};
+
+function normalizeState(raw) {
+  const items = {};
+  if (raw && raw.items && typeof raw.items === "object" && !Array.isArray(raw.items)) {
+    Object.keys(raw.items).forEach(id => {
+      const rec = raw.items[id];
+      if (!rec || typeof rec !== "object" || Array.isArray(rec)) return;
+      const clean = {};
+      ["read_at", "snoozed_until", "dismissed_at", "updated_at"].forEach(k => {
+        if (typeof rec[k] === "string" && rec[k]) clean[k] = rec[k];
+      });
+      if (!clean.updated_at) clean.updated_at = new Date().toISOString();
+      items[id] = clean;
+    });
+  }
+  return {version: 1, items: items};
+}
+function pruneState(state) {
+  const ids = Object.keys(state.items || {});
+  if (ids.length <= 1000) return state;
+  ids.sort((a, b) => String(state.items[b].updated_at || "").localeCompare(String(state.items[a].updated_at || "")));
+  const items = {};
+  ids.slice(0, 1000).forEach(id => { items[id] = state.items[id]; });
+  return {version: 1, items: items};
+}
+function loadLocalState() {
+  let loaded = null;
+  try { loaded = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) {}
+  if (loaded && loaded.items) { STATE = normalizeState(loaded); return; }
+  STATE = {version: 1, items: {}};
+  try {
+    const old = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
+    if (Array.isArray(old)) {
+      const now = new Date().toISOString();
+      old.filter(x => typeof x === "string").forEach(id => {
+        STATE.items[id] = {read_at: now, updated_at: now};
+      });
+    }
+  } catch (e) {}
+}
+function saveLocalState() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(pruneState(STATE))); } catch (e) {}
+}
+function mergeStates(a, b) {
+  const out = {version: 1, items: {}};
+  const ids = new Set([...Object.keys((a && a.items) || {}), ...Object.keys((b && b.items) || {})]);
+  ids.forEach(id => {
+    const ra = a && a.items ? a.items[id] : null;
+    const rb = b && b.items ? b.items[id] : null;
+    if (!ra) out.items[id] = rb;
+    else if (!rb) out.items[id] = ra;
+    else out.items[id] = String(rb.updated_at || "") > String(ra.updated_at || "") ? rb : ra;
+  });
+  return out;
+}
+function stable(value) {
+  if (Array.isArray(value)) return value.map(stable);
+  if (value && typeof value === "object") {
+    const out = {};
+    Object.keys(value).sort().forEach(k => { out[k] = stable(value[k]); });
+    return out;
+  }
+  return value;
+}
+function stateFingerprint(state) { return JSON.stringify(stable((state && state.items) || {})); }
+function itemRecord(id) { return STATE.items[id] || null; }
+function isRead(id) { const r = itemRecord(id); return !!(r && r.read_at); }
+function isDismissed(id) { const r = itemRecord(id); return !!(r && r.dismissed_at); }
+function isSnoozed(id) {
+  const r = itemRecord(id);
+  return !!(r && r.snoozed_until && Date.parse(r.snoozed_until) > Date.now());
+}
+function isHidden(a) { return isDismissed(a.id) || isSnoozed(a.id); }
+function touchItem(id, mutate) {
+  const now = new Date().toISOString();
+  const rec = Object.assign({}, itemRecord(id) || {});
+  mutate(rec, now);
+  Object.keys(rec).forEach(k => { if (rec[k] == null || rec[k] === "") delete rec[k]; });
+  rec.updated_at = now;
+  STATE.items[id] = rec;
+  localRev += 1;
+  STATE = pruneState(STATE);
+}
+function saveState() { saveLocalState(); }
+
+let syncToken = "";
+try { syncToken = localStorage.getItem(SYNC_TOKEN_KEY) || ""; } catch (e) {}
+let syncBusy = false, syncAgain = false, syncTimer = null, localRev = 0, lastSyncAt = "";
+function syncConfigured() { return !!(SYNC.repo && syncToken); }
+function setSyncStatus(text, detail) {
+  const status = document.getElementById("sync-status");
+  const msg = document.getElementById("sync-msg");
+  if (status) status.textContent = text;
+  if (msg) msg.textContent = detail || "";
+}
+function queueSync(delay) {
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, delay);
+}
+function syncSoon(delay) {
+  if (!syncConfigured()) { setSyncStatus("Saved on this device"); return; }
+  queueSync(delay == null ? 300 : delay);
+}
+function b64Encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64Decode(str) {
+  const bin = atob(String(str || "").replace(/\s/g, ""));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function ghHeaders(json) {
+  const h = {"Accept": "application/vnd.github+json"};
+  if (json) h["Content-Type"] = "application/json";
+  if (syncToken) h["Authorization"] = "Bearer " + syncToken;
+  return h;
+}
+function stateContentsUrl(withRef) {
+  return "https://api.github.com/repos/" + SYNC.repo + "/contents/" +
+    SYNC.path.split("/").map(encodeURIComponent).join("/") +
+    (withRef ? "?ref=" + encodeURIComponent(SYNC.branch) : "");
+}
+async function fetchRemoteState() {
+  const res = await fetch(stateContentsUrl(true), {headers: ghHeaders(false), cache: "no-store"});
+  if (res.status === 404) return {state: {version: 1, items: {}}, sha: null};
+  if (!res.ok) throw new Error("GitHub " + res.status);
+  const data = await res.json();
+  if (!data || typeof data.content !== "string") throw new Error("GitHub state file is not readable");
+  return {state: normalizeState(JSON.parse(b64Decode(data.content))), sha: data.sha || null};
+}
+async function ensureStateBranch() {
+  const base = "https://api.github.com/repos/" + SYNC.repo;
+  const branchRes = await fetch(base + "/git/ref/heads/" + encodeURIComponent(SYNC.branch), {headers: ghHeaders(false)});
+  if (branchRes.ok) return;
+  if (branchRes.status !== 404) throw new Error("GitHub " + branchRes.status);
+  const repoRes = await fetch(base, {headers: ghHeaders(false)});
+  if (!repoRes.ok) throw new Error("GitHub " + repoRes.status);
+  const repo = await repoRes.json();
+  const mainRes = await fetch(base + "/git/ref/heads/" + encodeURIComponent(repo.default_branch || "main"), {headers: ghHeaders(false)});
+  if (!mainRes.ok) throw new Error("GitHub " + mainRes.status);
+  const main = await mainRes.json();
+  const createRes = await fetch(base + "/git/refs", {
+    method: "POST", headers: ghHeaders(true),
+    body: JSON.stringify({ref: "refs/heads/" + SYNC.branch, sha: main.object && main.object.sha})
+  });
+  if (!createRes.ok && createRes.status !== 422) throw new Error("GitHub " + createRes.status);
+}
+async function putRemoteState(state, sha) {
+  const body = {
+    message: "Update notification state",
+    content: b64Encode(JSON.stringify(pruneState(state))),
+    branch: SYNC.branch
+  };
+  if (sha) body.sha = sha;
+  const res = await fetch(stateContentsUrl(false), {
+    method: "PUT", headers: ghHeaders(true), body: JSON.stringify(body)
+  });
+  if (res.status === 409) {
+    const conflict = new Error("conflict");
+    conflict.conflict = true;
+    throw conflict;
+  }
+  if (!res.ok) throw new Error("GitHub " + res.status);
+}
+async function syncNow() {
+  if (!syncConfigured()) { setSyncStatus("Saved on this device"); return; }
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true;
+  const rev = localRev;
+  let retryDelay = 400;
+  setSyncStatus("Syncing…", "");
+  try {
+    const remote = await fetchRemoteState();
+    if (!remote.sha) await ensureStateBranch();
+    const merged = mergeStates(STATE, remote.state);
+    if (stateFingerprint(merged) !== stateFingerprint(STATE)) {
+      STATE = merged;
+      saveLocalState();
+      paintNotifications();
+    }
+    if (stateFingerprint(merged) !== stateFingerprint(remote.state) || !remote.sha) {
+      await putRemoteState(merged, remote.sha);
+    }
+    lastSyncAt = new Date();
+    setSyncStatus("Synced " + lastSyncAt.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"}), "");
+    if (localRev !== rev) syncAgain = true;
+  } catch (e) {
+    if (e && e.conflict) {
+      retryDelay = 900;
+      syncAgain = true;
+      setSyncStatus("Syncing…", "Another update arrived. Retrying.");
+    } else {
+      setSyncStatus("Sync failed", "State stays on this device. Check the token and repo access.");
+    }
+  } finally {
+    syncBusy = false;
+    if (syncAgain) {
+      syncAgain = false;
+      queueSync(retryDelay);
+    }
+  }
+}
+function applySyncConfig(d) {
+  const s = d.sync || {};
+  SYNC = {repo: s.repo || "", branch: s.branch || "notification-state",
+    path: s.path || "notification-state.json"};
+  const repoEl = document.getElementById("sync-repo");
+  if (repoEl) repoEl.textContent = SYNC.repo || "not configured";
+  const toggle = document.getElementById("sync-toggle");
+  if (toggle) toggle.hidden = !SYNC.repo;
+  if (syncToken && SYNC.repo) syncNow();
+  else setSyncStatus("Saved on this device");
+}
+loadLocalState();
 
 function paintTheme() {
   const dark = document.documentElement.dataset.theme === "dark";
@@ -220,14 +466,88 @@ document.getElementById("theme").addEventListener("click", () => {
 });
 paintTheme();
 
-function saveRead() {
-  try { localStorage.setItem(READ_KEY, JSON.stringify([...READ].slice(-500))); } catch (e) {}
-}
 function inBadge(a) {
   return BADGE_OPEN_PRS || (ATTN_GROUP[a.kind] || "other") !== "open";
 }
 function unreadCount() {
-  return ATTENTION.filter(a => !READ.has(a.id) && inBadge(a)).length;
+  return ATTENTION.filter(a => !isHidden(a) && !isRead(a.id) && inBadge(a)).length;
+}
+function markRead(ids) {
+  let changed = false;
+  ids.forEach(id => {
+    if (isRead(id)) return;
+    touchItem(id, (rec, now) => { rec.read_at = now; });
+    changed = true;
+  });
+  if (!changed) return;
+  saveState();
+  paintNotifications();
+  syncSoon();
+}
+function snoozeItem(id, days) {
+  const until = new Date(Date.now() + days * 86400000).toISOString();
+  touchItem(id, rec => { rec.snoozed_until = until; delete rec.read_at; });
+  saveState();
+  paintNotifications();
+  syncSoon();
+}
+function wakeItem(id) {
+  touchItem(id, rec => { delete rec.snoozed_until; });
+  saveState();
+  paintNotifications();
+  syncSoon();
+}
+function dismissItem(id) {
+  touchItem(id, (rec, now) => { rec.dismissed_at = now; delete rec.read_at; });
+  saveState();
+  paintNotifications();
+  syncSoon();
+}
+function restoreItem(id) {
+  touchItem(id, rec => { delete rec.dismissed_at; });
+  saveState();
+  paintNotifications();
+  syncSoon();
+}
+function renderNotification(a, hiddenMode) {
+  const groupOf = x => ATTN_GROUP[x.kind] || "other";
+  const read = isRead(a.id);
+  const rec = itemRecord(a.id);
+  const low = groupOf(a) === "open";
+  const dismissed = isDismissed(a.id);
+  const tags = (low ? '<span class="notif-low-tag">Low priority</span>' : "") +
+    (hiddenMode ? '<span class="notif-low-tag">' + (dismissed ? "Dismissed" : "Snoozed") + "</span>" : "");
+  const body = '<span class="notif-kind">' + esc(ATTN_LABEL[a.kind] || a.kind) + "</span>" + tags +
+    '<span class="notif-title">' + esc(a.title) + "</span>" +
+    '<span class="notif-detail">' + esc(a.detail) + "</span>" +
+    (a.repo ? '<span class="notif-meta">' + esc(a.repo) +
+      (a.number ? " #" + a.number : "") +
+      (a.created_at ? " · " + String(a.created_at).slice(0, 10) : "") + "</span>" : "");
+  const main = a.url
+    ? '<a class="notif-main" href="' + esc(a.url) + '" target="_blank" rel="noreferrer" data-id="' + esc(a.id) + '">' +
+      body + '<span class="open">Open ↗</span></a>'
+    : '<div class="notif-main">' + body + "</div>";
+  let actions;
+  if (hiddenMode) {
+    if (dismissed) {
+      actions = '<button type="button" data-restore="' + esc(a.id) + '">Restore</button>';
+    } else {
+      const until = rec && rec.snoozed_until
+        ? new Date(rec.snoozed_until).toLocaleDateString("en-GB", {day: "numeric", month: "short"})
+        : "";
+      actions = '<span class="notif-hidden-note">Snoozed' + (until ? " until " + esc(until) : "") +
+        '</span><button type="button" data-wake="' + esc(a.id) + '">Wake now</button>';
+    }
+  } else {
+    actions = (!read ? '<button type="button" data-read="' + esc(a.id) + '">Mark read</button>' : "") +
+      '<select class="notif-snooze" data-snooze="' + esc(a.id) + '" aria-label="Snooze this item">' +
+      '<option value="">Snooze…</option><option value="1">1 day</option>' +
+      '<option value="3">3 days</option><option value="7">1 week</option></select>' +
+      '<button type="button" data-dismiss="' + esc(a.id) + '">Dismiss</button>';
+  }
+  const classes = "notif-item" + (read ? " read" : "") + (low ? " low" : "");
+  return '<div class="' + classes + '" data-id="' + esc(a.id) + '">' + main +
+    '<div class="notif-actions">' + actions + "</div></div>";
 }
 function paintNotifications() {
   const n = unreadCount();
@@ -242,7 +562,8 @@ function paintNotifications() {
     document.getElementById("alert-text").textContent =
       n === 1 ? "1 notification needs your attention." : n + " notifications need your attention.";
   }
-  document.getElementById("mark-read").hidden = n === 0;
+  document.getElementById("mark-read").hidden =
+    ATTENTION.filter(a => !isHidden(a) && !isRead(a.id)).length === 0;
   const tabs = document.getElementById("notif-tabs");
   const list = document.getElementById("notif-list");
   if (!ATTENTION.length) {
@@ -251,24 +572,38 @@ function paintNotifications() {
     return;
   }
   const groupOf = a => ATTN_GROUP[a.kind] || "other";
+  const active = ATTENTION.filter(a => !isHidden(a));
+  const hidden = ATTENTION.filter(a => isHidden(a));
   const counts = {
-    action: ATTENTION.filter(a => groupOf(a) !== "open").length,
-    open: ATTENTION.filter(a => groupOf(a) === "open").length,
-    all: ATTENTION.length
+    action: active.filter(a => groupOf(a) !== "open").length,
+    open: active.filter(a => groupOf(a) === "open").length,
+    all: active.length,
+    hidden: hidden.length
   };
-  if (!counts[notifFilter]) notifFilter = counts.action ? "action" : (counts.open ? "open" : "all");
+  if (!counts[notifFilter]) {
+    notifFilter = counts.action ? "action" : (counts.open ? "open" : (counts.all ? "all" : "hidden"));
+  }
   const tabsDef = [
     {key: "action", label: "Needs action", n: counts.action},
     {key: "open", label: "Open PRs", n: counts.open},
-    {key: "all", label: "All", n: counts.all}
+    {key: "all", label: "All", n: counts.all},
+    {key: "hidden", label: "Hidden", n: counts.hidden}
   ];
   tabs.innerHTML = tabsDef.map(t =>
     '<button type="button" role="tab" aria-selected="' + (notifFilter === t.key) +
     '" class="' + (notifFilter === t.key ? "on" : "") + '" data-filter="' + t.key +
     '">' + t.label + " (" + t.n + ")</button>").join("");
-  const inTab = a => notifFilter === "all" ||
-    (notifFilter === "open" ? groupOf(a) === "open" : groupOf(a) !== "open");
-  const shown = ATTENTION.filter(inTab);
+  if (notifFilter === "hidden") {
+    if (!hidden.length) {
+      list.innerHTML = '<p class="notif-empty">No snoozed or dismissed items.</p>';
+      return;
+    }
+    list.innerHTML = '<div class="notif-group-title">Snoozed or dismissed</div>' +
+      hidden.map(a => renderNotification(a, true)).join("");
+    return;
+  }
+  const shown = notifFilter === "all" ? active :
+    active.filter(a => notifFilter === "open" ? groupOf(a) === "open" : groupOf(a) !== "open");
   if (!shown.length) {
     list.innerHTML = '<p class="notif-empty">' +
       (notifFilter === "open" ? "No open pull requests." : "No items need a reply or review.") +
@@ -280,24 +615,8 @@ function paintNotifications() {
     if (g.key !== "open" && notifFilter === "open") return "";
     const items = shown.filter(a => groupOf(a) === g.key);
     if (!items.length) return "";
-    return '<div class="notif-group-title">' + g.label + "</div>" + items.map(a => {
-      const read = READ.has(a.id);
-      const low = groupOf(a) === "open";
-      const body = '<span class="notif-kind">' + esc(ATTN_LABEL[a.kind] || a.kind) + "</span>" +
-        (low ? '<span class="notif-low-tag">Low priority</span>' : "") +
-        '<span class="notif-title">' + esc(a.title) + "</span>" +
-        '<span class="notif-detail">' + esc(a.detail) + "</span>" +
-        (a.repo ? '<span class="notif-meta">' + esc(a.repo) +
-          (a.number ? " #" + a.number : "") +
-          (a.created_at ? " · " + String(a.created_at).slice(0, 10) : "") + "</span>" : "");
-      const classes = "notif-item" + (read ? " read" : "") + (low ? " low" : "");
-      if (a.url) {
-        return '<a class="' + classes + '" href="' + esc(a.url) +
-          '" target="_blank" rel="noreferrer" data-id="' + esc(a.id) + '">' + body +
-          '<span class="open">Open ↗</span></a>';
-      }
-      return '<div class="' + classes + '">' + body + "</div>";
-    }).join("");
+    return '<div class="notif-group-title">' + g.label + "</div>" +
+      items.map(a => renderNotification(a, false)).join("");
   }).join("");
 }
 document.getElementById("notif-tabs").addEventListener("click", e => {
@@ -326,17 +645,65 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") setPanel(false);
 });
 document.getElementById("mark-read").addEventListener("click", () => {
-  ATTENTION.forEach(a => READ.add(a.id));
-  saveRead();
-  paintNotifications();
+  markRead(ATTENTION.filter(a => !isHidden(a)).map(a => a.id));
 });
 document.getElementById("notif-list").addEventListener("click", e => {
-  const a = e.target.closest("a.notif-item");
+  e.stopPropagation();
+  const readBtn = e.target.closest("button[data-read]");
+  if (readBtn) { markRead([readBtn.dataset.read]); return; }
+  const dismissBtn = e.target.closest("button[data-dismiss]");
+  if (dismissBtn) { dismissItem(dismissBtn.dataset.dismiss); return; }
+  const restoreBtn = e.target.closest("button[data-restore]");
+  if (restoreBtn) { restoreItem(restoreBtn.dataset.restore); return; }
+  const wakeBtn = e.target.closest("button[data-wake]");
+  if (wakeBtn) { wakeItem(wakeBtn.dataset.wake); return; }
+  const a = e.target.closest("a.notif-main");
   if (!a) return;
-  READ.add(a.dataset.id);
-  saveRead();
-  setTimeout(paintNotifications, 0);
+  markRead([a.dataset.id]);
 });
+document.getElementById("notif-list").addEventListener("change", e => {
+  e.stopPropagation();
+  const sel = e.target.closest("select[data-snooze]");
+  if (!sel || !sel.value) return;
+  snoozeItem(sel.dataset.snooze, Number(sel.value));
+});
+document.getElementById("sync-toggle").addEventListener("click", e => {
+  e.stopPropagation();
+  const box = document.getElementById("sync-box");
+  box.hidden = !box.hidden;
+});
+document.getElementById("sync-save").addEventListener("click", () => {
+  const input = document.getElementById("sync-token");
+  const value = input.value.trim();
+  if (value) {
+    syncToken = value;
+    try { localStorage.setItem(SYNC_TOKEN_KEY, value); } catch (e) {}
+    input.value = "";
+  }
+  if (!syncToken) { setSyncStatus("Saved on this device", "Paste a GitHub token first."); return; }
+  if (!SYNC.repo) { setSyncStatus("Sync not configured", "Set sync.repo in config.json."); return; }
+  setSyncStatus("Syncing…", "");
+  syncNow();
+});
+document.getElementById("sync-now").addEventListener("click", () => { syncNow(); });
+document.getElementById("sync-clear").addEventListener("click", () => {
+  syncToken = "";
+  try { localStorage.removeItem(SYNC_TOKEN_KEY); } catch (e) {}
+  setSyncStatus("Saved on this device", "Sync stopped in this browser.");
+});
+window.addEventListener("storage", e => {
+  if (e.key === STATE_KEY) { loadLocalState(); paintNotifications(); }
+  if (e.key === SYNC_TOKEN_KEY) {
+    syncToken = e.newValue || "";
+    if (syncConfigured()) syncNow();
+    else setSyncStatus("Saved on this device");
+  }
+});
+setInterval(() => { if (!document.hidden && syncConfigured()) syncNow(); }, 30000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && syncConfigured()) syncNow();
+});
+window.addEventListener("focus", () => { if (syncConfigured()) syncNow(); });
 paintNotifications();
 
 function fallbackCopy(text, done) {
@@ -368,6 +735,7 @@ function draw() {
   ATTENTION = (d.attention || []).map(a => Object.assign({}, a, {
     id: a.id || [a.kind || "item", a.repo || "", a.number || "", a.created_at || ""].join(":")
   }));
+  applySyncConfig(d);
   paintNotifications();
 
   const parts = Object.entries(d.weights || {}).map(([k, v]) =>

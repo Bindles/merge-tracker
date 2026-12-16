@@ -94,6 +94,14 @@ NOTIFICATIONS = {
     "badge_open_prs": False,
 }
 
+# Shared dashboard state (read, snooze, dismiss) lives on its own branch so
+# the daily data refresh never conflicts with browser writes.
+SYNC = {
+    "repo": "",
+    "branch": "notification-state",
+    "path": "notification-state.json",
+}
+
 # Notification order: comments first, then review requests, reverts, open PRs, data gaps.
 ATTENTION_ORDER = {"comment": 0, "review_requested": 1, "reverted": 2, "open_pr": 3,
                    "incomplete": 4}
@@ -321,6 +329,32 @@ def apply_config(raw):
         "mute_repos": muted_repos, "mute_types": muted_types,
         "badge_open_prs": badge_open_prs,
     })
+
+    sync = raw.get("sync", {})
+    if not isinstance(sync, dict):
+        raise ConfigError("sync must be an object.")
+    unknown = sorted(set(sync) - {"repo", "branch", "path"})
+    if unknown:
+        raise ConfigError(f"sync has unknown field {unknown[0]!r}; use repo, branch, path.")
+    default_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    repo = sync.get("repo", default_repo)
+    if not isinstance(repo, str):
+        raise ConfigError("sync repo must be an owner/repo string.")
+    repo = repo.strip()
+    if repo and not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise ConfigError(f"sync repo {repo!r} must look like owner/repo.")
+    branch = sync.get("branch", "notification-state")
+    if (not isinstance(branch, str) or not branch.strip()
+            or not re.fullmatch(r"[A-Za-z0-9._/-]+", branch.strip())
+            or ".." in branch or branch.strip().startswith("/") or branch.strip().endswith("/")):
+        raise ConfigError("sync branch must be a simple branch name.")
+    path = sync.get("path", "notification-state.json")
+    if (not isinstance(path, str) or not path.strip()
+            or not re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", path.strip())
+            or ".." in path):
+        raise ConfigError("sync path must be a relative file path.")
+    SYNC.clear()
+    SYNC.update({"repo": repo, "branch": branch.strip(), "path": path.strip()})
     return author.strip()
 
 LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
@@ -1266,6 +1300,7 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
         "notification_settings": {
             "badge_open_prs": bool(NOTIFICATIONS.get("badge_open_prs", False)),
         },
+        "sync": dict(SYNC),
     }
 
 

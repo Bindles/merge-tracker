@@ -226,8 +226,10 @@ def test_build_doc():
     assert refresh.build_doc(merged, closed, False)["totals"]["reverts_complete"] is False
     assert set(doc) == {"author", "generated_at", "weights", "reference_points",
                         "totals", "repos", "merges", "closed", "attention",
-                        "notification_settings"}
+                        "notification_settings", "sync"}
     assert doc["notification_settings"] == {"badge_open_prs": False}
+    assert doc["sync"] == {"repo": "", "branch": "notification-state",
+                         "path": "notification-state.json"}
     assert totals["attention"] == 0 and totals["attention_complete"] is True
     print("build_doc: totals and keys")
 
@@ -261,7 +263,7 @@ def test_write_md():
 def test_config():
     saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
              dict(refresh.CLOSED_OVERRIDES),
-             copy_notifications())
+             copy_notifications(), dict(refresh.SYNC))
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
         path.write_text(json.dumps({
@@ -280,6 +282,11 @@ def test_config():
                 "mute_types": ["open_pr", "reverted"],
                 "badge_open_prs": True,
             },
+            "sync": {
+                "repo": "Bindles/merge-tracker",
+                "branch": "notification-state",
+                "path": "notification-state.json",
+            },
         }))
         try:
             assert refresh.apply_config(refresh.load_config(path)) == "alice"
@@ -295,10 +302,24 @@ def test_config():
             assert refresh.NOTIFICATIONS["mute_repos"] == {"o/quiet"}
             assert refresh.NOTIFICATIONS["mute_types"] == {"open_pr", "reverted"}
             assert refresh.NOTIFICATIONS["badge_open_prs"] is True
+            assert refresh.SYNC == {"repo": "Bindles/merge-tracker",
+                                   "branch": "notification-state",
+                                   "path": "notification-state.json"}
             row = {"additions": 10, "deletions": 2, "repo_stars": 100, "files": 1,
                    "comments": 0, "review_comments": 0, "kind": "code"}
             total, _ = refresh.score(row)
             assert 0 <= total <= 100, total
+            saved_env = os.environ.get("GITHUB_REPOSITORY")
+            os.environ["GITHUB_REPOSITORY"] = "Env/repo"
+            try:
+                refresh.apply_config({})
+                assert refresh.SYNC == {"repo": "Env/repo", "branch": "notification-state",
+                                       "path": "notification-state.json"}
+            finally:
+                if saved_env is None:
+                    os.environ.pop("GITHUB_REPOSITORY", None)
+                else:
+                    os.environ["GITHUB_REPOSITORY"] = saved_env
         finally:
             refresh.AUTHOR = saved[0]
             refresh.WEIGHTS.clear()
@@ -309,13 +330,15 @@ def test_config():
             refresh.CLOSED_OVERRIDES.update(saved[3])
             refresh.NOTIFICATIONS.clear()
             refresh.NOTIFICATIONS.update(saved[4])
-    print("config: author, normalized weights, overrides, and notifications")
+            refresh.SYNC.clear()
+            refresh.SYNC.update(saved[5])
+    print("config: author, normalized weights, overrides, notifications, and sync")
 
 
 def test_config_errors():
     saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
              dict(refresh.CLOSED_OVERRIDES),
-             copy_notifications())
+             copy_notifications(), dict(refresh.SYNC))
     cases = [
         ("{", "Could not read"),
         ('{"author": 7}', "author must be a string"),
@@ -348,6 +371,14 @@ def test_config_errors():
          "one of comment, review_requested, open_pr, reverted, incomplete"),
         ('{"notifications": {"badge_open_prs": "yes"}}', "true or false"),
         ('{"notifications": {"extra": 1}}', "unknown field"),
+        ('{"sync": []}', "must be an object"),
+        ('{"sync": {"repo": 7}}', "owner/repo"),
+        ('{"sync": {"repo": "o/r/extra"}}', "owner/repo"),
+        ('{"sync": {"branch": "bad branch"}}', "branch"),
+        ('{"sync": {"branch": "../x"}}', "branch"),
+        ('{"sync": {"path": "../x"}}', "path"),
+        ('{"sync": {"path": "/abs.json"}}', "path"),
+        ('{"sync": {"extra": 1}}', "unknown field"),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
@@ -370,6 +401,8 @@ def test_config_errors():
             refresh.CLOSED_OVERRIDES.update(saved[3])
             refresh.NOTIFICATIONS.clear()
             refresh.NOTIFICATIONS.update(saved[4])
+            refresh.SYNC.clear()
+            refresh.SYNC.update(saved[5])
     print("config: clear errors for bad JSON and values")
 
 
@@ -1371,15 +1404,25 @@ def test_site_theme_and_notifications():
     assert "merge-tracker-theme" in html and 'id="theme"' in html
     assert 'id="bell"' in html and 'id="notif-panel"' in html
     assert "let BADGE_OPEN_PRS = false;" in html
-    assert "function inBadge(a)" in html and "!READ.has(a.id) && inBadge(a)" in html
+    assert "function inBadge(a)" in html and "!isHidden(a) && !isRead(a.id) && inBadge(a)" in html
     assert "d.notification_settings && d.notification_settings.badge_open_prs" in html
-    assert "merge-tracker-read" in html and "Mark all read" in html
+    assert "merge-tracker-read" in html and "merge-tracker-state" in html
+    assert "Mark all read" in html and "Mark read" in html
+    assert "/!READ.has(a.id) && inBadge(a)/" not in html
     assert 'id="notif-tabs"' in html and 'class="notif-tabs"' in html
     assert 'let notifFilter = "action";' in html
-    assert "Needs action" in html and "Open PRs" in html
+    assert "Needs action" in html and "Open PRs" in html and "Hidden" in html
     assert "Open pull requests · lower priority" in html
     assert "Low priority" in html and ".notif-item.low" in html
     assert 'e.stopPropagation();\n  notifFilter = b.dataset.filter;' in html
+    assert "Snooze…" in html and 'data-dismiss="' in html and 'data-wake="' in html
+    assert "Snoozed or dismissed" in html and "Wake now" in html and "Restore" in html
+    assert "merge-tracker-sync-token" in html and "stateFingerprint" in html
+    assert 'id="sync-toggle"' in html and 'id="sync-token"' in html and 'id="sync-status"' in html
+    assert "api.github.com/repos/" in html and "Another update arrived. Retrying." in html
+    assert "Date.parse(r.snoozed_until) > Date.now()" in html
+    assert 'addEventListener("click", e => {\n  e.stopPropagation();\n  const readBtn' in html
+    assert 'addEventListener("change", e => {\n  e.stopPropagation();\n  const sel' in html
     assert 'id="closed-note"' in html and 'id="closed-chips"' in html
     assert "Could retry" in html and 'class="closed-item"' in html and "Next step:" in html
     assert "closed_reasons_complete" in html and ".reason-tag.try" in html and ".closed-list" in html

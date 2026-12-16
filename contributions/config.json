@@ -13,5 +13,10 @@
     "mute_repos": [],
     "mute_types": [],
     "badge_open_prs": false
+  },
+  "sync": {
+    "repo": "Bindles/merge-tracker",
+    "branch": "notification-state",
+    "path": "notification-state.json"
   }
 }

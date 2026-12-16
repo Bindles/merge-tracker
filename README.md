@@ -10,10 +10,12 @@ without a merge, and the ones a later commit reverted. Closed pull requests
 get a reason, a short quote, and a next step, so you can see what to fix or
 what can still be reopened. The dashboard has light and dark mode. It also
 shows notifications when a comment needs a reply, a review waits for you, or
-another item needs your attention. It can also send new comments and review
-requests by a daily email digest or a webhook. One Python script builds the static
-dashboard, a live badge, and a profile card. There is no server and no
-database, and the data stays in your repository.
+another item needs your attention. You can mark items read, snooze them, or
+dismiss them. A shared state file can sync those changes across browsers. The
+tracker can also send new comments and review requests by a daily email digest
+or a webhook. One Python script builds the static dashboard, a live badge, and
+a profile card. There is no server and no database, and the data stays in your
+repository.
 
 Live demo: <https://bindles.github.io/merge-tracker/>.
 
@@ -75,11 +77,25 @@ Each refresh builds an `attention` list in `merges.json` and `data.json`. The
 dashboard shows a bell with an unread count, an alert bar, and a notification
 panel. Each item links to the pull request, comment, or commit.
 
-The panel has three tabs. It opens on **Needs action**, which shows comments
+The panel has four tabs. It opens on **Needs action**, which shows comments
 and review requests first, then reverted merges and data checks. **Open PRs**
 has its own tab, and each open pull request has a **Low priority** tag. **All**
-shows both groups in priority order. The tab counts show how many items are in
-each group. Unread counts and **Mark all read** cover every group.
+shows both groups in priority order. **Hidden** lists snoozed and dismissed
+items. The tab counts show how many items are in each group. Unread counts and
+**Mark all read** cover every group.
+
+Each item has three actions:
+
+- **Mark read** (or opening its link) fades the item and clears it from the
+  unread badge. The item stays in the list.
+- **Snooze** hides the item for **1 day**, **3 days**, or **1 week**. It returns
+  by itself when the time is over. The **Hidden** tab shows the wake date and a
+  **Wake now** button.
+- **Dismiss** hides the item until you restore it. The **Hidden** tab has a
+  **Restore** button for each dismissed item.
+
+Snoozed and dismissed items do not count in the bell badge, the alert bar, or
+the active lists. They remain in the **Hidden** tab so you can bring them back.
 
 The tracker marks these items:
 
@@ -94,10 +110,11 @@ The tracker marks these items:
 - **Incomplete data or checks:** a read or a notification lookup did not
   finish, so the dashboard marks the gap.
 
-Unread state is local to your browser. **Mark all read** keeps the items in the
-list but clears the badge. New items show as unread. A failed notification
-check warns and adds an incomplete item; it does not stop the core data
-refresh.
+Read, snooze, and dismiss state stays in your browser by default. **Mark all
+read** keeps the items in the list but clears the badge. New items show as
+unread. A failed notification check warns and adds an incomplete item; it does
+not stop the core data refresh. To agree between your phone and desktop, turn
+on sync below.
 
 ### Choose what counts as a notification
 
@@ -111,6 +128,37 @@ webhook messages. The merge and closed lists stay complete.
 The bell badge and alert bar leave **open pull requests** out by default. The
 **Open PRs** tab still lists them. Set `notifications.badge_open_prs` to `true`
 to count open pull requests in the bell badge.
+
+### Sync read, snooze, and dismiss state across browsers
+
+To make your phone and desktop agree, use the sync settings in the bottom of
+the notification panel. The page stores the shared state in this repository on
+a separate `notification-state` branch in `notification-state.json`. It uses
+the GitHub Contents API, so the daily data refresh and the state file never
+conflict. The branch and file are separate from `main` and the published site.
+
+1. On GitHub, make a **fine-grained personal access token** for your tracker
+   repository with **Contents: Read and write** access. Nothing else is needed.
+2. Open the notification panel, select **Sync…**, paste the token, and select
+   **Save and sync**.
+3. Do the same on each browser or device.
+
+The token stays in `localStorage` for that browser. It is never committed,
+sent to the site owner, or written to the state file. The site sends it only
+to `api.github.com`. Without a token, the dashboard stays local to the browser.
+
+Sync runs on load, after each action, every 30 seconds while the page is
+visible, and when the tab regains focus. It merges local and remote state per
+item by the latest `updated_at` time, so a change on one browser does not erase
+a newer change on another. If another write lands first, the page reads again
+and retries. **Stop syncing** removes the token from that browser and returns
+to local-only state. Keep `notification-state.json` small: the page keeps the
+1000 most recently updated items.
+
+`config.json` sets the sync location. `repo` defaults to `GITHUB_REPOSITORY`
+when the field is empty, and `branch` and `path` default to
+`notification-state` and `notification-state.json`. The page creates the
+branch and file on the first sync when they do not exist.
 
 ### Outside the dashboard: daily digest or webhook
 
@@ -223,7 +271,7 @@ can take a few minutes to appear.
 
 ## Make it yours
 
-`contributions/config.json` holds five things:
+`contributions/config.json` holds six things:
 
 ```json
 {
@@ -243,6 +291,11 @@ can take a few minutes to appear.
     "mute_repos": [],
     "mute_types": [],
     "badge_open_prs": false
+  },
+  "sync": {
+    "repo": "owner/merge-tracker",
+    "branch": "notification-state",
+    "path": "notification-state.json"
   }
 }
 ```
@@ -269,6 +322,12 @@ can take a few minutes to appear.
   stay out of the bell badge; set it to `true` to include them.
   `webhook_format` is `auto`, `slack`, `discord`, or `json`. See **Outside the
   dashboard** above for the secrets.
+- `sync` sets where the browser stores shared read, snooze, and dismiss state.
+  `repo` is the `owner/repo` name; when missing or empty, it uses
+  `GITHUB_REPOSITORY` from the workflow. `branch` defaults to
+  `notification-state`, and `path` defaults to `notification-state.json`. Leave
+  `repo` empty and do not save a token to keep state local only. The token is
+  added in the dashboard, not in `config.json`.
 
 Change a weight and run the script again; the scores update from the cache
 without another fetch. To keep several authors, put each one in its own file:
@@ -312,7 +371,7 @@ calls GitHub once for the live count:
 | --- | --- | --- |
 | Header | `author` | Page title, heading, theme button, and notification bell |
 | Theme button | browser storage | Light/dark switch; follows the system on first load |
-| Notifications | `attention`, `totals.attention_complete` | Bell, unread count, alert bar, and item links |
+| Notifications | `attention`, `totals.attention_complete`, `sync` | Bell, unread count, alert bar, item links, snooze/dismiss actions, Hidden tab, and sync settings |
 | Summary cards | `totals`, `merges` | Merges, repos, lines, files, last 7 days, closed, reverted |
 | Merges over time | `merges[].merged_at` | Cumulative step chart |
 | Where they landed | `merges[].repo`, `score` | Repo bars by total score |
@@ -366,7 +425,8 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | Path | What it is |
 | --- | --- |
 | `contributions/refresh.py` | the fetch, score, revert check and writer |
-| `contributions/config.json` | author, weights, overrides, and notification settings |
+| `contributions/config.json` | author, weights, overrides, notification settings, and sync settings |
+| `notification-state` branch (`notification-state.json`) | shared read, snooze, and dismiss state written by the dashboard; separate from `main` |
 | `contributions/notify_state.json` | saved IDs of sent external notifications (created when a mode is on) |
 | `contributions/merges.json` | the database: merges, closed pull requests with reasons, attention, totals |
 | `contributions/MERGES.md` | the same record as a Markdown map, with Needs attention and closed reasons |
@@ -410,8 +470,10 @@ cd contributions && python3 bench.py
 - Notification checks add API requests: two searches for open pull requests
   and review requests, plus comment pages for your pull requests that have
   comments. A failed notification lookup warns and adds an incomplete item;
-  it does not block the core refresh. Bots do not trigger alerts. Read state
-  stays in your browser's `localStorage`.
+  it does not block the core refresh. Bots do not trigger alerts. Read, snooze,
+  and dismiss state stays in your browser's `localStorage` unless you save a
+  token and sync. Sync writes one small file through the GitHub Contents API;
+  a browser token needs **Contents: Read and write** on the tracker repository.
 - Closed reason checks add two requests per closed pull request: its timeline
   and its reviews. A failed lookup keeps the last good reason when one exists;
   otherwise it warns and adds an incomplete item. The timeline comments are
