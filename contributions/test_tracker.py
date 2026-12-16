@@ -691,6 +691,7 @@ def test_site_theme_and_notifications():
     assert "Needs action" in html and "Open PRs" in html
     assert "Open pull requests · lower priority" in html
     assert "Low priority" in html and ".notif-item.low" in html
+    assert 'e.stopPropagation();\n  notifFilter = b.dataset.filter;' in html
     assert "badge.svg" in html and "card.svg" in html
     assert "Show it on your GitHub" in html
     print("site: light and dark mode, notifications, and GitHub share card")
