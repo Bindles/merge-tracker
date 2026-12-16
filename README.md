@@ -72,6 +72,12 @@ Each refresh builds an `attention` list in `merges.json` and `data.json`. The
 dashboard shows a bell with an unread count, an alert bar, and a notification
 panel. Each item links to the pull request, comment, or commit.
 
+The panel has three tabs. It opens on **Needs action**, which shows comments
+and review requests first, then reverted merges and data checks. **Open PRs**
+has its own tab, and each open pull request has a **Low priority** tag. **All**
+shows both groups in priority order. The tab counts show how many items are in
+each group. Unread counts and **Mark all read** cover every group.
+
 The tracker marks these items:
 
 - **Comment needs a review:** someone else wrote the latest comment on one of

@@ -45,6 +45,12 @@ main{max-width:1060px;margin:0 auto;padding:40px 20px 72px}
 .notif-meta{display:block;color:var(--dim);font-size:11px;margin-top:5px}
 .notif-item .open{display:inline-block;color:var(--blue);font-size:11.5px;font-weight:600;margin-top:6px}
 .notif-empty{color:var(--dim);font-size:13px;margin:6px 0}
+.notif-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.notif-tabs button{font-size:11px;padding:4px 9px}
+.notif-group-title{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:10px 0 6px}
+.notif-item.low{background:transparent}
+.notif-item.low .notif-kind{color:var(--dim)}
+.notif-low-tag{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid var(--line);border-radius:4px;font-size:9px;letter-spacing:.04em;color:var(--dim);font-weight:600;text-transform:uppercase}
 .alertbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 0;padding:10px 12px 10px 14px;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--ink);border-radius:10px;font-size:13px}
 .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
 h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
@@ -130,6 +136,7 @@ footer code{background:var(--track);padding:1px 5px;border-radius:4px;font-size:
             <strong>Notifications</strong>
             <button id="mark-read" class="tool small" type="button" hidden>Mark all read</button>
           </div>
+          <div id="notif-tabs" class="notif-tabs" role="tablist" aria-label="Filter notifications"></div>
           <div id="notif-list"></div>
         </div>
       </div>
@@ -161,7 +168,15 @@ const THEME_KEY = "merge-tracker-theme";
 const READ_KEY = "merge-tracker-read";
 const ATTN_LABEL = {comment: "Reply needed", review_requested: "Review requested",
   open_pr: "Open pull request", reverted: "Reverted", incomplete: "Data check"};
+const ATTN_GROUP = {comment: "action", review_requested: "action",
+  reverted: "other", incomplete: "other", open_pr: "open"};
+const ATTN_GROUPS = [
+  {key: "action", label: "Needs a reply or review"},
+  {key: "other", label: "Other items that need attention"},
+  {key: "open", label: "Open pull requests · lower priority"}
+];
 let ATTENTION = [];
+let notifFilter = "action";
 let READ = new Set();
 try {
   const raw = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
@@ -205,27 +220,69 @@ function paintNotifications() {
       n === 1 ? "1 notification needs your attention." : n + " notifications need your attention.";
   }
   document.getElementById("mark-read").hidden = n === 0;
+  const tabs = document.getElementById("notif-tabs");
   const list = document.getElementById("notif-list");
   if (!ATTENTION.length) {
+    tabs.innerHTML = "";
     list.innerHTML = '<p class="notif-empty">No notifications. All clear.</p>';
     return;
   }
-  list.innerHTML = ATTENTION.map(a => {
-    const read = READ.has(a.id);
-    const body = '<span class="notif-kind">' + esc(ATTN_LABEL[a.kind] || a.kind) + "</span>" +
-      '<span class="notif-title">' + esc(a.title) + "</span>" +
-      '<span class="notif-detail">' + esc(a.detail) + "</span>" +
-      (a.repo ? '<span class="notif-meta">' + esc(a.repo) +
-        (a.number ? " #" + a.number : "") +
-        (a.created_at ? " · " + String(a.created_at).slice(0, 10) : "") + "</span>" : "");
-    if (a.url) {
-      return '<a class="notif-item' + (read ? " read" : "") + '" href="' + esc(a.url) +
-        '" target="_blank" rel="noreferrer" data-id="' + esc(a.id) + '">' + body +
-        '<span class="open">Open ↗</span></a>';
-    }
-    return '<div class="notif-item' + (read ? " read" : "") + '">' + body + "</div>";
+  const groupOf = a => ATTN_GROUP[a.kind] || "other";
+  const counts = {
+    action: ATTENTION.filter(a => groupOf(a) !== "open").length,
+    open: ATTENTION.filter(a => groupOf(a) === "open").length,
+    all: ATTENTION.length
+  };
+  if (!counts[notifFilter]) notifFilter = counts.action ? "action" : (counts.open ? "open" : "all");
+  const tabsDef = [
+    {key: "action", label: "Needs action", n: counts.action},
+    {key: "open", label: "Open PRs", n: counts.open},
+    {key: "all", label: "All", n: counts.all}
+  ];
+  tabs.innerHTML = tabsDef.map(t =>
+    '<button type="button" role="tab" aria-selected="' + (notifFilter === t.key) +
+    '" class="' + (notifFilter === t.key ? "on" : "") + '" data-filter="' + t.key +
+    '">' + t.label + " (" + t.n + ")</button>").join("");
+  const inTab = a => notifFilter === "all" ||
+    (notifFilter === "open" ? groupOf(a) === "open" : groupOf(a) !== "open");
+  const shown = ATTENTION.filter(inTab);
+  if (!shown.length) {
+    list.innerHTML = '<p class="notif-empty">' +
+      (notifFilter === "open" ? "No open pull requests." : "No items need a reply or review.") +
+      "</p>";
+    return;
+  }
+  list.innerHTML = ATTN_GROUPS.map(g => {
+    if (g.key === "open" && notifFilter !== "open" && notifFilter !== "all") return "";
+    if (g.key !== "open" && notifFilter === "open") return "";
+    const items = shown.filter(a => groupOf(a) === g.key);
+    if (!items.length) return "";
+    return '<div class="notif-group-title">' + g.label + "</div>" + items.map(a => {
+      const read = READ.has(a.id);
+      const low = groupOf(a) === "open";
+      const body = '<span class="notif-kind">' + esc(ATTN_LABEL[a.kind] || a.kind) + "</span>" +
+        (low ? '<span class="notif-low-tag">Low priority</span>' : "") +
+        '<span class="notif-title">' + esc(a.title) + "</span>" +
+        '<span class="notif-detail">' + esc(a.detail) + "</span>" +
+        (a.repo ? '<span class="notif-meta">' + esc(a.repo) +
+          (a.number ? " #" + a.number : "") +
+          (a.created_at ? " · " + String(a.created_at).slice(0, 10) : "") + "</span>" : "");
+      const classes = "notif-item" + (read ? " read" : "") + (low ? " low" : "");
+      if (a.url) {
+        return '<a class="' + classes + '" href="' + esc(a.url) +
+          '" target="_blank" rel="noreferrer" data-id="' + esc(a.id) + '">' + body +
+          '<span class="open">Open ↗</span></a>';
+      }
+      return '<div class="' + classes + '">' + body + "</div>";
+    }).join("");
   }).join("");
 }
+document.getElementById("notif-tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-filter]");
+  if (!b) return;
+  notifFilter = b.dataset.filter;
+  paintNotifications();
+});
 function setPanel(open) {
   document.getElementById("notif-panel").hidden = !open;
   document.getElementById("bell").setAttribute("aria-expanded", String(open));
