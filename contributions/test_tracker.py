@@ -442,6 +442,7 @@ def test_pages_workflow():
     assert "python3 contributions/refresh.py" in text
     assert "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}" in text
     assert "actions/upload-pages-artifact" in text
+    assert "needs: refresh" in text
     assert "actions/deploy-pages" in text
     print("workflow: schedule, manual run, and Pages deploy")
 
