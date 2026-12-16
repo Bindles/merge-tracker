@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-16T02:39:28+00:00",
+  "generated_at": "2026-12-16T02:42:24+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -33,7 +33,7 @@
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 42978,
+      "stars": 42981,
       "language": "Go",
       "forks": 15445
     },
@@ -50,7 +50,7 @@
     "console-rs/indicatif": {
       "stars": 5244,
       "language": "Rust",
-      "forks": 315
+      "forks": 314
     },
     "crossterm-rs/crossterm": {
       "stars": 4291,
@@ -60,7 +60,7 @@
     "erkamyaman/rust-anything": {
       "stars": 16932,
       "language": "Rust",
-      "forks": 1439
+      "forks": 1438
     },
     "indexmap-rs/indexmap": {
       "stars": 2529,
@@ -138,7 +138,7 @@
       "commits": 1,
       "review_comments": 4,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 42978,
+      "repo_stars": 42981,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -167,7 +167,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 42978,
+      "repo_stars": 42981,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -196,7 +196,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 42978,
+      "repo_stars": 42981,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
