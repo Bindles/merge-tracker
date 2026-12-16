@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-16T04:31:50+00:00",
+  "generated_at": "2026-12-16T04:34:33+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -46,9 +46,9 @@
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 43065,
+      "stars": 43067,
       "language": "Go",
-      "forks": 15485
+      "forks": 15486
     },
     "console-rs/console": {
       "stars": 1205,
@@ -151,7 +151,7 @@
       "commits": 1,
       "review_comments": 4,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 43065,
+      "repo_stars": 43067,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -180,7 +180,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 43065,
+      "repo_stars": 43067,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -209,7 +209,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 43065,
+      "repo_stars": 43067,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
