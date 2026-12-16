@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-16T03:37:00+00:00",
+  "generated_at": "2026-12-16T04:15:45+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -30,14 +30,14 @@
     "lines": 6801,
     "files": 147,
     "score": 2705.8,
-    "attention": 115,
+    "attention": 122,
     "attention_complete": true
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 43030,
+      "stars": 43054,
       "language": "Go",
-      "forks": 15465
+      "forks": 15481
     },
     "console-rs/console": {
       "stars": 1205,
@@ -60,7 +60,7 @@
       "forks": 503
     },
     "erkamyaman/rust-anything": {
-      "stars": 16935,
+      "stars": 16941,
       "language": "Rust",
       "forks": 1438
     },
@@ -75,14 +75,14 @@
       "forks": 2
     },
     "laravel/rust": {
-      "stars": 3528,
+      "stars": 3531,
       "language": "TypeScript",
       "forks": 183
     },
     "rust-itertools/itertools": {
       "stars": 3191,
       "language": "Rust",
-      "forks": 376
+      "forks": 377
     },
     "tj/terminal-table": {
       "stars": 1578,
@@ -140,7 +140,7 @@
       "commits": 1,
       "review_comments": 4,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 43030,
+      "repo_stars": 43054,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -169,7 +169,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 43030,
+      "repo_stars": 43054,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -198,7 +198,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 43030,
+      "repo_stars": 43054,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
@@ -227,7 +227,7 @@
       "commits": 3,
       "review_comments": 2,
       "merge_commit": "8963231b55e82c70ede0389fc512127b793c2070",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 18.7,
       "score": 76.9,
       "parts": {
@@ -256,7 +256,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "7dd0aa9500554fffcc449b8c67c473ea8ee13b25",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 18.7,
       "score": 83.0,
       "parts": {
@@ -372,7 +372,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "24e1cbcce82ddd577f2b3efba1d64761bdacbf28",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 87.6,
       "parts": {
@@ -401,7 +401,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "3137fdb869004619cc79b8a11d5483c7472be065",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 85.9,
       "parts": {
@@ -430,7 +430,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "32240d963dd6043e64246762794200383ed922da",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 79.4,
       "parts": {
@@ -459,7 +459,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "f5f7b74f282bfa20aca20d39cc359e839d71a0c6",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 76.8,
       "parts": {
@@ -488,7 +488,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "066bd03d1fb46bac0740edc74b16660af0a025e6",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 74.8,
       "parts": {
@@ -517,7 +517,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "d51d2471f2f2015fac14acdb4e4fc2e230e7a9a0",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -546,7 +546,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -575,7 +575,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "188c2c217bb42e012046daa33a2446b97bcd0926",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 70.0,
       "parts": {
@@ -604,7 +604,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "add878b076257b948375d0903d4495a7ae03ffa2",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 69.0,
       "parts": {
@@ -633,7 +633,7 @@
       "commits": 7,
       "review_comments": 2,
       "merge_commit": "f3f6a854f4d5ca32e1cdfed85cc10a625b9a33e4",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 11.2,
       "score": 94.4,
       "parts": {
@@ -662,7 +662,7 @@
       "commits": 5,
       "review_comments": 1,
       "merge_commit": "bbf7ee299bdfd878ae6d91e6189ebc38c73449f6",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 92.5,
       "parts": {
@@ -691,7 +691,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "5049f5d9514f172dcb249f3cb5d5b3a933976f1a",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 90.5,
       "parts": {
@@ -720,7 +720,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "6050c780b065d722f72f91c219f81e9b68d46111",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 86.0,
       "parts": {
@@ -749,7 +749,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "48e7ec3518b2246ad93fe730d68c493d1eee280b",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 84.7,
       "parts": {
@@ -778,7 +778,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "ece464ab7cec60171a2ccc9b9fca242d7dbcb592",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 76.4,
       "parts": {
@@ -807,7 +807,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "05fa04d4ebc84b57ae502d61a420f6f915a3b3d1",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 75.7,
       "parts": {
@@ -836,7 +836,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "a2250fb1f2dfcd7ece19a9fd8340ab1a4de67463",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.0,
       "score": 69.1,
       "parts": {
@@ -865,7 +865,7 @@
       "commits": 2,
       "review_comments": 2,
       "merge_commit": "dba6abd42c380021c57457c77e37c9b1178c62de",
-      "repo_stars": 3528,
+      "repo_stars": 3531,
       "hours_to_merge": 51.4,
       "score": 52.2,
       "parts": {
@@ -894,7 +894,7 @@
       "commits": 1,
       "review_comments": 2,
       "merge_commit": "1dfcc89daa3e2f144153739340f07e3c5b2d62f2",
-      "repo_stars": 3528,
+      "repo_stars": 3531,
       "hours_to_merge": 51.4,
       "score": 43.5,
       "parts": {
@@ -923,7 +923,7 @@
       "commits": 1,
       "review_comments": 2,
       "merge_commit": "a428fc38633c025ebef7e340a42731b848e73b64",
-      "repo_stars": 3528,
+      "repo_stars": 3531,
       "hours_to_merge": 51.4,
       "score": 41.0,
       "parts": {
@@ -1184,7 +1184,7 @@
       "commits": 2,
       "review_comments": 2,
       "merge_commit": "dd49c0e95dcc8dba13402ee8185db8375414f8cb",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 16.7,
       "score": 79.6,
       "parts": {
@@ -1213,7 +1213,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "61363e39c9b45f40a90cdc0584d7ffbd2b7f9179",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.3,
       "score": 80.8,
       "parts": {
@@ -1242,7 +1242,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "dcd5923ebe8a731cd93d37e52003fd1656d255db",
-      "repo_stars": 16935,
+      "repo_stars": 16941,
       "hours_to_merge": 12.1,
       "score": 68.4,
       "parts": {
@@ -1783,6 +1783,17 @@
   ],
   "attention": [
     {
+      "id": "comment:BaaRai/ARTEX#1569:7758697984",
+      "kind": "comment",
+      "title": "Comment needs a review",
+      "detail": "@atmos commented on BaaRai/ARTEX#1569: \"> You\u2019ve exhausted your trial carrots for reviews. this one is fine\"",
+      "repo": "BaaRai/ARTEX",
+      "number": 1569,
+      "author": "atmos",
+      "created_at": "2026-12-16T03:59:45Z",
+      "url": "https://github.com/BaaRai/ARTEX/pull/1569#issuecomment-7758697984"
+    },
+    {
       "id": "comment:rust-lang/hashbrown#777:7733542863",
       "kind": "comment",
       "title": "Comment needs a review",
@@ -2113,14 +2124,64 @@
       "url": "https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413"
     },
     {
-      "id": "open:erkamyaman/rust-anything#2502",
+      "id": "open:erkamyaman/rust-anything#2506",
       "kind": "open_pr",
       "title": "Open pull request",
-      "detail": "erkamyaman/rust-anything#2502 is open and waits for review (opened 2026-12-16).",
+      "detail": "erkamyaman/rust-anything#2506 is open and waits for review (opened 2026-12-16).",
       "repo": "erkamyaman/rust-anything",
-      "number": 2502,
-      "created_at": "2026-12-16T03:35:25Z",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2502"
+      "number": 2506,
+      "created_at": "2026-12-16T04:08:31Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2506"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2505",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2505 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2505,
+      "created_at": "2026-12-16T04:08:31Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2505"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2507",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2507 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2507,
+      "created_at": "2026-12-16T04:08:31Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2507"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2508",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2508 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2508,
+      "created_at": "2026-12-16T04:08:31Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2508"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2510",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2510 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2510,
+      "created_at": "2026-12-16T04:08:31Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2510"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2509",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2509 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2509,
+      "created_at": "2026-12-16T04:08:31Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2509"
     },
     {
       "id": "open:erkamyaman/rust-anything#2503",
@@ -2133,6 +2194,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2503"
     },
     {
+      "id": "open:erkamyaman/rust-anything#2502",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2502 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2502,
+      "created_at": "2026-12-16T03:35:25Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2502"
+    },
+    {
       "id": "open:erkamyaman/rust-anything#2504",
       "kind": "open_pr",
       "title": "Open pull request",
@@ -2141,26 +2212,6 @@
       "number": 2504,
       "created_at": "2026-12-16T03:35:25Z",
       "url": "https://github.com/erkamyaman/rust-anything/pull/2504"
-    },
-    {
-      "id": "open:erkamyaman/rust-anything#2501",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "erkamyaman/rust-anything#2501 is open and waits for review (opened 2026-12-16).",
-      "repo": "erkamyaman/rust-anything",
-      "number": 2501,
-      "created_at": "2026-12-16T03:35:24Z",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2501"
-    },
-    {
-      "id": "open:erkamyaman/rust-anything#2499",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "erkamyaman/rust-anything#2499 is open and waits for review (opened 2026-12-16).",
-      "repo": "erkamyaman/rust-anything",
-      "number": 2499,
-      "created_at": "2026-12-16T03:35:24Z",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2499"
     },
     {
       "id": "open:erkamyaman/rust-anything#2500",
@@ -2173,24 +2224,24 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2500"
     },
     {
-      "id": "open:erkamyaman/rust-anything#2498",
+      "id": "open:erkamyaman/rust-anything#2499",
       "kind": "open_pr",
       "title": "Open pull request",
-      "detail": "erkamyaman/rust-anything#2498 is open and waits for review (opened 2026-12-16).",
+      "detail": "erkamyaman/rust-anything#2499 is open and waits for review (opened 2026-12-16).",
       "repo": "erkamyaman/rust-anything",
-      "number": 2498,
-      "created_at": "2026-12-16T03:10:38Z",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2498"
+      "number": 2499,
+      "created_at": "2026-12-16T03:35:24Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2499"
     },
     {
-      "id": "open:erkamyaman/rust-anything#2497",
+      "id": "open:erkamyaman/rust-anything#2501",
       "kind": "open_pr",
       "title": "Open pull request",
-      "detail": "erkamyaman/rust-anything#2497 is open and waits for review (opened 2026-12-16).",
+      "detail": "erkamyaman/rust-anything#2501 is open and waits for review (opened 2026-12-16).",
       "repo": "erkamyaman/rust-anything",
-      "number": 2497,
-      "created_at": "2026-12-16T03:10:38Z",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2497"
+      "number": 2501,
+      "created_at": "2026-12-16T03:35:24Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2501"
     },
     {
       "id": "open:erkamyaman/rust-anything#2496",
@@ -2231,6 +2282,26 @@
       "number": 2493,
       "created_at": "2026-12-16T03:10:38Z",
       "url": "https://github.com/erkamyaman/rust-anything/pull/2493"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2498",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2498 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2498,
+      "created_at": "2026-12-16T03:10:38Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2498"
+    },
+    {
+      "id": "open:erkamyaman/rust-anything#2497",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "erkamyaman/rust-anything#2497 is open and waits for review (opened 2026-12-16).",
+      "repo": "erkamyaman/rust-anything",
+      "number": 2497,
+      "created_at": "2026-12-16T03:10:38Z",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2497"
     },
     {
       "id": "open:BaaRai/ARTEX#1580",
