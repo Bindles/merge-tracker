@@ -106,11 +106,18 @@ tbody a:hover{text-decoration:underline}
 .reason-tag.try{color:var(--teal);border-color:var(--teal)}
 .reason-tag.ask{color:var(--amber);border-color:var(--amber-line)}
 .reason-tag.stop{color:var(--dim)}
-.reason-detail{display:block;color:var(--dim);font-size:12px;line-height:1.45;margin-top:4px;max-width:360px}
-.closed-table{min-width:860px}
+.reason-detail{display:block;color:var(--dim);font-size:12.5px;line-height:1.45;margin-top:4px}
 .closed-note{color:var(--dim);font-size:13px;margin:0 0 12px}
 .closed-note b{color:var(--ink)}
-.nextstep{color:var(--dim);font-size:12.5px;max-width:240px}
+.closed-list{display:flex;flex-direction:column;gap:10px}
+.closed-item{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.closed-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.closed-title{font-weight:600;font-size:13.5px;color:var(--ink);text-decoration:none}
+.closed-title:hover{color:var(--blue)}
+.closed-meta{color:var(--dim);font-size:11.5px}
+.closed-reason{margin-top:6px}
+.nextstep{color:var(--dim);font-size:12.5px;margin:6px 0 0}
+.nextstep strong{color:var(--ink);font-weight:600}
 #closed-chips{display:flex;flex-wrap:wrap;gap:6px}
 .share .hint{color:var(--dim);font-size:13px;margin:-6px 0 14px}
 .share-preview{margin:12px 0 4px}
@@ -448,19 +455,7 @@ function draw() {
         <span id="closed-chips"></span>
         <input id="qc" placeholder="Filter closed pull requests" aria-label="Filter closed">
       </div>
-      <div class="tablewrap">
-        <table class="plain closed-table">
-          <thead><tr>
-            <th>Repo</th>
-            <th class="num">PR</th>
-            <th>Title</th>
-            <th>Closed</th>
-            <th>Why it closed</th>
-            <th>Next step</th>
-          </tr></thead>
-          <tbody id="tc"></tbody>
-        </table>
-      </div>
+      <div id="tc" class="closed-list"></div>
     </div>
     <div class="card share" style="margin-top:16px">
       <h2>Show it on your GitHub</h2>
@@ -568,14 +563,16 @@ function draw() {
       const detailHtml = r.reason_url
         ? '<a href="' + esc(r.reason_url) + '" target="_blank" rel="noreferrer">' + esc(detail) + "</a>"
         : esc(detail);
-      return "<tr><td>" + esc(r.repo) + '</td><td class="num"><a href="' + esc(r.url) +
-        '" target="_blank" rel="noreferrer">#' + r.number + "</a></td><td>" + esc(r.title) +
-        "</td><td>" + (r.closed_at || "").slice(0, 10) +
-        '</td><td><span class="reason-tag ' + cls + '">' +
+      return '<div class="closed-item"><div class="closed-head">' +
+        '<a class="closed-title" href="' + esc(r.url) + '" target="_blank" rel="noreferrer">' +
+        esc(r.title) + "</a>" +
+        '<span class="closed-meta">' + esc(r.repo) + " #" + r.number + " · closed " +
+        (r.closed_at || "").slice(0, 10) + "</span></div>" +
+        '<div class="closed-reason"><span class="reason-tag ' + cls + '">' +
         esc(r.reason_label || CLOSED_LABELS[key] || key) +
-        '</span><span class="reason-detail">' + detailHtml +
-        '</span></td><td class="nextstep">' + esc(r.next_step || "") + "</td></tr>";
-    }).join("") : '<tr><td colspan="6" style="color:var(--dim);padding:24px;text-align:center">No closed pull request matches.</td></tr>';
+        '</span><span class="reason-detail">' + detailHtml + "</span></div>" +
+        '<p class="nextstep"><strong>Next step:</strong> ' + esc(r.next_step || "") + "</p></div>";
+    }).join("") : '<p class="notif-empty">No closed pull request matches.</p>';
   };
   paintClosed("");
   document.getElementById("closed-chips").addEventListener("click", e => {

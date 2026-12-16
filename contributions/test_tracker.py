@@ -942,8 +942,8 @@ def test_site_theme_and_notifications():
     assert "Low priority" in html and ".notif-item.low" in html
     assert 'e.stopPropagation();\n  notifFilter = b.dataset.filter;' in html
     assert 'id="closed-note"' in html and 'id="closed-chips"' in html
-    assert "Could retry" in html and "Why it closed" in html and "Next step" in html
-    assert "closed_reasons_complete" in html and ".reason-tag.try" in html
+    assert "Could retry" in html and 'class="closed-item"' in html and "Next step:" in html
+    assert "closed_reasons_complete" in html and ".reason-tag.try" in html and ".closed-list" in html
     assert "badge.svg" in html and "card.svg" in html
     assert "Show it on your GitHub" in html
     print("site: light and dark mode, notifications, and GitHub share card")
