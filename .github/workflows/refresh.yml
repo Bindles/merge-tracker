@@ -4,11 +4,6 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
-    inputs:
-      user:
-        description: "GitHub login to track for this run (optional)"
-        required: false
-        type: string
 
 permissions:
   contents: write
@@ -26,22 +21,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
       - name: Build the data
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TRACK_USER: ${{ inputs.user }}
-        run: |
-          if [ -n "$TRACK_USER" ]; then
-            python3 contributions/refresh.py --user "$TRACK_USER"
-          else
-            python3 contributions/refresh.py
-          fi
+        run: python3 contributions/refresh.py
 
       - name: Commit the new data
         run: |
@@ -55,9 +44,9 @@ jobs:
             git push
           fi
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: contributions/site/public
 
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

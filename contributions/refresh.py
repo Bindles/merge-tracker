@@ -78,11 +78,13 @@ class ConfigError(ValueError):
     """A config.json the tracker cannot use."""
 
 
-def load_config(path):
-    """Read config.json. A missing file is fine; a broken one is not."""
+def load_config(path, required=False):
+    """Read config.json. A missing default is fine; a broken or explicit missing file is not."""
     try:
         raw = json.loads(path.read_text())
     except FileNotFoundError:
+        if required:
+            raise ConfigError(f"Could not read {path}: file not found.")
         return {}
     except (OSError, json.JSONDecodeError) as error:
         raise ConfigError(f"Could not read {path}: {error}") from error
@@ -92,13 +94,10 @@ def load_config(path):
 
 
 def apply_config(raw):
-    """Set the author, normalized weights and kind overrides from config."""
-    global AUTHOR
+    """Set normalized weights and kind overrides; return the config author."""
     author = raw.get("author", "")
     if not isinstance(author, str):
         raise ConfigError("author must be a string.")
-    if author.strip():
-        AUTHOR = author.strip()
 
     given = raw.get("weights", {})
     if not isinstance(given, dict):
@@ -128,7 +127,9 @@ def apply_config(raw):
         if not repo or not number.isdigit():
             raise ConfigError(f"override {key!r} must look like owner/repo#123.")
         KIND_OVERRIDES[(repo, int(number))] = kind
+    return author.strip()
 
+LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 REVERT_PR = re.compile(r"Reverts\s+([\w.-]+/[\w.-]+)#(\d+)", re.I)
 REVERT_SHA = re.compile(r"reverts commit ([0-9a-f]{7,40})", re.I)
 QUOTED = re.compile(r'(Reapply|Revert)\s+"(.+?)"', re.I | re.S)
@@ -659,19 +660,33 @@ def main():
     parser.add_argument("--refresh", action="store_true", help="ignore the cache")
     parser.add_argument("--jobs", type=int, default=JOBS,
                         help=f"parallel requests (default {JOBS})")
-    parser.add_argument("--config", type=Path, default=HERE / "config.json",
+    parser.add_argument("--config", type=Path,
                         help="config file (default: contributions/config.json)")
-    parser.add_argument("--user", help="GitHub login to track (overrides config.json)")
+    parser.add_argument("--user", help="GitHub login to track (overrides the config author)")
     args = parser.parse_args()
+    user = None
+    if args.user is not None:
+        user = args.user.strip()
+        if user.startswith("@"):
+            user = user[1:]
+        if not user:
+            print("User must not be empty.")
+            return 2
+        if not LOGIN.fullmatch(user):
+            print(f"Invalid GitHub login: {user!r}.")
+            return 2
+    config = args.config or (HERE / "config.json")
     try:
-        apply_config(load_config(args.config))
+        config_author = apply_config(load_config(config, required=args.config is not None))
     except ConfigError as error:
         print(f"Config error: {error}")
         return 2
-    if args.user:
-        AUTHOR = args.user.strip()
+    AUTHOR = user or config_author
     if not AUTHOR:
-        print("Set an author in contributions/config.json or pass --user.")
+        print(f"Set an author in {config} or pass --user.")
+        return 2
+    if not LOGIN.fullmatch(AUTHOR):
+        print(f"Invalid GitHub login in {config}: {AUTHOR!r}.")
         return 2
 
     started = time.time()

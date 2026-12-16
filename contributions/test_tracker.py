@@ -256,8 +256,7 @@ def test_config():
             "overrides": {"o/r#7": "docs"},
         }))
         try:
-            refresh.apply_config(refresh.load_config(path))
-            assert refresh.AUTHOR == "alice"
+            assert refresh.apply_config(refresh.load_config(path)) == "alice"
             assert abs(sum(refresh.WEIGHTS.values()) - 1) < 1e-9
             assert refresh.KIND_OVERRIDES[("o/r", 7)] == "docs"
             row = {"additions": 10, "deletions": 2, "repo_stars": 100, "files": 1,
@@ -336,7 +335,7 @@ def test_main_stops_when_read_fails():
 
         refresh.collect_merged = capture
         try:
-            sys.argv = ["refresh.py", "--user", "o/r"]
+            sys.argv = ["refresh.py", "--user", "octocat"]
             code = refresh.main()
         finally:
             refresh.collect_merged = saved_collect
@@ -344,7 +343,7 @@ def test_main_stops_when_read_fails():
             sys.argv = saved_argv
             refresh.AUTHOR = saved_author
         assert code == 1
-        assert seen["author"] == "o/r"
+        assert seen["author"] == "octocat"
         assert (Path(tmp) / "merges.json").read_text() == before
     print("main: stops and writes nothing when the read fails")
 
@@ -372,13 +371,49 @@ def test_config_path_and_user_override():
             sys.argv = ["refresh.py", "--config", str(cfg), "--user", "bob"]
             assert refresh.main() == 1
             assert seen["author"] == "bob"
+            sys.argv = ["refresh.py", "--config", str(Path(tmp) / "missing.json")]
+            assert refresh.main() == 2
         finally:
             refresh.HERE, refresh.AUTHOR, refresh.collect_merged, sys.argv = saved[:4]
             refresh.WEIGHTS.clear()
             refresh.WEIGHTS.update(saved[4])
             refresh.KIND_OVERRIDES.clear()
             refresh.KIND_OVERRIDES.update(saved[5])
-    print("config: --config path and --user override")
+    print("config: --config path, missing file, and --user override")
+
+
+def test_user_login_validation():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = (refresh.HERE, refresh.AUTHOR, refresh.collect_merged, sys.argv,
+                 dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES))
+        refresh.HERE = Path(tmp)
+        (Path(tmp) / "config.json").write_text(json.dumps({"author": "alice"}))
+        seen = []
+
+        def capture(*args, **kwargs):
+            seen.append(refresh.AUTHOR)
+            return refresh.Merged(rows=[], total=None, pages=0)
+
+        refresh.collect_merged = capture
+        try:
+            for user in ("   ", "a b", "o/r"):
+                sys.argv = ["refresh.py", "--user", user]
+                assert refresh.main() == 2
+            assert seen == []
+            sys.argv = ["refresh.py", "--user", " @bob "]
+            assert refresh.main() == 1
+            assert seen == ["bob"]
+            (Path(tmp) / "config.json").write_text(json.dumps({"author": "a b"}))
+            sys.argv = ["refresh.py"]
+            assert refresh.main() == 2
+            assert seen == ["bob"]
+        finally:
+            refresh.HERE, refresh.AUTHOR, refresh.collect_merged, sys.argv = saved[:4]
+            refresh.WEIGHTS.clear()
+            refresh.WEIGHTS.update(saved[4])
+            refresh.KIND_OVERRIDES.clear()
+            refresh.KIND_OVERRIDES.update(saved[5])
+    print("user: blank and malformed logins fail; @ is stripped")
 
 
 def test_site_author_comes_from_data():
@@ -402,12 +437,13 @@ def test_site_author_comes_from_data():
 def test_pages_workflow():
     root = Path(__file__).resolve().parent.parent
     text = (root / ".github" / "workflows" / "refresh.yml").read_text()
+    assert "schedule:" in text
     assert "workflow_dispatch:" in text
-    assert "user:" in text
-    assert '--user "$TRACK_USER"' in text
+    assert "python3 contributions/refresh.py" in text
+    assert "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}" in text
     assert "actions/upload-pages-artifact" in text
     assert "actions/deploy-pages" in text
-    print("workflow: manual user input and Pages deploy")
+    print("workflow: schedule, manual run, and Pages deploy")
 
 
 def test_stale_clone_is_incomplete():
@@ -502,6 +538,7 @@ if __name__ == "__main__":
     test_main_reports_bad_config()
     test_main_stops_when_read_fails()
     test_config_path_and_user_override()
+    test_user_login_validation()
     test_site_author_comes_from_data()
     test_pages_workflow()
     test_search_cap()
