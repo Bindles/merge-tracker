@@ -541,10 +541,17 @@ def test_pages_workflow():
     text = (root / ".github" / "workflows" / "refresh.yml").read_text()
     assert "schedule:" in text
     assert "workflow_dispatch:" in text
+    assert "push:" in text and "branches: [main]" in text
+    assert "contributions/site/public/**" in text
+    assert "python3 contributions/test_tracker.py" in text
+    assert "name: Run the tracker tests" in text
+    assert "needs: test" in text and "if: github.event_name != 'push'" in text
     assert "python3 contributions/refresh.py" in text
     assert "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}" in text
     assert "actions/upload-pages-artifact" in text
-    assert "needs: refresh" in text
+    assert "needs: [test, refresh]" in text
+    assert "needs.test.result == 'success'" in text
+    assert "needs.refresh.result == 'skipped'" in text
     assert "actions/deploy-pages" in text
     assert "contributions/site/public/badge.svg" in text
     assert "contributions/site/public/card.svg" in text
@@ -552,7 +559,7 @@ def test_pages_workflow():
     assert "NOTIFY_SMTP_HOST: ${{ secrets.NOTIFY_SMTP_HOST }}" in text
     assert "NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}" in text
     assert "contributions/notify_state.json" in text
-    print("workflow: schedule, manual run, notifications, and Pages deploy")
+    print("workflow: tracker tests, push-to-main Pages deploy, schedule, manual run, notifications")
 
 
 def test_stale_clone_is_incomplete():

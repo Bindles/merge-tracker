@@ -1,6 +1,13 @@
 name: Refresh merge tracker
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "contributions/site/public/**"
+      - "contributions/refresh.py"
+      - "contributions/test_tracker.py"
+      - ".github/workflows/refresh.yml"
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -15,7 +22,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Run the tracker tests
+        run: python3 contributions/test_tracker.py
+
   refresh:
+    needs: test
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -51,16 +72,19 @@ jobs:
             git push
           fi
 
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: contributions/site/public
-
   deploy:
-    needs: refresh
+    needs: [test, refresh]
+    if: ${{ !cancelled() && needs.test.result == 'success' && (needs.refresh.result == 'success' || needs.refresh.result == 'skipped') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: contributions/site/public
       - id: deployment
         uses: actions/deploy-pages@v5

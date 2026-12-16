@@ -341,9 +341,11 @@ inputs.
 
 ## Run it on GitHub
 
-The included workflow refreshes the data every day and publishes the site with
-GitHub Pages (free for public repositories). The page reads the author from
-`data.json`, so a new author needs no HTML change.
+The included workflow runs the tracker tests, refreshes the data every day,
+and publishes the site with GitHub Pages (free for public repositories). It
+also runs the tests and deploys `contributions/site/public` automatically when
+site files change on `main`. The page reads the author from `data.json`, so a
+new author needs no HTML change.
 
 1. Use this repository as a template, or fork it.
 2. Set `author` in `contributions/config.json` to your login.
@@ -354,13 +356,15 @@ GitHub Pages (free for public repositories). The page reads the author from
 6. Replace the badge and card URLs in `README.md` with your own Pages URL,
    such as `https://your-login.github.io/merge-tracker/`.
 
-The first run builds the data, closed reasons, and attention list, commits the
-JSON, Markdown, badge, card, and notification state, and publishes
-`contributions/site/public`. Later runs repeat on a schedule. If
-GitHub disables Actions on the new repository, enable it in the Actions tab.
-The workflow uses the built-in `GITHUB_TOKEN`; add the notification secrets only
-if you turn on external messages. Add a license of your choice before you share
-the template.
+The first run runs the tracker tests, builds the data, closed reasons, and
+attention list, commits the JSON, Markdown, badge, card, and notification
+state, and publishes `contributions/site/public`. Later runs repeat on a
+schedule. A push to `main` that changes `contributions/site/public`, the
+tracker code, or the workflow runs the tests and deploys the site without a
+data refresh. If GitHub disables Actions on the new repository, enable it in
+the Actions tab. The workflow uses the built-in `GITHUB_TOKEN`; add the
+notification secrets only if you turn on external messages. Add a license of
+your choice before you share the template.
 
 ## Website map
 
@@ -438,7 +442,7 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | `HOW_IT_WORKS.md` | the search rules, trigram index, and tests |
 | `PERFORMANCE.md` | measured before and after numbers |
 | `gpui-merge-tracker/src/main.rs` | the app, prepared search, trigram index, and tests |
-| `.github/workflows/refresh.yml` | daily refresh and Pages deploy |
+| `.github/workflows/refresh.yml` | tracker tests, daily refresh, push-to-main Pages deploy, and manual run |
 
 Run the Python tests with:
 
