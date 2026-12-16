@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-16T04:18:02+00:00",
+  "generated_at": "2026-12-16T04:28:12+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -29,15 +29,25 @@
     "repos": 12,
     "lines": 6801,
     "files": 147,
-    "score": 2705.8,
+    "score": 2705.9,
+    "closed_reasons": {
+      "duplicate": 11,
+      "not_accepted": 2,
+      "already_done": 3,
+      "unclear": 33,
+      "closed_by_you": 9
+    },
+    "closed_revivable": 42,
+    "closed_with_reason": 41,
+    "closed_reasons_complete": true,
     "attention": 122,
     "attention_complete": true
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 43057,
+      "stars": 43063,
       "language": "Go",
-      "forks": 15481
+      "forks": 15484
     },
     "console-rs/console": {
       "stars": 1205,
@@ -60,9 +70,9 @@
       "forks": 503
     },
     "erkamyaman/rust-anything": {
-      "stars": 16942,
+      "stars": 16944,
       "language": "Rust",
-      "forks": 1438
+      "forks": 1437
     },
     "indexmap-rs/indexmap": {
       "stars": 2529,
@@ -140,7 +150,7 @@
       "commits": 1,
       "review_comments": 4,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 43057,
+      "repo_stars": 43063,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -169,7 +179,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 43057,
+      "repo_stars": 43063,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -198,7 +208,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 43057,
+      "repo_stars": 43063,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
@@ -227,7 +237,7 @@
       "commits": 3,
       "review_comments": 2,
       "merge_commit": "8963231b55e82c70ede0389fc512127b793c2070",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 18.7,
       "score": 76.9,
       "parts": {
@@ -256,7 +266,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "7dd0aa9500554fffcc449b8c67c473ea8ee13b25",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 18.7,
       "score": 83.0,
       "parts": {
@@ -372,7 +382,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "24e1cbcce82ddd577f2b3efba1d64761bdacbf28",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 87.6,
       "parts": {
@@ -401,7 +411,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "3137fdb869004619cc79b8a11d5483c7472be065",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 85.9,
       "parts": {
@@ -430,7 +440,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "32240d963dd6043e64246762794200383ed922da",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 79.4,
       "parts": {
@@ -459,7 +469,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "f5f7b74f282bfa20aca20d39cc359e839d71a0c6",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 76.8,
       "parts": {
@@ -488,7 +498,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "066bd03d1fb46bac0740edc74b16660af0a025e6",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 74.8,
       "parts": {
@@ -517,7 +527,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "d51d2471f2f2015fac14acdb4e4fc2e230e7a9a0",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -546,7 +556,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 71.6,
       "parts": {
@@ -575,7 +585,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "188c2c217bb42e012046daa33a2446b97bcd0926",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 70.0,
       "parts": {
@@ -604,7 +614,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "add878b076257b948375d0903d4495a7ae03ffa2",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 69.0,
       "parts": {
@@ -633,7 +643,7 @@
       "commits": 7,
       "review_comments": 2,
       "merge_commit": "f3f6a854f4d5ca32e1cdfed85cc10a625b9a33e4",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 11.2,
       "score": 94.4,
       "parts": {
@@ -662,7 +672,7 @@
       "commits": 5,
       "review_comments": 1,
       "merge_commit": "bbf7ee299bdfd878ae6d91e6189ebc38c73449f6",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 92.5,
       "parts": {
@@ -691,7 +701,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "5049f5d9514f172dcb249f3cb5d5b3a933976f1a",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 90.5,
       "parts": {
@@ -720,7 +730,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "6050c780b065d722f72f91c219f81e9b68d46111",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 86.0,
       "parts": {
@@ -749,7 +759,7 @@
       "commits": 3,
       "review_comments": 1,
       "merge_commit": "48e7ec3518b2246ad93fe730d68c493d1eee280b",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 84.7,
       "parts": {
@@ -778,7 +788,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "ece464ab7cec60171a2ccc9b9fca242d7dbcb592",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 76.4,
       "parts": {
@@ -807,7 +817,7 @@
       "commits": 4,
       "review_comments": 1,
       "merge_commit": "05fa04d4ebc84b57ae502d61a420f6f915a3b3d1",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 75.7,
       "parts": {
@@ -836,7 +846,7 @@
       "commits": 1,
       "review_comments": 1,
       "merge_commit": "a2250fb1f2dfcd7ece19a9fd8340ab1a4de67463",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.0,
       "score": 69.1,
       "parts": {
@@ -1184,7 +1194,7 @@
       "commits": 2,
       "review_comments": 2,
       "merge_commit": "dd49c0e95dcc8dba13402ee8185db8375414f8cb",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 16.7,
       "score": 79.6,
       "parts": {
@@ -1213,7 +1223,7 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "61363e39c9b45f40a90cdc0584d7ffbd2b7f9179",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.3,
       "score": 80.8,
       "parts": {
@@ -1242,9 +1252,9 @@
       "commits": 2,
       "review_comments": 1,
       "merge_commit": "dcd5923ebe8a731cd93d37e52003fd1656d255db",
-      "repo_stars": 16942,
+      "repo_stars": 16944,
       "hours_to_merge": 12.1,
-      "score": 68.4,
+      "score": 68.5,
       "parts": {
         "impact": 0.62,
         "reach": 0.98,
@@ -1265,7 +1275,16 @@
       "url": "https://github.com/BaaRai/ARTEX/pull/1568",
       "created_at": "2026-12-16T00:28:31Z",
       "comments": 2,
-      "closed_at": "2026-12-16T02:20:55Z"
+      "closed_at": "2026-12-16T02:20:55Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"Closing as a later duplicate of #1567, which addresses #1519 first and already has maintainer review. Credit to @leninworld for the earlier tool implementation. The linked branc...\"",
+      "reason_quote": "Closing as a later duplicate of #1567, which addresses #1519 first and already has maintainer review. Credit to @leninworld for the earlier tool implementation. The linked branc...",
+      "reason_url": "https://github.com/BaaRai/ARTEX/pull/1568#issuecomment-7756840302",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "BaaRai/ARTEX",
@@ -1274,7 +1293,16 @@
       "url": "https://github.com/BaaRai/ARTEX/pull/1575",
       "created_at": "2026-12-16T01:46:38Z",
       "comments": 2,
-      "closed_at": "2026-12-16T02:20:53Z"
+      "closed_at": "2026-12-16T02:20:53Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"Closing as a later duplicate of #1573, which addresses #1571 first. Credit to @SLyHehe for the earlier fix. The linked branch remains available for reference.\"",
+      "reason_quote": "Closing as a later duplicate of #1573, which addresses #1571 first. Credit to @SLyHehe for the earlier fix. The linked branch remains available for reference.",
+      "reason_url": "https://github.com/BaaRai/ARTEX/pull/1575#issuecomment-7756839571",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "BaaRai/ARTEX",
@@ -1283,7 +1311,16 @@
       "url": "https://github.com/BaaRai/ARTEX/pull/1562",
       "created_at": "2026-12-15T21:57:51Z",
       "comments": 2,
-      "closed_at": "2026-12-16T01:11:53Z"
+      "closed_at": "2026-12-16T01:11:53Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"Closing this duplicate to follow the first-come rule. Earlier active PR #1546 by @lumpen-mya already covers heartbeat/claim-loss cancellation and includes the timer/ack fixes re...\"",
+      "reason_quote": "Closing this duplicate to follow the first-come rule. Earlier active PR #1546 by @lumpen-mya already covers heartbeat/claim-loss cancellation and includes the timer/ack fixes re...",
+      "reason_url": "https://github.com/BaaRai/ARTEX/pull/1562#issuecomment-7755485947",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "laravel/rust",
@@ -1292,7 +1329,16 @@
       "url": "https://github.com/laravel/rust/pull/216",
       "created_at": "2026-12-13T07:41:53Z",
       "comments": 4,
-      "closed_at": "2026-12-15T21:00:16Z"
+      "closed_at": "2026-12-15T21:00:16Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "not_accepted",
+      "reason_label": "Not accepted",
+      "reason_detail": "@Bindles: \"One correction to my last comment, and the CI result. The test app now uses a Reverb connection with fixed credentials in src/testing.rs. The discard connection makes POST /broa...\"",
+      "reason_quote": "One correction to my last comment, and the CI result. The test app now uses a Reverb connection with fixed credentials in src/testing.rs. The discard connection makes POST /broa...",
+      "reason_url": "https://github.com/laravel/rust/pull/216#issuecomment-7680246833",
+      "revive": "no",
+      "next_step": "Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first."
     },
     {
       "repo": "BaaRai/ARTEX",
@@ -1301,7 +1347,16 @@
       "url": "https://github.com/BaaRai/ARTEX/pull/1492",
       "created_at": "2026-12-14T20:27:13Z",
       "comments": 2,
-      "closed_at": "2026-12-14T21:12:17Z"
+      "closed_at": "2026-12-14T21:12:17Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"Superseded by #1376, which is already on main (caf2cbfb, follow-up 77037423): it makes the same sha256 change and adds a stronger test. My copy now collides with that test (Test...\"",
+      "reason_quote": "Superseded by #1376, which is already on main (caf2cbfb, follow-up 77037423): it makes the same sha256 change and adds a stronger test. My copy now collides with that test (Test...",
+      "reason_url": "https://github.com/BaaRai/ARTEX/pull/1492#issuecomment-7714052792",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "laravel/rust",
@@ -1310,7 +1365,16 @@
       "url": "https://github.com/laravel/rust/pull/215",
       "created_at": "2026-12-13T02:44:39Z",
       "comments": 1,
-      "closed_at": "2026-12-13T02:51:11Z"
+      "closed_at": "2026-12-13T02:51:11Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "already_done",
+      "reason_label": "Already handled",
+      "reason_detail": "@Bindles: \"The skill already names these pages on line 8 (authentication.md, authorization.md, passwords.md, verification.md, social-login.md), so this adds a second list of the same links...\"",
+      "reason_quote": "The skill already names these pages on line 8 (authentication.md, authorization.md, passwords.md, verification.md, social-login.md), so this adds a second list of the same links...",
+      "reason_url": "https://github.com/laravel/rust/pull/215#issuecomment-7664684695",
+      "revive": "no",
+      "next_step": "No need to reopen. Check the current code first and focus on a gap that still exists."
     },
     {
       "repo": "laravel/rust",
@@ -1319,7 +1383,16 @@
       "url": "https://github.com/laravel/rust/pull/209",
       "created_at": "2026-12-11T20:50:35Z",
       "comments": 2,
-      "closed_at": "2026-12-13T02:45:15Z"
+      "closed_at": "2026-12-13T02:45:15Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"Closing this one: the branch was cut from an older 0.x and conflicts now. Same change, one commit and 10 lines, in #215.\"",
+      "reason_quote": "Closing this one: the branch was cut from an older 0.x and conflicts now. Same change, one commit and 10 lines, in #215.",
+      "reason_url": "https://github.com/laravel/rust/pull/209#issuecomment-7664611390",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "laravel/rust",
@@ -1328,7 +1401,16 @@
       "url": "https://github.com/laravel/rust/pull/211",
       "created_at": "2026-12-11T21:19:05Z",
       "comments": 3,
-      "closed_at": "2026-12-12T23:39:47Z"
+      "closed_at": "2026-12-12T23:39:47Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@taylorotwell: \"The docs it has access to talks about how to do all this?\"",
+      "reason_quote": "The docs it has access to talks about how to do all this?",
+      "reason_url": "https://github.com/laravel/rust/pull/211#issuecomment-7662152211",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1337,7 +1419,16 @@
       "url": "https://github.com/laravel/rust/pull/210",
       "created_at": "2026-12-11T20:50:36Z",
       "comments": 3,
-      "closed_at": "2026-12-12T23:39:32Z"
+      "closed_at": "2026-12-12T23:39:32Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "already_done",
+      "reason_label": "Already handled",
+      "reason_detail": "@Bindles: \"Ah, you're right and I was wrong. I looked again and line 8 of the skill already points at queues.md, workflows.md, events.md, scheduling.md and tasks.md, plus the docs-path scr...\"",
+      "reason_quote": "Ah, you're right and I was wrong. I looked again and line 8 of the skill already points at queues.md, workflows.md, events.md, scheduling.md and tasks.md, plus the docs-path scr...",
+      "reason_url": "https://github.com/laravel/rust/pull/210#issuecomment-7664475965",
+      "revive": "no",
+      "next_step": "No need to reopen. Check the current code first and focus on a gap that still exists."
     },
     {
       "repo": "laravel/rust",
@@ -1346,7 +1437,16 @@
       "url": "https://github.com/laravel/rust/pull/207",
       "created_at": "2026-12-10T20:15:42Z",
       "comments": 1,
-      "closed_at": "2026-12-11T21:20:30Z"
+      "closed_at": "2026-12-11T21:20:30Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"Closing this because #203 makes the same AGENTS.md change, so the fix is already covered there.\"",
+      "reason_quote": "Closing this because #203 makes the same AGENTS.md change, so the fix is already covered there.",
+      "reason_url": "https://github.com/laravel/rust/pull/207#issuecomment-7635309283",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "laravel/rust",
@@ -1355,7 +1455,16 @@
       "url": "https://github.com/laravel/rust/pull/204",
       "created_at": "2026-12-10T20:15:41Z",
       "comments": 1,
-      "closed_at": "2026-12-11T21:20:30Z"
+      "closed_at": "2026-12-11T21:20:30Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"Closing this because #201 deletes the same two CI lines that this PR rewrites, so the change is already covered there.\"",
+      "reason_quote": "Closing this because #201 deletes the same two CI lines that this PR rewrites, so the change is already covered there.",
+      "reason_url": "https://github.com/laravel/rust/pull/204#issuecomment-7635309247",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "sharkdp/fd",
@@ -1364,7 +1473,16 @@
       "url": "https://github.com/sharkdp/fd/pull/2259",
       "created_at": "2026-12-09T01:22:16Z",
       "comments": 2,
-      "closed_at": "2026-12-11T06:37:49Z"
+      "closed_at": "2026-12-11T06:37:49Z",
+      "closed_by": "tmccombs",
+      "closed_by_you": false,
+      "close_reason": "not_accepted",
+      "reason_label": "Not accepted",
+      "reason_detail": "@tmccombs: \"Please refrain from posting AI generated comments on PRs. See CONTRIBUTING.md\"",
+      "reason_quote": "Please refrain from posting AI generated comments on PRs. See CONTRIBUTING.md",
+      "reason_url": "https://github.com/sharkdp/fd/pull/2259#issuecomment-7612352660",
+      "revive": "no",
+      "next_step": "Do not reopen unless the scope changes. Read CONTRIBUTING.md and discuss the idea first."
     },
     {
       "repo": "indexmap-rs/indexmap",
@@ -1373,7 +1491,16 @@
       "url": "https://github.com/indexmap-rs/indexmap/pull/458",
       "created_at": "2026-12-08T21:34:03Z",
       "comments": 1,
-      "closed_at": "2026-12-11T03:51:24Z"
+      "closed_at": "2026-12-11T03:51:24Z",
+      "closed_by": "cuviper",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@cuviper: \"Thanks, but I prefer the type-level docs of #454.\"",
+      "reason_quote": "Thanks, but I prefer the type-level docs of #454.",
+      "reason_url": "https://github.com/indexmap-rs/indexmap/pull/458#issuecomment-7609173219",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "redis/redis-rb",
@@ -1382,7 +1509,16 @@
       "url": "https://github.com/redis/redis-rb/pull/1420",
       "created_at": "2026-12-08T22:10:08Z",
       "comments": 3,
-      "closed_at": "2026-12-11T02:14:50Z"
+      "closed_at": "2026-12-11T02:14:50Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "@Bindles: \"Thanks for the review. You are right: the patch hides a misconfiguration and changes public behavior. I will close this PR and open a small docs PR with the README note you sugg...\"",
+      "reason_quote": "Thanks for the review. You are right: the patch hides a misconfiguration and changes public behavior. I will close this PR and open a small docs PR with the README note you sugg...",
+      "reason_url": "https://github.com/redis/redis-rb/pull/1420#issuecomment-7607408664",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "withoutboats/heck",
@@ -1391,7 +1527,16 @@
       "url": "https://github.com/withoutboats/heck/pull/73",
       "created_at": "2026-12-08T21:10:43Z",
       "comments": 1,
-      "closed_at": "2026-12-10T22:33:49Z"
+      "closed_at": "2026-12-10T22:33:49Z",
+      "closed_by": "jplatte",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@jplatte: \"Sorry, but I don't intend to add any new cases. There is an issue about having something more generic at #6, but looks like the author recently closed it (not sure why).\"",
+      "reason_quote": "Sorry, but I don't intend to add any new cases. There is an issue about having something more generic at #6, but looks like the author recently closed it (not sure why).",
+      "reason_url": "https://github.com/withoutboats/heck/pull/73#issuecomment-7602717145",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1400,7 +1545,16 @@
       "url": "https://github.com/laravel/rust/pull/185",
       "created_at": "2026-12-09T02:17:40Z",
       "comments": 0,
-      "closed_at": "2026-12-10T16:44:41Z"
+      "closed_at": "2026-12-10T16:44:41Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @taylorotwell without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/laravel/rust/pull/185",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1409,7 +1563,16 @@
       "url": "https://github.com/laravel/rust/pull/184",
       "created_at": "2026-12-09T02:17:12Z",
       "comments": 0,
-      "closed_at": "2026-12-10T16:44:36Z"
+      "closed_at": "2026-12-10T16:44:36Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @taylorotwell without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/laravel/rust/pull/184",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1418,7 +1581,16 @@
       "url": "https://github.com/laravel/rust/pull/186",
       "created_at": "2026-12-09T02:18:18Z",
       "comments": 0,
-      "closed_at": "2026-12-10T16:44:09Z"
+      "closed_at": "2026-12-10T16:44:09Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @taylorotwell without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/laravel/rust/pull/186",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1427,7 +1599,16 @@
       "url": "https://github.com/laravel/rust/pull/187",
       "created_at": "2026-12-09T02:50:24Z",
       "comments": 0,
-      "closed_at": "2026-12-10T16:43:45Z"
+      "closed_at": "2026-12-10T16:43:45Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @taylorotwell without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/laravel/rust/pull/187",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1436,7 +1617,16 @@
       "url": "https://github.com/laravel/rust/pull/188",
       "created_at": "2026-12-09T02:50:26Z",
       "comments": 0,
-      "closed_at": "2026-12-10T16:43:34Z"
+      "closed_at": "2026-12-10T16:43:34Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @taylorotwell without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/laravel/rust/pull/188",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1445,7 +1635,16 @@
       "url": "https://github.com/laravel/rust/pull/193",
       "created_at": "2026-12-09T15:55:43Z",
       "comments": 1,
-      "closed_at": "2026-12-10T16:42:28Z"
+      "closed_at": "2026-12-10T16:42:28Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@taylorotwell: \"This is an automated, agent-powered review. What this changes is intended, documented behavior. The default seeder in database/seeders/mod.rs was deliberately changed in 3c406b6...\"",
+      "reason_quote": "This is an automated, agent-powered review. What this changes is intended, documented behavior. The default seeder in database/seeders/mod.rs was deliberately changed in 3c406b6...",
+      "reason_url": "https://github.com/laravel/rust/pull/193#issuecomment-7559526553",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1454,7 +1653,16 @@
       "url": "https://github.com/laravel/rust/pull/197",
       "created_at": "2026-12-10T16:25:15Z",
       "comments": 0,
-      "closed_at": "2026-12-10T16:42:13Z"
+      "closed_at": "2026-12-10T16:42:13Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @taylorotwell without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/laravel/rust/pull/197",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1463,7 +1671,16 @@
       "url": "https://github.com/laravel/rust/pull/198",
       "created_at": "2026-12-10T16:25:52Z",
       "comments": 0,
-      "closed_at": "2026-12-10T16:42:04Z"
+      "closed_at": "2026-12-10T16:42:04Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @taylorotwell without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/laravel/rust/pull/198",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1472,7 +1689,16 @@
       "url": "https://github.com/laravel/rust/pull/191",
       "created_at": "2026-12-09T15:55:43Z",
       "comments": 0,
-      "closed_at": "2026-12-09T18:38:31Z"
+      "closed_at": "2026-12-09T18:38:31Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @taylorotwell without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/laravel/rust/pull/191",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1481,7 +1707,16 @@
       "url": "https://github.com/laravel/rust/pull/192",
       "created_at": "2026-12-09T15:55:43Z",
       "comments": 1,
-      "closed_at": "2026-12-09T18:38:25Z"
+      "closed_at": "2026-12-09T18:38:25Z",
+      "closed_by": "taylorotwell",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@taylorotwell: \"This is an automated, agent-powered review. We could not reproduce this bug. resources/js/app.tsx is the Vite entry module with no importers and no import.meta.hot.accept() boun...\"",
+      "reason_quote": "This is an automated, agent-powered review. We could not reproduce this bug. resources/js/app.tsx is the Vite entry module with no importers and no import.meta.hot.accept() boun...",
+      "reason_url": "https://github.com/laravel/rust/pull/192#issuecomment-7559451572",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "Bindles/rustup",
@@ -1490,7 +1725,16 @@
       "url": "https://github.com/Bindles/rustup/pull/1",
       "created_at": "2026-12-09T15:16:04Z",
       "comments": 0,
-      "closed_at": "2026-12-09T15:16:06Z"
+      "closed_at": "2026-12-09T15:16:06Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "Closed by @Bindles without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/Bindles/rustup/pull/1",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "matklad/once_cell",
@@ -1499,7 +1743,16 @@
       "url": "https://github.com/matklad/once_cell/pull/300",
       "created_at": "2026-12-08T20:16:02Z",
       "comments": 0,
-      "closed_at": "2026-12-09T13:55:43Z"
+      "closed_at": "2026-12-09T13:55:43Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "Closed by @Bindles without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/matklad/once_cell/pull/300",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "chronotope/chrono",
@@ -1508,7 +1761,16 @@
       "url": "https://github.com/chronotope/chrono/pull/1834",
       "created_at": "2026-12-09T01:09:33Z",
       "comments": 1,
-      "closed_at": "2026-12-09T09:03:08Z"
+      "closed_at": "2026-12-09T09:03:08Z",
+      "closed_by": "djc",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@djc: \"chrono is unmaintained: https://github.com/chronotope/chrono/issues/1768 https://rustsec.org/advisories/RUSTSEC-2026-0543.html\"",
+      "reason_quote": "chrono is unmaintained: https://github.com/chronotope/chrono/issues/1768 https://rustsec.org/advisories/RUSTSEC-2026-0543.html",
+      "reason_url": "https://github.com/chronotope/chrono/pull/1834#issuecomment-7545903774",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1517,7 +1779,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2015",
       "created_at": "2026-12-09T02:48:56Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:45:19Z"
+      "closed_at": "2026-12-09T06:45:19Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1999 fixed #1998 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1999 fixed #1998 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2015#issuecomment-7542847541",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1526,7 +1797,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2014",
       "created_at": "2026-12-09T02:48:54Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:44:33Z"
+      "closed_at": "2026-12-09T06:44:33Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1997 (Swift raw strings, #1996) and #1995 (nested block comments) landed first, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1997 (Swift raw strings, #1996) and #1995 (nested block comments) landed first, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2014#issuecomment-7542833018",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "rust-lang/hashbrown",
@@ -1535,7 +1815,16 @@
       "url": "https://github.com/rust-lang/hashbrown/pull/778",
       "created_at": "2026-12-08T21:34:01Z",
       "comments": 1,
-      "closed_at": "2026-12-09T06:40:01Z"
+      "closed_at": "2026-12-09T06:40:01Z",
+      "closed_by": "clarfonthey",
+      "closed_by_you": false,
+      "close_reason": "already_done",
+      "reason_label": "Already handled",
+      "reason_detail": "@clarfonthey: \"1. You did not even bother to notice that #750 is already opened to fix this more broadly than you fixed it. This would be trivial to notice if you actually read the issue. 2. W...\"",
+      "reason_quote": "1. You did not even bother to notice that #750 is already opened to fix this more broadly than you fixed it. This would be trivial to notice if you actually read the issue. 2. W...",
+      "reason_url": "https://github.com/rust-lang/hashbrown/pull/778#issuecomment-7542743976",
+      "revive": "no",
+      "next_step": "No need to reopen. Check the current code first and focus on a gap that still exists."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1544,7 +1833,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2008",
       "created_at": "2026-12-09T02:48:41Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:23:01Z"
+      "closed_at": "2026-12-09T06:23:01Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1954 fixed #1928 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1954 fixed #1928 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2008#issuecomment-7542420795",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1553,7 +1851,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2006",
       "created_at": "2026-12-09T02:48:37Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:22:59Z"
+      "closed_at": "2026-12-09T06:22:59Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1953 fixed #1926 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1953 fixed #1926 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2006#issuecomment-7542420016",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1562,7 +1869,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2005",
       "created_at": "2026-12-09T02:48:35Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:22:56Z"
+      "closed_at": "2026-12-09T06:22:56Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1951 fixed #1925 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1951 fixed #1925 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2005#issuecomment-7542419192",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1571,7 +1887,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2004",
       "created_at": "2026-12-09T02:48:32Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:22:54Z"
+      "closed_at": "2026-12-09T06:22:54Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1949 fixed #1924 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1949 fixed #1924 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2004#issuecomment-7542418330",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1580,7 +1905,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2013",
       "created_at": "2026-12-09T02:48:52Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:21:07Z"
+      "closed_at": "2026-12-09T06:21:07Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1947 fixed #1935 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1947 fixed #1935 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2013#issuecomment-7542381424",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1589,7 +1923,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2012",
       "created_at": "2026-12-09T02:48:50Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:21:05Z"
+      "closed_at": "2026-12-09T06:21:05Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1946 fixed #1934 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1946 fixed #1934 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2012#issuecomment-7542380643",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1598,7 +1941,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2011",
       "created_at": "2026-12-09T02:48:48Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:21:02Z"
+      "closed_at": "2026-12-09T06:21:02Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1945 fixed #1933 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1945 fixed #1933 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2011#issuecomment-7542379793",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1607,7 +1959,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2010",
       "created_at": "2026-12-09T02:48:46Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:20:44Z"
+      "closed_at": "2026-12-09T06:20:44Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1942 fixed #1931 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1942 fixed #1931 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2010#issuecomment-7542373957",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1616,7 +1977,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2007",
       "created_at": "2026-12-09T02:48:39Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:20:37Z"
+      "closed_at": "2026-12-09T06:20:37Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1941 fixed #1927 first (including the rustliteral side) and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1941 fixed #1927 first (including the rustliteral side) and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2007#issuecomment-7542371772",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "erkamyaman/rust-anything",
@@ -1625,7 +1995,16 @@
       "url": "https://github.com/erkamyaman/rust-anything/pull/2009",
       "created_at": "2026-12-09T02:48:43Z",
       "comments": 2,
-      "closed_at": "2026-12-09T06:20:35Z"
+      "closed_at": "2026-12-09T06:20:35Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@erkamyaman: \"Thanks @Bindles for the alternative! #1937 fixed #1929 first and has landed, so I'm closing this one.\"",
+      "reason_quote": "Thanks @Bindles for the alternative! #1937 fixed #1929 first and has landed, so I'm closing this one.",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2009#issuecomment-7542371008",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "rust-lang/rust",
@@ -1634,7 +2013,16 @@
       "url": "https://github.com/rust-lang/rust/pull/167308",
       "created_at": "2026-12-09T03:47:39Z",
       "comments": 2,
-      "closed_at": "2026-12-09T04:26:07Z"
+      "closed_at": "2026-12-09T04:26:07Z",
+      "closed_by": "Kivooeo",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@Kivooeo: \"Hi, you need to read our LLM policy before opening a PR\"",
+      "reason_quote": "Hi, you need to read our LLM policy before opening a PR",
+      "reason_url": "https://github.com/rust-lang/rust/pull/167308#issuecomment-7540309768",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "Byron/dua-cli",
@@ -1643,7 +2031,16 @@
       "url": "https://github.com/Byron/dua-cli/pull/455",
       "created_at": "2026-12-09T03:36:51Z",
       "comments": 1,
-      "closed_at": "2026-12-09T04:11:56Z"
+      "closed_at": "2026-12-09T04:11:56Z",
+      "closed_by": "Byron",
+      "closed_by_you": false,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Byron: \"Superseded by https://github.com/Byron/dua-cli/pull/456\"",
+      "reason_quote": "Superseded by https://github.com/Byron/dua-cli/pull/456",
+      "reason_url": "https://github.com/Byron/dua-cli/pull/455#issuecomment-7540058423",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "rust-cli/env_logger",
@@ -1652,7 +2049,16 @@
       "url": "https://github.com/rust-cli/env_logger/pull/436",
       "created_at": "2026-12-09T03:19:18Z",
       "comments": 1,
-      "closed_at": "2026-12-09T03:34:11Z"
+      "closed_at": "2026-12-09T03:34:11Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "@Bindles: \"I am closing this pull request. I did not see AIPOLICY.md before opening it, and this change repeats closed PR #420. I will not reopen it without explicit maintainer permission.\"",
+      "reason_quote": "I am closing this pull request. I did not see AIPOLICY.md before opening it, and this change repeats closed PR #420. I will not reopen it without explicit maintainer permission.",
+      "reason_url": "https://github.com/rust-cli/env_logger/pull/436#issuecomment-7539394208",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "laravel/rust",
@@ -1661,7 +2067,16 @@
       "url": "https://github.com/laravel/rust/pull/189",
       "created_at": "2026-12-09T02:50:29Z",
       "comments": 1,
-      "closed_at": "2026-12-09T02:54:49Z"
+      "closed_at": "2026-12-09T02:54:49Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "@Bindles: \"This repeats closed #177, which already added setup instructions to the README, and closed #152 before it. Closing this one.\"",
+      "reason_quote": "This repeats closed #177, which already added setup instructions to the README, and closed #152 before it. Closing this one.",
+      "reason_url": "https://github.com/laravel/rust/pull/189#issuecomment-7538681288",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "tj/terminal-table",
@@ -1670,7 +2085,16 @@
       "url": "https://github.com/tj/terminal-table/pull/150",
       "created_at": "2026-12-09T02:05:50Z",
       "comments": 1,
-      "closed_at": "2026-12-09T02:25:15Z"
+      "closed_at": "2026-12-09T02:25:15Z",
+      "closed_by": "nateberkopec",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@nateberkopec: \"Closing in favor of #151, thanks for the idea\"",
+      "reason_quote": "Closing in favor of #151, thanks for the idea",
+      "reason_url": "https://github.com/tj/terminal-table/pull/150#issuecomment-7538138089",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "laravel/rust",
@@ -1679,7 +2103,16 @@
       "url": "https://github.com/laravel/rust/pull/183",
       "created_at": "2026-12-09T02:16:36Z",
       "comments": 1,
-      "closed_at": "2026-12-09T02:21:49Z"
+      "closed_at": "2026-12-09T02:21:49Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"This duplicates #182, which makes the same three-line change to the database skill. Closing this one.\"",
+      "reason_quote": "This duplicates #182, which makes the same three-line change to the database skill. Closing this one.",
+      "reason_url": "https://github.com/laravel/rust/pull/183#issuecomment-7538073473",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "colored-rs/colored",
@@ -1688,7 +2121,16 @@
       "url": "https://github.com/colored-rs/colored/pull/234",
       "created_at": "2026-12-09T01:09:30Z",
       "comments": 1,
-      "closed_at": "2026-12-09T01:15:53Z"
+      "closed_at": "2026-12-09T01:15:53Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"Closing this: #230 already fixes #228 on the same file. Sorry for the duplicate.\"",
+      "reason_quote": "Closing this: #230 already fixes #228 on the same file. Sorry for the duplicate.",
+      "reason_url": "https://github.com/colored-rs/colored/pull/234#issuecomment-7536826395",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
     },
     {
       "repo": "rails/sprockets-rails",
@@ -1697,7 +2139,16 @@
       "url": "https://github.com/rails/sprockets-rails/pull/566",
       "created_at": "2026-12-08T23:10:05Z",
       "comments": 0,
-      "closed_at": "2026-12-08T23:12:01Z"
+      "closed_at": "2026-12-08T23:12:01Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "Closed by @Bindles without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/rails/sprockets-rails/pull/566",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "Bindles/sprockets-rails",
@@ -1706,7 +2157,16 @@
       "url": "https://github.com/Bindles/sprockets-rails/pull/1",
       "created_at": "2026-12-08T23:08:37Z",
       "comments": 0,
-      "closed_at": "2026-12-08T23:09:10Z"
+      "closed_at": "2026-12-08T23:09:10Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "Closed by @Bindles without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/Bindles/sprockets-rails/pull/1",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "rust-cli/anstyle",
@@ -1715,7 +2175,16 @@
       "url": "https://github.com/rust-cli/anstyle/pull/381",
       "created_at": "2026-12-08T21:10:31Z",
       "comments": 1,
-      "closed_at": "2026-12-08T21:39:43Z"
+      "closed_at": "2026-12-08T21:39:43Z",
+      "closed_by": "epage",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@epage: \"This is in violation of our AI policy\"",
+      "reason_quote": "This is in violation of our AI policy",
+      "reason_url": "https://github.com/rust-cli/anstyle/pull/381#issuecomment-7532093039",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "toml-rs/toml",
@@ -1724,7 +2193,16 @@
       "url": "https://github.com/toml-rs/toml/pull/1271",
       "created_at": "2026-12-08T21:10:38Z",
       "comments": 1,
-      "closed_at": "2026-12-08T21:38:19Z"
+      "closed_at": "2026-12-08T21:38:19Z",
+      "closed_by": "epage",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@epage: \"This is in violation of our AI policy\"",
+      "reason_quote": "This is in violation of our AI policy",
+      "reason_url": "https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "tokio-rs/bytes",
@@ -1733,7 +2211,16 @@
       "url": "https://github.com/tokio-rs/bytes/pull/880",
       "created_at": "2026-12-08T21:10:34Z",
       "comments": 0,
-      "closed_at": "2026-12-08T21:29:22Z"
+      "closed_at": "2026-12-08T21:29:22Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "Closed by @Bindles without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/tokio-rs/bytes/pull/880",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "pest-parser/pest",
@@ -1742,7 +2229,16 @@
       "url": "https://github.com/pest-parser/pest/pull/1248",
       "created_at": "2026-12-08T21:10:47Z",
       "comments": 1,
-      "closed_at": "2026-12-08T21:29:21Z"
+      "closed_at": "2026-12-08T21:29:21Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "closed_by_you",
+      "reason_label": "Closed by you",
+      "reason_detail": "Closed by @Bindles without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/pest-parser/pest/pull/1248",
+      "revive": "yes",
+      "next_step": "Reopen it if the change still fits, and add a short note for reviewers."
     },
     {
       "repo": "serde-rs/serde",
@@ -1751,7 +2247,16 @@
       "url": "https://github.com/serde-rs/serde/pull/3139",
       "created_at": "2026-12-08T21:10:45Z",
       "comments": 0,
-      "closed_at": "2026-12-08T21:29:19Z"
+      "closed_at": "2026-12-08T21:29:19Z",
+      "closed_by": null,
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "No closing comment was found.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/serde-rs/serde/pull/3139",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "BurntSushi/walkdir",
@@ -1760,7 +2265,16 @@
       "url": "https://github.com/BurntSushi/walkdir/pull/230",
       "created_at": "2026-12-08T20:15:46Z",
       "comments": 0,
-      "closed_at": "2026-12-08T20:48:45Z"
+      "closed_at": "2026-12-08T20:48:45Z",
+      "closed_by": "BurntSushi",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @BurntSushi without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/BurntSushi/walkdir/pull/230",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "mitsuhiko/insta",
@@ -1769,7 +2283,16 @@
       "url": "https://github.com/mitsuhiko/insta/pull/969",
       "created_at": "2026-12-08T20:16:09Z",
       "comments": 0,
-      "closed_at": "2026-12-08T20:34:36Z"
+      "closed_at": "2026-12-08T20:34:36Z",
+      "closed_by": "max-sixty",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "Closed by @max-sixty without a closing comment.",
+      "reason_quote": "",
+      "reason_url": "https://github.com/mitsuhiko/insta/pull/969",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     },
     {
       "repo": "fharookshaik/fibonacci-series",
@@ -1778,7 +2301,16 @@
       "url": "https://github.com/fharookshaik/fibonacci-series/pull/158",
       "created_at": "2024-07-21T15:52:36Z",
       "comments": 2,
-      "closed_at": "2026-09-30T14:26:58Z"
+      "closed_at": "2026-09-30T14:26:58Z",
+      "closed_by": "fharookshaik",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@fharookshaik: \"Thanks for the Elixir and Ruby contribution. I\u2019m closing this PR because both submitted implementations are already present on the current main branch. They were incorporated du...\"",
+      "reason_quote": "Thanks for the Elixir and Ruby contribution. I\u2019m closing this PR because both submitted implementations are already present on the current main branch. They were incorporated du...",
+      "reason_url": "https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
     }
   ],
   "attention": [
