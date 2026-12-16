@@ -25,7 +25,8 @@ Usage
 
 Set the author in config.json, pass --user, or pass --config to read another
 file. A config file holds the author, the score weights, the
-per-pull-request kind overrides, and closed pull request reason overrides.
+per-pull-request kind overrides, closed pull request reason overrides, and
+notification settings.
 
 Without a token GitHub allows 60 requests an hour. Requests run in parallel,
 so a cold run costs about one round trip per batch. A total failure stops the
@@ -81,13 +82,22 @@ KIND_OVERRIDES = {}
 # as closed_overrides. (repo, pr number) -> {"reason": key, "next_step": text}.
 CLOSED_OVERRIDES = {}
 
-# Send new comments and review requests outside the dashboard. Set these in
-# config.json as notifications. Open pull requests stay off unless listed.
-NOTIFICATIONS = {"mode": "none", "webhook_format": "auto", "open_prs": set()}
+# Notification settings from config.json. Open pull requests stay off external
+# messages unless listed in open_prs, and off the dashboard badge unless
+# badge_open_prs is true. Muted repos and item types are filtered out.
+NOTIFICATIONS = {
+    "mode": "none",
+    "webhook_format": "auto",
+    "open_prs": set(),
+    "mute_repos": set(),
+    "mute_types": set(),
+    "badge_open_prs": False,
+}
 
 # Notification order: comments first, then review requests, reverts, open PRs, data gaps.
 ATTENTION_ORDER = {"comment": 0, "review_requested": 1, "reverted": 2, "open_pr": 3,
                    "incomplete": 4}
+NOTIFICATION_TYPES = ("comment", "review_requested", "open_pr", "reverted", "incomplete")
 
 # Why a closed pull request did not merge, and what to do next.
 CLOSED_REASONS = {
@@ -260,10 +270,11 @@ def apply_config(raw):
     notifications = raw.get("notifications", {})
     if not isinstance(notifications, dict):
         raise ConfigError("notifications must be an object.")
-    unknown = sorted(set(notifications) - {"mode", "webhook_format", "open_prs"})
+    unknown = sorted(set(notifications) - {"mode", "webhook_format", "open_prs",
+                                            "mute_repos", "mute_types", "badge_open_prs"})
     if unknown:
-        raise ConfigError(f"notifications has unknown field {unknown[0]!r}; "
-                          "use mode, webhook_format, open_prs.")
+        raise ConfigError(f"notifications has unknown field {unknown[0]!r}; use mode, "
+                          "webhook_format, open_prs, mute_repos, mute_types, badge_open_prs.")
     mode = notifications.get("mode", "none")
     if mode not in ("none", "digest", "webhook"):
         raise ConfigError("notifications mode must be one of none, digest, webhook.")
@@ -283,9 +294,33 @@ def apply_config(raw):
             raise ConfigError(f"notifications open_prs entry {key!r} must look like "
                               "owner/repo#123.")
         chosen_open.add((repo, int(number)))
+    mute_repos = notifications.get("mute_repos", [])
+    if not isinstance(mute_repos, list):
+        raise ConfigError("notifications mute_repos must be a list.")
+    muted_repos = set()
+    for repo_name in mute_repos:
+        if (not isinstance(repo_name, str) or
+                not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo_name.strip())):
+            raise ConfigError(f"notifications mute_repos entry {repo_name!r} must look like owner/repo.")
+        muted_repos.add(repo_name.strip().lower())
+    mute_types = notifications.get("mute_types", [])
+    if not isinstance(mute_types, list):
+        raise ConfigError("notifications mute_types must be a list.")
+    muted_types = set()
+    for kind in mute_types:
+        if not isinstance(kind, str) or kind not in NOTIFICATION_TYPES:
+            raise ConfigError(f"notifications mute_types entry {kind!r} must be one of "
+                              f"{', '.join(NOTIFICATION_TYPES)}.")
+        muted_types.add(kind)
+    badge_open_prs = notifications.get("badge_open_prs", False)
+    if not isinstance(badge_open_prs, bool):
+        raise ConfigError("notifications badge_open_prs must be true or false.")
     NOTIFICATIONS.clear()
-    NOTIFICATIONS.update({"mode": mode, "webhook_format": webhook_format,
-                          "open_prs": chosen_open})
+    NOTIFICATIONS.update({
+        "mode": mode, "webhook_format": webhook_format, "open_prs": chosen_open,
+        "mute_repos": muted_repos, "mute_types": muted_types,
+        "badge_open_prs": badge_open_prs,
+    })
     return author.strip()
 
 LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
@@ -1115,6 +1150,14 @@ def previous_reverts(doc):
             if r.get("reverted") and r.get("reverted_by")}
 
 
+def notification_muted(item):
+    """True when config.json mutes this item's repo or type."""
+    repo = (item.get("repo") or "").lower()
+    if repo and repo in (NOTIFICATIONS.get("mute_repos") or set()):
+        return True
+    return item.get("kind") in (NOTIFICATIONS.get("mute_types") or set())
+
+
 def build_doc(merged, closed, reverts_complete=True, attention=None,
               attention_complete=True, closed_reasons_complete=True):
     rows = merged.rows
@@ -1205,6 +1248,7 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
             "detail": "Some closed pull request details did not load. Run the refresh again.",
             "created_at": generated,
         })
+    attention_items = [item for item in attention_items if not notification_muted(item)]
     attention_items.sort(key=lambda item: item.get("created_at") or "", reverse=True)
     attention_items.sort(key=lambda item: ATTENTION_ORDER.get(item.get("kind"), 9))
     totals["attention"] = len(attention_items)
@@ -1219,6 +1263,9 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
         "merges": rows,
         "closed": closed.rows,
         "attention": attention_items,
+        "notification_settings": {
+            "badge_open_prs": bool(NOTIFICATIONS.get("badge_open_prs", False)),
+        },
     }
 
 
@@ -1419,6 +1466,8 @@ def notification_items(doc):
     chosen = NOTIFICATIONS.get("open_prs") or set()
     items = []
     for item in doc.get("attention") or []:
+        if notification_muted(item):
+            continue
         kind = item.get("kind")
         if kind in ("comment", "review_requested"):
             items.append(item)

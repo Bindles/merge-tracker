@@ -47,6 +47,11 @@ def run(pages, total, api=None):
     return got.rows, got.total, got.pages, warnings
 
 
+def copy_notifications():
+    return {key: set(value) if isinstance(value, set) else value
+            for key, value in refresh.NOTIFICATIONS.items()}
+
+
 def test_one_page():
     rows, total, pages, warnings = run({1: 32}, 32)
     assert (len(rows), total, pages) == (32, 32, 1)
@@ -220,7 +225,9 @@ def test_build_doc():
     assert totals["reverts_complete"] is True
     assert refresh.build_doc(merged, closed, False)["totals"]["reverts_complete"] is False
     assert set(doc) == {"author", "generated_at", "weights", "reference_points",
-                        "totals", "repos", "merges", "closed", "attention"}
+                        "totals", "repos", "merges", "closed", "attention",
+                        "notification_settings"}
+    assert doc["notification_settings"] == {"badge_open_prs": False}
     assert totals["attention"] == 0 and totals["attention_complete"] is True
     print("build_doc: totals and keys")
 
@@ -254,7 +261,7 @@ def test_write_md():
 def test_config():
     saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
              dict(refresh.CLOSED_OVERRIDES),
-             dict(refresh.NOTIFICATIONS, open_prs=set(refresh.NOTIFICATIONS["open_prs"])))
+             copy_notifications())
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
         path.write_text(json.dumps({
@@ -269,6 +276,9 @@ def test_config():
                 "mode": "webhook",
                 "webhook_format": "discord",
                 "open_prs": ["o/r#7"],
+                "mute_repos": ["o/Quiet"],
+                "mute_types": ["open_pr", "reverted"],
+                "badge_open_prs": True,
             },
         }))
         try:
@@ -282,6 +292,9 @@ def test_config():
             assert refresh.NOTIFICATIONS["mode"] == "webhook"
             assert refresh.NOTIFICATIONS["webhook_format"] == "discord"
             assert refresh.NOTIFICATIONS["open_prs"] == {("o/r", 7)}
+            assert refresh.NOTIFICATIONS["mute_repos"] == {"o/quiet"}
+            assert refresh.NOTIFICATIONS["mute_types"] == {"open_pr", "reverted"}
+            assert refresh.NOTIFICATIONS["badge_open_prs"] is True
             row = {"additions": 10, "deletions": 2, "repo_stars": 100, "files": 1,
                    "comments": 0, "review_comments": 0, "kind": "code"}
             total, _ = refresh.score(row)
@@ -302,7 +315,7 @@ def test_config():
 def test_config_errors():
     saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
              dict(refresh.CLOSED_OVERRIDES),
-             dict(refresh.NOTIFICATIONS, open_prs=set(refresh.NOTIFICATIONS["open_prs"])))
+             copy_notifications())
     cases = [
         ("{", "Could not read"),
         ('{"author": 7}', "author must be a string"),
@@ -327,6 +340,13 @@ def test_config_errors():
         ('{"notifications": {"open_prs": "o/r#7"}}', "must be a list"),
         ('{"notifications": {"open_prs": ["o/r"]}}', "owner/repo#123"),
         ('{"notifications": {"open_prs": [7]}}', "owner/repo#123"),
+        ('{"notifications": {"mute_repos": "o/r"}}', "must be a list"),
+        ('{"notifications": {"mute_repos": ["o/r#1"]}}', "owner/repo"),
+        ('{"notifications": {"mute_repos": [7]}}', "owner/repo"),
+        ('{"notifications": {"mute_types": "comment"}}', "must be a list"),
+        ('{"notifications": {"mute_types": ["bogus"]}}',
+         "one of comment, review_requested, open_pr, reverted, incomplete"),
+        ('{"notifications": {"badge_open_prs": "yes"}}', "true or false"),
         ('{"notifications": {"extra": 1}}', "unknown field"),
     ]
     with tempfile.TemporaryDirectory() as tmp:
@@ -1082,7 +1102,7 @@ def notification_doc():
 
 
 def test_notification_filter():
-    saved = dict(refresh.NOTIFICATIONS, open_prs=set(refresh.NOTIFICATIONS["open_prs"]))
+    saved = copy_notifications()
     try:
         refresh.NOTIFICATIONS.clear()
         refresh.NOTIFICATIONS.update({"mode": "webhook", "webhook_format": "auto",
@@ -1097,6 +1117,57 @@ def test_notification_filter():
         refresh.NOTIFICATIONS.clear()
         refresh.NOTIFICATIONS.update(saved)
     print("notification filter: comments and reviews only, chosen open PRs included")
+
+
+def test_notification_mutes():
+    saved = copy_notifications()
+    saved_author = refresh.AUTHOR
+    try:
+        refresh.AUTHOR = "alice"
+        refresh.NOTIFICATIONS.clear()
+        refresh.NOTIFICATIONS.update({
+            "mode": "webhook", "webhook_format": "auto", "open_prs": {("o/r", 2)},
+            "mute_repos": {"o/quiet"}, "mute_types": {"reverted"},
+            "badge_open_prs": False,
+        })
+        rows = [{"repo": "o/r", "number": 9, "title": "fix", "url": "u9",
+                 "additions": 1, "deletions": 1, "files": 1, "score": 0.0,
+                 "reverted": True,
+                 "reverted_by": {"sha": "abcdef123456", "date": "2026-12-12T00:00:00Z",
+                                 "url": "rc"}}]
+        merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+        extra = [
+            {"id": "comment:o/quiet#1:5", "kind": "comment", "title": "c",
+             "detail": "d", "repo": "o/quiet", "number": 1,
+             "created_at": "2026-12-16T01:00:00Z", "url": "u1"},
+            {"id": "review:o/r#3", "kind": "review_requested", "title": "r",
+             "detail": "d", "repo": "o/r", "number": 3,
+             "created_at": "2026-12-16T02:00:00Z", "url": "u3"},
+            {"id": "open:o/quiet#2", "kind": "open_pr", "title": "o",
+             "detail": "d", "repo": "o/quiet", "number": 2,
+             "created_at": "2026-12-16T03:00:00Z", "url": "u2"},
+            {"id": "open:o/r#2", "kind": "open_pr", "title": "o",
+             "detail": "d", "repo": "o/r", "number": 2,
+             "created_at": "2026-12-16T04:00:00Z", "url": "u4"},
+        ]
+        doc = refresh.build_doc(merged, refresh.Result([], 0, 0), attention=extra)
+        ids = [item["id"] for item in doc["attention"]]
+        assert ids == ["review:o/r#3", "open:o/r#2"], ids
+        assert doc["totals"]["attention"] == 2
+        assert doc["notification_settings"] == {"badge_open_prs": False}
+        ext = [item["id"] for item in refresh.notification_items(doc)]
+        assert ext == ["review:o/r#3", "open:o/r#2"], ext
+        refresh.NOTIFICATIONS["mute_types"].add("review_requested")
+        ext = [item["id"] for item in refresh.notification_items(doc)]
+        assert ext == ["open:o/r#2"], ext
+        refresh.NOTIFICATIONS["badge_open_prs"] = True
+        doc = refresh.build_doc(merged, refresh.Result([], 0, 0), attention=extra)
+        assert doc["notification_settings"] == {"badge_open_prs": True}
+    finally:
+        refresh.AUTHOR = saved_author
+        refresh.NOTIFICATIONS.clear()
+        refresh.NOTIFICATIONS.update(saved)
+    print("notification mutes: repos and types filtered; badge setting reaches data")
 
 
 def test_webhook_formats():
@@ -1299,6 +1370,9 @@ def test_site_theme_and_notifications():
     assert ':root[data-theme="dark"]' in html
     assert "merge-tracker-theme" in html and 'id="theme"' in html
     assert 'id="bell"' in html and 'id="notif-panel"' in html
+    assert "let BADGE_OPEN_PRS = false;" in html
+    assert "function inBadge(a)" in html and "!READ.has(a.id) && inBadge(a)" in html
+    assert "d.notification_settings && d.notification_settings.badge_open_prs" in html
     assert "merge-tracker-read" in html and "Mark all read" in html
     assert 'id="notif-tabs"' in html and 'class="notif-tabs"' in html
     assert 'let notifFilter = "action";' in html
@@ -1350,6 +1424,7 @@ if __name__ == "__main__":
     test_closed_details_failure_and_previous()
     test_closed_reason_overrides()
     test_notification_filter()
+    test_notification_mutes()
     test_webhook_formats()
     test_send_notifications_webhook()
     test_send_notifications_digest()

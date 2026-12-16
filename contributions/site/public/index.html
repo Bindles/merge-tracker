@@ -195,6 +195,7 @@ const ATTN_GROUPS = [
   {key: "open", label: "Open pull requests · lower priority"}
 ];
 let ATTENTION = [];
+let BADGE_OPEN_PRS = false;
 let notifFilter = "action";
 let READ = new Set();
 try {
@@ -222,8 +223,11 @@ paintTheme();
 function saveRead() {
   try { localStorage.setItem(READ_KEY, JSON.stringify([...READ].slice(-500))); } catch (e) {}
 }
+function inBadge(a) {
+  return BADGE_OPEN_PRS || (ATTN_GROUP[a.kind] || "other") !== "open";
+}
 function unreadCount() {
-  return ATTENTION.filter(a => !READ.has(a.id)).length;
+  return ATTENTION.filter(a => !READ.has(a.id) && inBadge(a)).length;
 }
 function paintNotifications() {
   const n = unreadCount();
@@ -360,6 +364,7 @@ function draw() {
   const repos = [...new Set(rows.map(r => r.repo))];
   document.title = d.author + " — merged work";
   document.querySelector("h1").textContent = d.author;
+  BADGE_OPEN_PRS = !!(d.notification_settings && d.notification_settings.badge_open_prs);
   ATTENTION = (d.attention || []).map(a => Object.assign({}, a, {
     id: a.id || [a.kind || "item", a.repo || "", a.number || "", a.created_at || ""].join(":")
   }));

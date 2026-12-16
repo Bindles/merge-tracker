@@ -99,13 +99,27 @@ list but clears the badge. New items show as unread. A failed notification
 check warns and adds an incomplete item; it does not stop the core data
 refresh.
 
+### Choose what counts as a notification
+
+`config.json` sets which items count as notifications. To mute a repository,
+add its name to `notifications.mute_repos`, for example `"owner/repo"`. To mute
+an item type, add it to `notifications.mute_types`. The item types are
+`comment`, `review_requested`, `open_pr`, `reverted`, and `incomplete`. A mute
+removes matching items from the dashboard notification list and from digest or
+webhook messages. The merge and closed lists stay complete.
+
+The bell badge and alert bar leave **open pull requests** out by default. The
+**Open PRs** tab still lists them. Set `notifications.badge_open_prs` to `true`
+to count open pull requests in the bell badge.
+
 ### Outside the dashboard: daily digest or webhook
 
 `config.json` can send new items outside the dashboard. External messages
 include new **comment** and **review_requested** items. They do not include
 **open pull requests** by default. To include chosen open pull requests, list
 their keys in `notifications.open_prs`, for example `"o/r#7"`. Reverted merges
-and data checks stay on the dashboard.
+and data checks stay on the dashboard. Muted repositories and item types do not
+send.
 
 Set `notifications.mode` to `digest`, `webhook`, or `none`:
 
@@ -225,7 +239,10 @@ can take a few minutes to appear.
   "notifications": {
     "mode": "none",
     "webhook_format": "auto",
-    "open_prs": []
+    "open_prs": [],
+    "mute_repos": [],
+    "mute_types": [],
+    "badge_open_prs": false
   }
 }
 ```
@@ -241,10 +258,15 @@ can take a few minutes to appear.
   `closed_by_you`, `automatic`, or `unclear`. `next_step` is optional; without
   it, the new reason uses its default next step. If you give only `next_step`,
   the detected reason stays.
-- `notifications` sends new comments and review requests outside the dashboard
-  by `digest` (one email per UTC day) or `webhook` (one message per refresh).
-  `mode` defaults to `none`. `open_prs` is a list of `owner/repo#123` pull
-  requests to include; open pull requests stay out when the list is empty.
+- `notifications` controls what counts as a notification. `mode` sends new
+  comments and review requests outside the dashboard by `digest` (one email per
+  UTC day) or `webhook` (one message per refresh); `none` is the default.
+  `open_prs` is a list of `owner/repo#123` pull requests to include in external
+  messages; open pull requests stay out when the list is empty.
+  `mute_repos` is a list of `owner/repo` names to mute. `mute_types` is a list
+  of item types to mute: `comment`, `review_requested`, `open_pr`, `reverted`,
+  or `incomplete`. `badge_open_prs` defaults to `false`, so open pull requests
+  stay out of the bell badge; set it to `true` to include them.
   `webhook_format` is `auto`, `slack`, `discord`, or `json`. See **Outside the
   dashboard** above for the secrets.
 
@@ -398,8 +420,11 @@ cd contributions && python3 bench.py
   shows **No stated reason**; it does not guess the maintainer's intent. Use
   `closed_overrides` in `config.json` to correct a wrong match.
 - External messages send new comments and review requests only. Open pull
-  requests stay out unless `notifications.open_prs` lists them. The first run
-  with notifications on saves a baseline and sends nothing. A webhook or email
+  requests stay out unless `notifications.open_prs` lists them. Muted repos and
+  item types are filtered out of the notification list and external messages.
+  Open pull requests do not count in the bell badge by default; set
+  `notifications.badge_open_prs` to `true` to include them. The first run with
+  notifications on saves a baseline and sends nothing. A webhook or email
   failure warns and leaves the saved state unchanged, so the next run retries.
 
 ## Rust + GPUI version

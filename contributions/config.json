@@ -9,6 +9,9 @@
   "notifications": {
     "mode": "none",
     "webhook_format": "auto",
-    "open_prs": []
+    "open_prs": [],
+    "mute_repos": [],
+    "mute_types": [],
+    "badge_open_prs": false
   }
 }
