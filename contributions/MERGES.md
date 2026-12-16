@@ -1,12 +1,12 @@
 # Merge map — Bindles
 
-Generated 2026-12-16T04:36:33Z from the GitHub API. 40 merged pull requests in 12 repos, 6801 lines in total. 58 pull requests closed without a merge.
+Generated 2026-12-16T06:23:17Z from the GitHub API. 40 merged pull requests in 12 repos, 6801 lines in total. 58 pull requests closed without a merge.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Needs attention
 
-122 item(s) need a look.
+129 item(s) need a look.
 
 - **Comment needs a review** — @atmos commented on BaaRai/ARTEX#1569: "> You’ve exhausted your trial carrots for reviews. this one is fine" [Open](https://github.com/BaaRai/ARTEX/pull/1569#issuecomment-7758697984)
 - **Comment needs a review** — @oli-obk commented on rust-lang/hashbrown#777: "Hi, For the last year we have been receiving an increased amount of slop by users running bots that generate PRs and issues. We have no w..." [Open](https://github.com/rust-lang/hashbrown/pull/777#issuecomment-7733542863)
@@ -39,6 +39,13 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Comment needs a review** — @epage commented on rust-cli/anstyle#381: "This is in violation of our AI policy" [Open](https://github.com/rust-cli/anstyle/pull/381#issuecomment-7532093039)
 - **Comment needs a review** — @epage commented on toml-rs/toml#1271: "This is in violation of our AI policy" [Open](https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246)
 - **Comment needs a review** — @fharookshaik commented on fharookshaik/fibonacci-series#158: "Thanks for the Elixir and Ruby contribution. I’m closing this PR because both submitted implementations are already present on the curren..." [Open](https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413)
+- **Open pull request** — erkamyaman/rust-anything#2519 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2519)
+- **Open pull request** — erkamyaman/rust-anything#2518 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2518)
+- **Open pull request** — erkamyaman/rust-anything#2515 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2515)
+- **Open pull request** — erkamyaman/rust-anything#2514 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2514)
+- **Open pull request** — erkamyaman/rust-anything#2517 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2517)
+- **Open pull request** — erkamyaman/rust-anything#2516 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2516)
+- **Open pull request** — erkamyaman/rust-anything#2513 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2513)
 - **Open pull request** — erkamyaman/rust-anything#2506 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2506)
 - **Open pull request** — erkamyaman/rust-anything#2505 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2505)
 - **Open pull request** — erkamyaman/rust-anything#2507 is open and waits for review (opened 2026-12-16). [Open](https://github.com/erkamyaman/rust-anything/pull/2507)
@@ -148,7 +155,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-22 merged. 16944 stars.
+22 merged. 16949 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -177,7 +184,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-3 merged. 43071 stars.
+3 merged. 43155 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -198,7 +205,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3531 stars.
+3 merged. 3532 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
