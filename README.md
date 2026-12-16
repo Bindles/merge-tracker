@@ -1,9 +1,16 @@
 # Merge tracker
 
+[![Merged work badge](https://bindles.github.io/merge-tracker/badge.svg)](https://bindles.github.io/merge-tracker/)
+[![Refresh merge tracker](https://github.com/Bindles/merge-tracker/actions/workflows/refresh.yml/badge.svg)](https://github.com/Bindles/merge-tracker/actions/workflows/refresh.yml)
+
+[![Merge tracker card](https://bindles.github.io/merge-tracker/card.svg)](https://bindles.github.io/merge-tracker/)
+
 A record of your merged pull requests: size, score, the ones that closed
-without a merge, and the ones a later commit reverted. One Python script
-builds a static dashboard. There is no server and no database, and the data
-stays in your repository.
+without a merge, and the ones a later commit reverted. The dashboard has light
+and dark mode. It also shows notifications when a comment needs a reply, a
+review waits for you, or another item needs your attention. One Python script
+builds the static dashboard, a live badge, and a profile card. There is no
+server and no database, and the data stays in your repository.
 
 Live demo: <https://bindles.github.io/merge-tracker/>.
 
@@ -26,7 +33,9 @@ You need Python 3.10 or newer and git. A GitHub token is optional but useful.
    python3 -m http.server 8000 --directory contributions/site/public
    ```
 
-   Then open <http://localhost:8000>.
+   Then open <http://localhost:8000>. The dashboard follows your system theme
+   and has a light/dark button in the header. The build also writes
+   `badge.svg` and `card.svg` next to the dashboard.
 
 Without a token GitHub allows 60 API requests an hour and 10 search requests a
 minute. A token raises both limits. `--refresh` ignores the cache,
@@ -50,6 +59,74 @@ The script normalizes the weights, so they always add up to 1 and the score
 stays within 0–100. A bigger number means a bigger change in a bigger repo,
 not a better piece of work. A merge that a later commit reverted scores 0, so
 the total only counts work that is still in the default branch.
+
+## Light and dark mode
+
+The dashboard follows your system theme on first load. The button in the
+header switches between light and dark. The page remembers your choice in
+`localStorage` in your browser. There is no server call and no account.
+
+## Notifications and needs attention
+
+Each refresh builds an `attention` list in `merges.json` and `data.json`. The
+dashboard shows a bell with an unread count, an alert bar, and a notification
+panel. Each item links to the pull request, comment, or commit.
+
+The tracker marks these items:
+
+- **Comment needs a review:** someone else wrote the latest comment on one of
+  your pull requests after your last reply. Bot comments and your own comments
+  do not count.
+- **Review requested:** GitHub reports an open pull request with you as a
+  requested reviewer.
+- **Open pull request:** one of your pull requests is still open.
+- **Merge was reverted:** a later commit reverted one of your merged pull
+  requests.
+- **Incomplete data or checks:** a read or a notification lookup did not
+  finish, so the dashboard marks the gap.
+
+Unread state is local to your browser. **Mark all read** keeps the items in the
+list but clears the badge. New items show as unread. A failed notification
+check warns and adds an incomplete item; it does not stop the core data
+refresh. The tracker does not send email or push messages.
+
+## Show it on your GitHub
+
+`refresh.py` writes two SVGs to the site:
+
+- `badge.svg`: a compact badge with your login, merged count, and lines.
+- `card.svg`: a wide summary card with merges, repos, lines, closed pull
+  requests, files, and reverted merges.
+
+Use the live URLs, not the files in the repository, so the images change when
+the workflow refreshes the data. The repository README uses them at the top.
+
+Badge Markdown (replace `YOUR-SITE` with your Pages URL):
+
+~~~markdown
+[![Merged work](https://YOUR-SITE/badge.svg)](https://YOUR-SITE/)
+~~~
+
+Wide card Markdown:
+
+~~~markdown
+[![Merge tracker](https://YOUR-SITE/card.svg)](https://YOUR-SITE/)
+~~~
+
+For the demo site, the badge URL is
+`https://bindles.github.io/merge-tracker/badge.svg` and the card URL is
+`https://bindles.github.io/merge-tracker/card.svg`.
+
+To show it on your GitHub profile:
+
+1. Create a public repository with the same name as your GitHub login (for
+   example `octocat/octocat`) if one does not exist.
+2. Add a `README.md` to that repository.
+3. Paste the badge or card Markdown and commit the file.
+
+The live dashboard has a **Show it on your GitHub** card with previews and
+copy buttons for the current site. GitHub caches README images, so a new count
+can take a few minutes to appear.
 
 ## Make it yours
 
@@ -89,9 +166,11 @@ GitHub Pages (free for public repositories). The page reads the author from
 2. Set `author` in `contributions/config.json` to your login.
 3. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
 4. Open **Actions → Refresh merge tracker → Run workflow**.
+5. Replace the badge and card URLs in `README.md` with your own Pages URL,
+   such as `https://your-login.github.io/merge-tracker/`.
 
-The first run builds the data, commits the changed JSON and Markdown, and
-publishes `contributions/site/public`. Later runs repeat on a schedule. If
+The first run builds the data and attention list, commits the JSON, Markdown,
+badge, and card, and publishes `contributions/site/public`. Later runs repeat on a schedule. If
 GitHub disables Actions on the new repository, enable it in the Actions tab.
 The workflow uses the built-in `GITHUB_TOKEN`; you do not need to add a secret.
 Add a license of your choice before you share the template.
@@ -103,18 +182,22 @@ calls GitHub once for the live count:
 
 | Part | Data | What it shows |
 | --- | --- | --- |
-| Header | `author` | Page title and heading |
+| Header | `author` | Page title, heading, theme button, and notification bell |
+| Theme button | browser storage | Light/dark switch; follows the system on first load |
+| Notifications | `attention`, `totals.attention_complete` | Bell, unread count, alert bar, and item links |
 | Summary cards | `totals`, `merges` | Merges, repos, lines, files, last 7 days, closed, reverted |
 | Merges over time | `merges[].merged_at` | Cumulative step chart |
 | Where they landed | `merges[].repo`, `score` | Repo bars by total score |
 | Biggest merges | `merges` | Top five by score |
 | Every merge | `merges` | Filter, sort, and score table |
 | Closed without merging | `closed` | Closed pull request table |
+| Show it on your GitHub | site URL, `badge.svg`, `card.svg` | SVG previews and copyable Markdown |
 | Footer | `generated_at`, `weights` | Build time and score weights |
 | Live count | `author` in a GitHub search | Warning when the page is behind GitHub |
 
 The Markdown merge map is `contributions/MERGES.md`. The same data is in
-`contributions/merges.json` and `contributions/site/public/data.json`.
+`contributions/merges.json` and `contributions/site/public/data.json`. The
+badge and card are `contributions/site/public/badge.svg` and `card.svg`.
 
 ## Speed
 
@@ -156,9 +239,9 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | --- | --- |
 | `contributions/refresh.py` | the fetch, score, revert check and writer |
 | `contributions/config.json` | author, weights and kind overrides |
-| `contributions/merges.json` | the database: merges, closed pull requests, totals |
-| `contributions/MERGES.md` | the same record as a Markdown map |
-| `contributions/site/public/` | the dashboard and its `data.json` |
+| `contributions/merges.json` | the database: merges, closed pull requests, attention, totals |
+| `contributions/MERGES.md` | the same record as a Markdown map, with a Needs attention section |
+| `contributions/site/public/` | the dashboard, `data.json`, `badge.svg`, and `card.svg` |
 | `contributions/site/manifest.json`, `worker.js` | Freebuff preview wrapper; GitHub Pages does not use it |
 | `contributions/test_tracker.py` | tests with a fake API; no network |
 | `contributions/bench.py` | speed test for details and search pages |
@@ -195,6 +278,11 @@ cd contributions && python3 bench.py
 - A total failure stops the run without changing the files. A partial read
   keeps the last good rows, marks the affected list incomplete, and exits with
   a non-zero code.
+- Notification checks add API requests: two searches for open pull requests
+  and review requests, plus comment pages for your pull requests that have
+  comments. A failed notification lookup warns and adds an incomplete item;
+  it does not block the core refresh. Bots do not trigger alerts. Read state
+  stays in your browser's `localStorage`.
 
 ## Rust + GPUI version
 

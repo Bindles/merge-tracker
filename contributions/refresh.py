@@ -3,9 +3,11 @@
 that closed without a merge. Score each merge, and mark the ones later reverted.
 
 Outputs, all written from one run:
-  merges.json            the database: merges, closed pull requests, totals
+  merges.json            the database: merges, closed pull requests, attention, totals
   MERGES.md              the map, grouped by repo
   site/public/data.json  the file the published site reads
+  site/public/badge.svg  compact badge for a GitHub README
+  site/public/card.svg   wide summary card for a GitHub README or profile
   repos/                 bare, blob-less clones, used to check for reverts
 
 A merge is marked reverted when a later commit on the default branch reverts
@@ -44,6 +46,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / "cache"
@@ -70,6 +73,10 @@ KIND_FACTOR = {"code": 1.0, "chore": 0.6, "docs": 0.5}
 # Rows whose title hides what they change. The file list costs one request per
 # pull request, so these stay in config.json. (repo, pr number) -> kind.
 KIND_OVERRIDES = {}
+
+# Notification order: comments first, then review requests, reverts, open PRs, data gaps.
+ATTENTION_ORDER = {"comment": 0, "review_requested": 1, "reverted": 2, "open_pr": 3,
+                   "incomplete": 4}
 
 AUTHOR = ""
 
@@ -393,6 +400,185 @@ def collect_closed(refresh=False, warn=None):
     return Result(rows, found.total, found.pages)
 
 
+def get_all(url, refresh=False):
+    """Every item of a paginated GitHub list endpoint."""
+    out, page = [], 1
+    sep = "&" if "?" in url else "?"
+    while True:
+        batch = api(f"{url}{sep}per_page=100&page={page}", refresh)
+        if not isinstance(batch, list):
+            raise RuntimeError("expected a list")
+        out += batch
+        if len(batch) < 100:
+            return out
+        page += 1
+
+
+def comment_attention(repo, number, pr_url, author, comments):
+    """One attention item when another person's latest comment waits for the author."""
+    def login_of(comment):
+        return ((comment.get("user") or {}).get("login") or "")
+
+    def is_bot(comment):
+        user = comment.get("user") or {}
+        login = user.get("login") or ""
+        return not login or user.get("type") == "Bot" or login.lower().endswith("[bot]")
+
+    ordered = sorted((c for c in comments if c.get("created_at")),
+                     key=lambda c: c["created_at"])
+    mine = [c for c in ordered if login_of(c).lower() == author.lower()]
+    last_mine = mine[-1]["created_at"] if mine else ""
+    waiting = [c for c in ordered
+               if not is_bot(c) and login_of(c).lower() != author.lower()]
+    if not waiting:
+        return None
+    last = waiting[-1]
+    if last["created_at"] <= last_mine:
+        return None
+
+    body = " ".join((last.get("body") or "").split())
+    excerpt = body[:137] + "..." if len(body) > 140 else body
+    login = login_of(last)
+    detail = f"@{login} commented on {repo}#{number}"
+    detail += f': "{excerpt}"' if excerpt else "."
+    return {
+        "id": f"comment:{repo}#{number}:{last.get('id', last['created_at'])}",
+        "kind": "comment",
+        "title": "Comment needs a review",
+        "detail": detail,
+        "repo": repo,
+        "number": number,
+        "author": login,
+        "created_at": last["created_at"],
+        "url": last.get("html_url") or pr_url,
+    }
+
+
+def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None):
+    """Open pull requests, review requests, and comments that wait for a reply.
+
+    Returns (items, complete). A failed lookup warns, marks complete False, and
+    does not stop the core data refresh. Bots and the author's own comments are
+    ignored.
+    """
+    warn = warn or (lambda message: None)
+    jobs = max(1, jobs or JOBS)
+    items, seen, complete = [], set(), True
+
+    def add(item):
+        if item["id"] not in seen:
+            seen.add(item["id"])
+            items.append(item)
+
+    def search_rows(query, label):
+        nonlocal complete
+        found = search(query, refresh, warn)
+        if found.total is None:
+            complete = False
+            return []
+        if len(found.rows) < min(found.total, MAX_SEARCH_RESULTS):
+            warn(f"{label}: read {len(found.rows)} of {found.total}")
+            complete = False
+        if found.total > MAX_SEARCH_RESULTS:
+            warn(f"{label}: GitHub returns only the first {MAX_SEARCH_RESULTS} results")
+            complete = False
+        return found.rows
+
+    open_rows = search_rows(f"author:{AUTHOR}+is:pr+is:open", "open pull requests")
+    for item in open_rows:
+        row = base_row(item)
+        opened = (row.get("created_at") or "")[:10]
+        detail = f"{row['repo']}#{row['number']} is open and waits for review"
+        detail += f" (opened {opened})." if opened else "."
+        add({
+            "id": f"open:{row['repo']}#{row['number']}",
+            "kind": "open_pr",
+            "title": "Open pull request",
+            "detail": detail,
+            "repo": row["repo"],
+            "number": row["number"],
+            "created_at": row["created_at"],
+            "url": row["url"],
+        })
+
+    for item in search_rows(f"review-requested:{AUTHOR}+is:pr+is:open", "review requests"):
+        row = base_row(item)
+        opener = ((item.get("user") or {}).get("login") or "")
+        detail = f"{row['repo']}#{row['number']} asks for your review."
+        if opener:
+            detail += f" Opened by @{opener}."
+        add({
+            "id": f"review:{row['repo']}#{row['number']}",
+            "kind": "review_requested",
+            "title": "Review requested",
+            "detail": detail,
+            "repo": row["repo"],
+            "number": row["number"],
+            "created_at": row["created_at"],
+            "url": row["url"],
+        })
+
+    targets = {}
+
+    def add_target(row, status, check_reviews):
+        key = (row["repo"], row["number"])
+        target = targets.setdefault(key, {
+            "repo": row["repo"], "number": row["number"], "status": status,
+            "comments": row.get("comments") or 0,
+            "review_comments": row.get("review_comments") or 0,
+            "url": row["url"], "check_reviews": check_reviews,
+        })
+        if check_reviews:
+            target["check_reviews"] = True
+
+    for row in rows:
+        add_target(row, "merged", True)
+    for row in closed_rows:
+        add_target(row, "closed", False)
+    for item in open_rows:
+        add_target(base_row(item), "open", True)
+
+    checks = []
+    for target in targets.values():
+        if (target["comments"] > 0 or
+                (target["check_reviews"] and
+                 (target["review_comments"] > 0 or target["status"] == "open"))):
+            checks.append(target)
+
+    def check(target):
+        repo, number = target["repo"], target["number"]
+        comments, failures = [], []
+        if target["comments"] > 0:
+            try:
+                comments += get_all(
+                    f"https://api.github.com/repos/{repo}/issues/{number}/comments", refresh)
+            except Exception as e:
+                failures.append(f"{repo}#{number} comments: {e}")
+        if target["check_reviews"] and (target["review_comments"] > 0
+                                        or target["status"] == "open"):
+            try:
+                comments += get_all(
+                    f"https://api.github.com/repos/{repo}/pulls/{number}/comments", refresh)
+            except Exception as e:
+                failures.append(f"{repo}#{number} review comments: {e}")
+        return comment_attention(repo, number, target["url"], AUTHOR, comments), failures
+
+    failures_all = []
+    if checks:
+        with ThreadPoolExecutor(max_workers=min(jobs, len(checks))) as pool:
+            for item, failures in pool.map(check, checks):
+                if item:
+                    add(item)
+                failures_all.extend(failures)
+    if failures_all:
+        complete = False
+        for failure in failures_all[:5]:
+            warn(f"attention: {failure}")
+        if len(failures_all) > 5:
+            warn(f"attention: {len(failures_all) - 5} more lookups failed")
+    return items, complete
+
+
 def ensure_clone(repo, warn):
     """A bare, blob-less clone in repos/. Returns (path, fresh), or (None, False)."""
     dest = REPOS / repo.replace("/", "__")
@@ -547,34 +733,90 @@ def previous_reverts(doc):
             if r.get("reverted") and r.get("reverted_by")}
 
 
-def build_doc(merged, closed, reverts_complete=True):
+def build_doc(merged, closed, reverts_complete=True, attention=None,
+              attention_complete=True):
     rows = merged.rows
+    generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    totals = {
+        "merges": len(rows),
+        "closed": len(closed.rows),
+        "reverted": sum(1 for r in rows if r.get("reverted")),
+        "search_total": merged.total,
+        "search_complete": merged.total is not None and len(rows) == merged.total,
+        "details_complete": all(r["additions"] is not None and r["files"] is not None
+                                for r in rows),
+        "closed_total": closed.total,
+        "closed_complete": closed.total is not None and len(closed.rows) == closed.total,
+        "reverts_complete": reverts_complete,
+        "pages_read": merged.pages,
+        "closed_pages": closed.pages,
+        "repos": len(merged.repos),
+        "lines": sum((r["additions"] or 0) + (r["deletions"] or 0) for r in rows),
+        "files": sum(r["files"] or 0 for r in rows),
+        "score": round(sum(r["score"] for r in rows), 1),
+    }
+    attention_items, seen = [], set()
+
+    def add(item):
+        if item["id"] not in seen:
+            seen.add(item["id"])
+            attention_items.append(dict(item))
+
+    for item in attention or []:
+        add(item)
+    for row in rows:
+        if row.get("reverted"):
+            mark = row.get("reverted_by") or {}
+            add({
+                "id": f"reverted:{row['repo']}#{row['number']}",
+                "kind": "reverted",
+                "title": "Merge was reverted",
+                "detail": f"{row['repo']}#{row['number']} was reverted by commit "
+                          f"{(mark.get('sha') or 'unknown')[:8]}. Check if it needs a fix.",
+                "repo": row["repo"],
+                "number": row["number"],
+                "created_at": mark.get("date") or generated,
+                "url": mark.get("url") or row.get("url"),
+            })
+    gaps = []
+    if not totals["search_complete"]:
+        gaps.append(f"read {len(rows)} of {totals['search_total']} merges")
+    if not totals["details_complete"]:
+        gaps.append("some merges are missing line or file counts")
+    if not totals["closed_complete"]:
+        gaps.append(f"read {len(closed.rows)} of {totals['closed_total']} closed pull requests")
+    if not totals["reverts_complete"]:
+        gaps.append("the revert check did not finish")
+    if gaps:
+        add({
+            "id": "incomplete:data",
+            "kind": "incomplete",
+            "title": "Tracker data is incomplete",
+            "detail": "The tracker did not finish a read: " + "; ".join(gaps) + ".",
+            "created_at": generated,
+        })
+    if not attention_complete:
+        add({
+            "id": "incomplete:notifications",
+            "kind": "incomplete",
+            "title": "Notification checks incomplete",
+            "detail": "Some open pull request, review, or comment checks failed. Run the refresh again.",
+            "created_at": generated,
+        })
+    attention_items.sort(key=lambda item: item.get("created_at") or "", reverse=True)
+    attention_items.sort(key=lambda item: ATTENTION_ORDER.get(item.get("kind"), 9))
+    totals["attention"] = len(attention_items)
+    totals["attention_complete"] = attention_complete
     return {
         "author": AUTHOR,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": generated,
         "weights": WEIGHTS,
         "reference_points": REF,
-        "totals": {
-            "merges": len(rows),
-            "closed": len(closed.rows),
-            "reverted": sum(1 for r in rows if r.get("reverted")),
-            "search_total": merged.total,
-            "search_complete": merged.total is not None and len(rows) == merged.total,
-            "details_complete": all(r["additions"] is not None and r["files"] is not None
-                                    for r in rows),
-            "closed_total": closed.total,
-            "closed_complete": closed.total is not None and len(closed.rows) == closed.total,
-            "reverts_complete": reverts_complete,
-            "pages_read": merged.pages,
-            "closed_pages": closed.pages,
-            "repos": len(merged.repos),
-            "lines": sum((r["additions"] or 0) + (r["deletions"] or 0) for r in rows),
-            "files": sum(r["files"] or 0 for r in rows),
-            "score": round(sum(r["score"] for r in rows), 1),
-        },
+        "totals": totals,
         "repos": merged.repos,
         "merges": rows,
         "closed": closed.rows,
+        "attention": attention_items,
     }
 
 
@@ -614,6 +856,17 @@ def write_md(doc):
     if gaps:
         out += ["**Incomplete:** " + "; ".join(gaps) + ".", ""]
 
+    attention = doc.get("attention") or []
+    if attention:
+        out += ["## Needs attention", "",
+                f"{len(attention)} item(s) need a look.", ""]
+        for item in attention:
+            line = f"- **{item['title']}** — {item['detail']}"
+            if item.get("url"):
+                line += f" [Open]({item['url']})"
+            out.append(line)
+        out.append("")
+
     out += ["| Repo | Merges | Lines | Best | Mean | Closed |", "|---|---:|---:|---:|---:|---:|"]
     for repo, rs in ranked(groups):
         out.append(f"| `{repo}` | {len(rs)} | "
@@ -652,6 +905,59 @@ def write_md(doc):
                        f"| [{mark['sha'][:8]}]({mark['url']}) | {(mark['date'] or '')[:10]} |")
 
     (HERE / "MERGES.md").write_text("\n".join(out) + "\n")
+
+
+def write_badges(doc):
+    """Write the dynamic GitHub README badge and wide profile card."""
+    author = doc["author"]
+    totals = doc["totals"]
+    merges, lines = totals["merges"], totals["lines"]
+    repos, closed = totals["repos"], totals["closed"]
+    files, reverted = totals["files"], totals["reverted"]
+    esc = lambda value: xml_escape(str(value), {'"': "&quot;"})
+    font = "-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"
+
+    label = f"{author} · merged work"
+    value = f"{merges} merged · {lines:,} lines"
+    lw = max(86, int(len(label) * 6.6) + 22)
+    vw = max(86, int(len(value) * 6.6) + 22)
+    w, h = lw + vw, 28
+    title = (f"{author}: {merges} merged pull requests, {repos} repos, "
+             f"{lines:,} lines changed")
+    badge = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(title)}">
+  <title>{esc(title)}</title>
+  <defs><clipPath id="r"><rect width="{w}" height="{h}" rx="6"/></clipPath></defs>
+  <g clip-path="url(#r)" font-family="{font}" font-size="12" font-weight="600" fill="#fff">
+    <rect width="{lw}" height="{h}" fill="#18181b"/>
+    <rect x="{lw}" width="{vw}" height="{h}" fill="#2563eb"/>
+    <text x="{lw // 2}" y="18" text-anchor="middle">{esc(label)}</text>
+    <text x="{lw + vw // 2}" y="18" text-anchor="middle">{esc(value)}</text>
+  </g>
+</svg>
+'''
+
+    status = (f"{merges} merged PRs · {lines:,} lines · {repos} repos · "
+              f"{closed} closed")
+    detail = f"{merges} merged · {files:,} files touched · {reverted} reverted"
+    name_size = 28 if len(author) <= 16 else 22
+    card = f'''<svg xmlns="http://www.w3.org/2000/svg" width="600" height="160" viewBox="0 0 600 160" role="img" aria-label="{esc(title)}">
+  <title>{esc(title)}</title>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#13294b"/></linearGradient></defs>
+  <rect width="600" height="160" rx="16" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="599" height="159" rx="15.5" fill="none" stroke="#233b5e"/>
+  <g font-family="{font}">
+    <text x="28" y="38" fill="#93c5fd" font-size="11" font-weight="700" letter-spacing="2">MERGE TRACKER</text>
+    <text x="28" y="76" fill="#f8fafc" font-size="{name_size}" font-weight="700">{esc(author)} — merged work</text>
+    <text x="28" y="104" fill="#cbd5e1" font-size="13">{esc(status)}</text>
+    <text x="28" y="136" fill="#60a5fa" font-size="13" font-weight="600">{esc(detail)}</text>
+    <text x="572" y="136" text-anchor="end" fill="#94a3b8" font-size="11">updated {esc(doc["generated_at"][:10])}</text>
+  </g>
+</svg>
+'''
+    site = HERE / "site" / "public"
+    site.mkdir(parents=True, exist_ok=True)
+    (site / "badge.svg").write_text(badge)
+    (site / "card.svg").write_text(card)
 
 
 def main():
@@ -718,15 +1024,19 @@ def main():
         marks = {**old, **marks}
     apply_reverts(merged.rows, marks)
 
-    doc = build_doc(merged, closed, reverts_complete)
+    attention, attention_complete = collect_attention(
+        merged.rows, closed.rows, refresh=args.refresh, warn=print, jobs=args.jobs)
+    doc = build_doc(merged, closed, reverts_complete, attention=attention,
+                    attention_complete=attention_complete)
     write_files(doc)
     write_md(doc)
+    write_badges(doc)
 
     print(f"{len(merged.rows)} merges (search said {merged.total}, {merged.pages} page(s)), "
           f"{len(closed.rows)} closed without a merge (said {closed.total}), "
           f"{doc['totals']['reverted']} reverted later, {len(merged.repos)} repos, "
           f"{doc['totals']['lines']} lines, {doc['totals']['files']} files, "
-          f"took {time.time() - started:.1f}s")
+          f"{len(doc['attention'])} need attention, took {time.time() - started:.1f}s")
     for repo, rs in ranked(by_repo(merged.rows)):
         print(f"  {repo:32s} {len(rs):2d} merges  total {round(sum(r['score'] for r in rs), 1):5}")
     if merged.notes:
@@ -734,14 +1044,17 @@ def main():
         for note in merged.notes:
             print("  " + note)
 
-    if not all(doc["totals"][k] for k in
-               ("search_complete", "details_complete", "closed_complete", "reverts_complete")):
+    core_ok = all(doc["totals"][k] for k in
+                  ("search_complete", "details_complete", "closed_complete", "reverts_complete"))
+    if not core_ok:
         print(f"WARNING: read {len(merged.rows)} merges of {merged.total}, "
               f"all details: {doc['totals']['details_complete']}, "
               f"closed: {len(closed.rows)} of {closed.total}, "
               f"reverts: {doc['totals']['reverts_complete']}")
-        return 1
-    return 0
+    if not attention_complete:
+        print("WARNING: one or more notification checks did not finish; "
+              "the attention list may be short.")
+    return 0 if core_ok else 1
 
 
 if __name__ == "__main__":

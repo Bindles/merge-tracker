@@ -3,14 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
 <title>Merged work</title>
+<script>
+(function () {
+  var key = "merge-tracker-theme";
+  var saved = null;
+  try { saved = localStorage.getItem(key); } catch (e) {}
+  var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme =
+    saved === "light" || saved === "dark" ? saved : (systemDark ? "dark" : "light");
+})();
+</script>
 <style>
-:root{--bg:#f7f7f5;--card:#fff;--ink:#14161a;--dim:#6b7280;--line:#e5e7eb;--blue:#2563eb;--teal:#0f766e}
+:root{color-scheme:light;--bg:#f7f7f5;--card:#fff;--ink:#14161a;--dim:#6b7280;--line:#e5e7eb;--blue:#2563eb;--blue-soft:rgba(37,99,235,.10);--teal:#0f766e;--track:#eef0f2;--on-ink:#fff;--badge:#dc2626;--amber:#92400e;--amber-bg:#fff7ed;--amber-line:#fed7aa;--err:#b91c1c;--shadow:0 12px 30px rgba(15,23,42,.14)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0f17;--card:#151b26;--ink:#e6edf3;--dim:#94a3b8;--line:#273244;--blue:#60a5fa;--blue-soft:rgba(96,165,250,.14);--teal:#2dd4bf;--track:#1e293b;--on-ink:#0b0f17;--badge:#ef4444;--amber:#fcd34d;--amber-bg:#2a2112;--amber-line:#5b461a;--err:#fca5a5;--shadow:0 12px 32px rgba(0,0,0,.5)}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 main{max-width:1060px;margin:0 auto;padding:40px 20px 72px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.tools{display:flex;gap:8px;align-items:center}
+.tool{font:inherit;font-size:12px;padding:7px 12px;border:1px solid var(--line);background:var(--card);border-radius:999px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px;line-height:1.2}
+.tool:hover{border-color:var(--blue)}
+.tool svg{width:15px;height:15px;display:block}
+.tool.small{padding:4px 10px;font-size:11px}
+.bell{position:relative;padding:7px 10px}
+.badge{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--badge);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.notif{position:relative}
+.notif-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(430px,calc(100vw - 32px));max-height:min(72vh,560px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;z-index:30}
+.notif-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.notif-head strong{font-size:13px}
+.notif-item{display:block;padding:10px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:var(--bg);color:var(--ink);text-decoration:none}
+.notif-item:hover{border-color:var(--blue)}
+.notif-item.read{opacity:.58}
+.notif-title{display:block;font-weight:600;font-size:13px;margin:3px 0 2px}
+.notif-kind{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--blue)}
+.notif-detail{display:block;color:var(--dim);font-size:12.5px;line-height:1.45}
+.notif-meta{display:block;color:var(--dim);font-size:11px;margin-top:5px}
+.notif-item .open{display:inline-block;color:var(--blue);font-size:11.5px;font-weight:600;margin-top:6px}
+.notif-empty{color:var(--dim);font-size:13px;margin:6px 0}
+.alertbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 0;padding:10px 12px 10px 14px;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--ink);border-radius:10px;font-size:13px}
 .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
 h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
 .lede{margin:0;color:var(--dim);max-width:60ch}
@@ -21,18 +56,19 @@ h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
 .stat span{color:var(--dim);font-size:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
 .card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 16px;font-weight:600}
+.card h3{font-size:13px;margin:16px 0 6px}
 .chart{margin-bottom:24px}
 .chart svg{display:block;width:100%;height:auto}
 .axis{stroke:var(--line);stroke-width:1}
 .axis-label{fill:var(--dim);font-size:11px}
-.area{fill:rgba(37,99,235,.10)}
+.area{fill:var(--blue-soft)}
 .line{fill:none;stroke:var(--blue);stroke-width:2;stroke-linejoin:round}
 .dot{fill:var(--blue)}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
 .repo{display:grid;grid-template-columns:minmax(158px,1.1fr) 2fr auto;gap:12px;align-items:center;padding:5px 0;font-size:13px}
 .repo a{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .repo a:hover{color:var(--blue)}
-.rack{background:#eef0f2;border-radius:4px;height:8px;overflow:hidden}
+.rack{background:var(--track);border-radius:4px;height:8px;overflow:hidden}
 .rack i{display:block;height:100%;background:var(--blue)}
 .repo .n{color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 .best{display:flex;flex-direction:column;gap:10px}
@@ -44,7 +80,7 @@ h1{font-size:34px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
 .best-row .score{font-variant-numeric:tabular-nums;font-weight:600}
 .filter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
 button{font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--line);background:var(--card);border-radius:999px;cursor:pointer;color:var(--ink)}
-button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
 input{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:200px;margin-left:auto}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
@@ -57,20 +93,50 @@ td:nth-child(1),td:nth-child(4){white-space:nowrap}
 a{color:var(--blue)}
 tbody a{text-decoration:none}
 tbody a:hover{text-decoration:underline}
-.sbar{display:inline-block;width:52px;height:6px;background:#eef0f2;border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:7px}
+.sbar{display:inline-block;width:52px;height:6px;background:var(--track);border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:7px}
 .sbar i{display:block;height:100%;background:var(--teal)}
 .tier{font-size:11px;color:var(--dim)}
+.share .hint{color:var(--dim);font-size:13px;margin:-6px 0 14px}
+.share-preview{margin:12px 0 4px}
+.share-preview img{display:block;max-width:100%;height:auto}
+.card-preview{border-radius:12px}
+.snippet{display:flex;gap:8px;align-items:flex-start;margin:0 0 12px}
+.snippet pre{flex:1;margin:0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;overflow:auto}
+.snippet code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word}
 footer{margin-top:32px;color:var(--dim);font-size:12.5px;line-height:1.6}
-footer code{background:#eef0f2;padding:1px 5px;border-radius:4px;font-size:12px}
-.err{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:#b91c1c}
-@media (max-width:760px){.split{grid-template-columns:1fr}h1{font-size:28px}input{margin-left:0;min-width:0;flex:1}}
+footer code{background:var(--track);padding:1px 5px;border-radius:4px;font-size:12px}
+.err{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--err)}
+@media (max-width:760px){.split{grid-template-columns:1fr}h1{font-size:28px}input{margin-left:0;min-width:0;flex:1}.snippet{flex-direction:column}.snippet pre{width:100%}}
 </style>
 </head>
 <body>
 <main>
-  <div class="eyebrow">Open source progress</div>
-  <h1>Merged work</h1>
+  <div class="topbar">
+    <div>
+      <div class="eyebrow">Open source progress</div>
+      <h1>Merged work</h1>
+    </div>
+    <div class="tools">
+      <button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+        <span id="theme-icon" aria-hidden="true">☾</span><span id="theme-text">Dark</span>
+      </button>
+      <div class="notif">
+        <button id="bell" class="tool bell" type="button" aria-label="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel" title="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span id="bell-count" class="badge" hidden>0</span>
+        </button>
+        <div id="notif-panel" class="notif-panel" role="region" aria-label="Notifications" hidden>
+          <div class="notif-head">
+            <strong>Notifications</strong>
+            <button id="mark-read" class="tool small" type="button" hidden>Mark all read</button>
+          </div>
+          <div id="notif-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <p class="lede" id="lede">Loading the merged work…</p>
+  <p class="alertbar" id="alertbar" hidden><span id="alert-text"></span><button id="show-notif" class="tool small" type="button">Show notifications</button></p>
   <p class="stale" id="live" hidden></p>
   <p class="stale" id="partial" hidden></p>
 
@@ -91,6 +157,118 @@ const day = iso => new Date(iso).toLocaleDateString("en-GB", {day: "numeric", mo
 let DATA = null;
 let pick = null, query = "", sort = {k: "score", dir: -1};
 
+const THEME_KEY = "merge-tracker-theme";
+const READ_KEY = "merge-tracker-read";
+const ATTN_LABEL = {comment: "Reply needed", review_requested: "Review requested",
+  open_pr: "Open pull request", reverted: "Reverted", incomplete: "Data check"};
+let ATTENTION = [];
+let READ = new Set();
+try {
+  const raw = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
+  if (Array.isArray(raw)) READ = new Set(raw.filter(x => typeof x === "string"));
+} catch (e) {}
+
+function paintTheme() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.getElementById("theme-icon").textContent = dark ? "☀" : "☾";
+  document.getElementById("theme-text").textContent = dark ? "Light" : "Dark";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const btn = document.getElementById("theme");
+  btn.setAttribute("aria-label", label);
+  btn.title = label;
+}
+document.getElementById("theme").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  paintTheme();
+});
+paintTheme();
+
+function saveRead() {
+  try { localStorage.setItem(READ_KEY, JSON.stringify([...READ].slice(-500))); } catch (e) {}
+}
+function unreadCount() {
+  return ATTENTION.filter(a => !READ.has(a.id)).length;
+}
+function paintNotifications() {
+  const n = unreadCount();
+  const count = document.getElementById("bell-count");
+  count.hidden = n === 0;
+  count.textContent = n > 99 ? "99+" : String(n);
+  document.getElementById("bell").setAttribute("aria-label",
+    n ? "Notifications: " + n + " unread" : "Notifications");
+  const bar = document.getElementById("alertbar");
+  bar.hidden = n === 0;
+  if (n) {
+    document.getElementById("alert-text").textContent =
+      n === 1 ? "1 notification needs your attention." : n + " notifications need your attention.";
+  }
+  document.getElementById("mark-read").hidden = n === 0;
+  const list = document.getElementById("notif-list");
+  if (!ATTENTION.length) {
+    list.innerHTML = '<p class="notif-empty">No notifications. All clear.</p>';
+    return;
+  }
+  list.innerHTML = ATTENTION.map(a => {
+    const read = READ.has(a.id);
+    const body = '<span class="notif-kind">' + esc(ATTN_LABEL[a.kind] || a.kind) + "</span>" +
+      '<span class="notif-title">' + esc(a.title) + "</span>" +
+      '<span class="notif-detail">' + esc(a.detail) + "</span>" +
+      (a.repo ? '<span class="notif-meta">' + esc(a.repo) +
+        (a.number ? " #" + a.number : "") +
+        (a.created_at ? " · " + String(a.created_at).slice(0, 10) : "") + "</span>" : "");
+    if (a.url) {
+      return '<a class="notif-item' + (read ? " read" : "") + '" href="' + esc(a.url) +
+        '" target="_blank" rel="noreferrer" data-id="' + esc(a.id) + '">' + body +
+        '<span class="open">Open ↗</span></a>';
+    }
+    return '<div class="notif-item' + (read ? " read" : "") + '">' + body + "</div>";
+  }).join("");
+}
+function setPanel(open) {
+  document.getElementById("notif-panel").hidden = !open;
+  document.getElementById("bell").setAttribute("aria-expanded", String(open));
+}
+document.getElementById("bell").addEventListener("click", e => {
+  e.stopPropagation();
+  setPanel(document.getElementById("notif-panel").hidden);
+});
+document.getElementById("show-notif").addEventListener("click", e => {
+  e.stopPropagation();
+  setPanel(true);
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest(".notif")) setPanel(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") setPanel(false);
+});
+document.getElementById("mark-read").addEventListener("click", () => {
+  ATTENTION.forEach(a => READ.add(a.id));
+  saveRead();
+  paintNotifications();
+});
+document.getElementById("notif-list").addEventListener("click", e => {
+  const a = e.target.closest("a.notif-item");
+  if (!a) return;
+  READ.add(a.dataset.id);
+  saveRead();
+  setTimeout(paintNotifications, 0);
+});
+paintNotifications();
+
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) {}
+  ta.remove();
+}
+
 fetch("data.json", {cache: "no-store"})
   .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(d => { DATA = d; draw(); })
@@ -105,6 +283,11 @@ function draw() {
   const repos = [...new Set(rows.map(r => r.repo))];
   document.title = d.author + " — merged work";
   document.querySelector("h1").textContent = d.author;
+  ATTENTION = (d.attention || []).map(a => Object.assign({}, a, {
+    id: a.id || [a.kind || "item", a.repo || "", a.number || "", a.created_at || ""].join(":")
+  }));
+  paintNotifications();
+
   const parts = Object.entries(d.weights || {}).map(([k, v]) =>
     Math.round(v * 100) + "% " + ({impact: "size of the change", reach: "stars of the repo",
       scope: "files touched", talk: "discussion", kind: "code against docs"}[k] || k));
@@ -132,6 +315,9 @@ function draw() {
   }
   if (t.reverts_complete === false) {
     gaps.push("the revert check did not finish");
+  }
+  if (t.attention_complete === false) {
+    gaps.push("some notification checks did not finish");
   }
   if (gaps.length) {
     const el = document.getElementById("partial");
@@ -201,7 +387,44 @@ function draw() {
           <tbody id="tc"></tbody>
         </table>
       </div>
+    </div>
+    <div class="card share" style="margin-top:16px">
+      <h2>Show it on your GitHub</h2>
+      <p class="hint">Add the live badge or the wide card to a README or your GitHub profile README. Both update when this tracker refreshes.</p>
+      <div class="share-preview">
+        <img src="badge.svg" alt="Merge tracker badge">
+        <img src="card.svg" alt="Merge tracker summary card" class="card-preview">
+      </div>
+      <h3>Badge Markdown</h3>
+      <div class="snippet">
+        <pre><code id="share-badge"></code></pre>
+        <button class="tool small" type="button" data-copy="share-badge">Copy</button>
+      </div>
+      <h3>Wide card Markdown</h3>
+      <div class="snippet">
+        <pre><code id="share-card"></code></pre>
+        <button class="tool small" type="button" data-copy="share-card">Copy</button>
+      </div>
     </div>`;
+
+  const base = new URL(".", location.href).href;
+  document.getElementById("share-badge").textContent =
+    "[![Merged work](" + base + "badge.svg)](" + base + ")";
+  document.getElementById("share-card").textContent =
+    "[![Merge tracker](" + base + "card.svg)](" + base + ")";
+  document.querySelectorAll("[data-copy]").forEach(btn => btn.addEventListener("click", () => {
+    const text = document.getElementById(btn.dataset.copy).textContent;
+    const old = btn.textContent;
+    const done = () => {
+      btn.textContent = "Copied";
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }));
 
   document.getElementById("built").textContent =
     "Data built " + d.generated_at.slice(0, 16).replace("T", " ") +

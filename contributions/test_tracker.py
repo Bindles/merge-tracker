@@ -218,7 +218,8 @@ def test_build_doc():
     assert totals["reverts_complete"] is True
     assert refresh.build_doc(merged, closed, False)["totals"]["reverts_complete"] is False
     assert set(doc) == {"author", "generated_at", "weights", "reference_points",
-                        "totals", "repos", "merges", "closed"}
+                        "totals", "repos", "merges", "closed", "attention"}
+    assert totals["attention"] == 0 and totals["attention_complete"] is True
     print("build_doc: totals and keys")
 
 
@@ -240,7 +241,9 @@ def test_write_md():
             assert "## Closed without a merge" in text
             assert "| `o/r` | 1 |" in text
             refresh.write_md(refresh.build_doc(merged, closed, False))
-            assert "the revert check did not finish" in (Path(tmp) / "MERGES.md").read_text()
+            text = (Path(tmp) / "MERGES.md").read_text()
+            assert "the revert check did not finish" in text
+            assert "## Needs attention" in text
         finally:
             refresh.HERE = saved
     print("write_md: sections written")
@@ -444,6 +447,8 @@ def test_pages_workflow():
     assert "actions/upload-pages-artifact" in text
     assert "needs: refresh" in text
     assert "actions/deploy-pages" in text
+    assert "contributions/site/public/badge.svg" in text
+    assert "contributions/site/public/card.svg" in text
     print("workflow: schedule, manual run, and Pages deploy")
 
 
@@ -519,6 +524,173 @@ def test_page_error():
     print("page error: keeps the pages that work and warns")
 
 
+def test_comment_attention():
+    comments = [
+        {"id": 1, "user": {"login": "alice", "type": "User"}, "body": "mine",
+         "created_at": "2026-12-01T00:00:00Z", "html_url": "c1"},
+        {"id": 2, "user": {"login": "bob", "type": "User"},
+         "body": "Can you check " + "this " * 40, "created_at": "2026-12-02T00:00:00Z",
+         "html_url": "c2"},
+        {"id": 3, "user": {"login": "dependabot[bot]", "type": "Bot"}, "body": "bump",
+         "created_at": "2026-12-03T00:00:00Z", "html_url": "c3"},
+    ]
+    item = refresh.comment_attention("o/r", 5, "pr-url", "alice", comments)
+    assert item["kind"] == "comment" and item["id"] == "comment:o/r#5:2"
+    assert item["url"] == "c2" and "@bob" in item["detail"] and item["detail"].endswith('..."')
+    assert len(item["detail"]) < 220
+
+    comments.append({"id": 4, "user": {"login": "alice", "type": "User"},
+                     "body": "Answered", "created_at": "2026-12-04T00:00:00Z",
+                     "html_url": "c4"})
+    assert refresh.comment_attention("o/r", 5, "pr-url", "alice", comments) is None
+    assert refresh.comment_attention("o/r", 5, "pr-url", "alice", comments[:1]) is None
+    assert refresh.comment_attention("o/r", 5, "pr-url", "alice", [comments[2]]) is None
+    print("comment attention: other people wait, bots and replies clear")
+
+
+def test_collect_attention():
+    saved_author, saved_api = refresh.AUTHOR, refresh.api
+    refresh.AUTHOR = "alice"
+
+    def fake(url, refresh_flag=False):
+        if "search/issues" in url:
+            if "review-requested:alice" in url:
+                return {"total_count": 1, "items": [
+                    {"repository_url": "https://api.github.com/repos/o/r", "number": 9,
+                     "title": "review me", "html_url": "https://github.com/o/r/pull/9",
+                     "created_at": "2026-12-14T00:00:00Z", "comments": 0,
+                     "user": {"login": "carol"}}]}
+            if "is:open" in url:
+                return {"total_count": 1, "items": [
+                    {"repository_url": "https://api.github.com/repos/o/r", "number": 7,
+                     "title": "open work", "html_url": "https://github.com/o/r/pull/7",
+                     "created_at": "2026-12-13T00:00:00Z", "comments": 0}]}
+            return {"total_count": 0, "items": []}
+        if "/issues/1/comments" in url:
+            return [{"id": 11, "user": {"login": "bob", "type": "User"},
+                     "body": "Can you check this edge case?",
+                     "created_at": "2026-12-15T10:00:00Z",
+                     "html_url": "https://github.com/o/r/pull/1#issuecomment-11"}]
+        if "/pulls/1/comments" in url:
+            return []
+        if "/issues/3/comments" in url:
+            return [{"id": 31, "user": {"login": "alice", "type": "User"},
+                     "body": "Fixed.", "created_at": "2026-12-15T10:00:00Z",
+                     "html_url": "u"}]
+        if "/pulls/7/comments" in url:
+            return []
+        raise AssertionError("unexpected URL " + url)
+
+    refresh.api = fake
+    try:
+        merged = [
+            {"repo": "o/r", "number": 1, "title": "one",
+             "url": "https://github.com/o/r/pull/1", "comments": 1, "review_comments": 1},
+            {"repo": "o/r", "number": 2, "title": "two", "url": "u2",
+             "comments": 0, "review_comments": 0},
+        ]
+        closed = [{"repo": "o/r", "number": 3, "title": "three", "url": "u3",
+                   "comments": 1}]
+        items, complete = refresh.collect_attention(merged, closed, jobs=2)
+    finally:
+        refresh.api, refresh.AUTHOR = saved_api, saved_author
+    assert complete is True
+    by_kind = {item["kind"]: item for item in items}
+    assert set(by_kind) == {"comment", "review_requested", "open_pr"}, items
+    assert "#1" in by_kind["comment"]["detail"] and "bob" in by_kind["comment"]["detail"]
+    assert by_kind["comment"]["url"].endswith("#issuecomment-11")
+    assert by_kind["open_pr"]["number"] == 7
+    assert by_kind["review_requested"]["number"] == 9
+    assert not any(item.get("number") == 3 for item in items)
+    print("attention: unanswered comments, review requests, and open pull requests")
+
+
+def test_attention_failure_is_incomplete():
+    saved_author, saved_api = refresh.AUTHOR, refresh.api
+    refresh.AUTHOR = "alice"
+
+    def broken(url, refresh_flag=False):
+        if "search/issues" in url:
+            return {"total_count": 0, "items": []}
+        if "/issues/1/comments" in url:
+            raise RuntimeError("boom")
+        return []
+
+    warnings = []
+    refresh.api = broken
+    try:
+        items, complete = refresh.collect_attention(
+            [{"repo": "o/r", "number": 1, "url": "u", "comments": 1}], [],
+            warn=warnings.append, jobs=1)
+    finally:
+        refresh.api, refresh.AUTHOR = saved_api, saved_author
+    assert items == [] and complete is False
+    assert any("attention:" in warning and "boom" in warning for warning in warnings)
+    print("attention failure: warns and marks the check incomplete")
+
+
+def test_build_doc_attention():
+    saved_author = refresh.AUTHOR
+    refresh.AUTHOR = "alice"
+    try:
+        rows = [{"repo": "o/r", "number": 1, "title": "fix: one", "url": "pr-url",
+                 "additions": 10, "deletions": 2, "files": 1, "score": 0.0,
+                 "reverted": True,
+                 "reverted_by": {"sha": "abcdef123456", "date": "2026-12-03T00:00:00Z",
+                                 "url": "https://github.com/o/r/commit/abcdef123456"}}]
+        merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+        closed = refresh.Result([{"repo": "o/r"}], 1, 1)
+        extra = [{"id": "comment:o/r#1:9", "kind": "comment",
+                  "title": "Comment needs a review", "detail": "@bob commented",
+                  "created_at": "2026-12-04T00:00:00Z", "url": "comment-url"}]
+        doc = refresh.build_doc(merged, closed, False, attention=extra,
+                                attention_complete=False)
+        ids = [item["id"] for item in doc["attention"]]
+        assert "comment:o/r#1:9" in ids and "reverted:o/r#1" in ids
+        assert "incomplete:data" in ids and "incomplete:notifications" in ids
+        assert doc["totals"]["attention"] == len(doc["attention"]) == 4
+        assert doc["attention"][0]["kind"] == "comment"
+        assert doc["attention"][-1]["kind"] == "incomplete"
+    finally:
+        refresh.AUTHOR = saved_author
+    print("build_doc attention: comments, reverts, and incomplete checks")
+
+
+def test_write_badges():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = refresh.HERE, refresh.AUTHOR
+        refresh.HERE = Path(tmp)
+        refresh.AUTHOR = "alice"
+        try:
+            rows = [{"repo": "o/r", "number": 1, "additions": 1200, "deletions": 34,
+                     "files": 3, "score": 50.0, "reverted": False}]
+            merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+            doc = refresh.build_doc(merged, refresh.Result([], 0, 0))
+            refresh.write_badges(doc)
+            badge = (Path(tmp) / "site" / "public" / "badge.svg").read_text()
+            card = (Path(tmp) / "site" / "public" / "card.svg").read_text()
+            import xml.etree.ElementTree as ET
+            ET.fromstring(badge)
+            ET.fromstring(card)
+            assert "alice" in badge and "1 merged" in badge and "1,234 lines" in badge
+            assert "alice" in card and "MERGE TRACKER" in card and "1,234" in card
+        finally:
+            refresh.HERE, refresh.AUTHOR = saved
+    print("badges: badge.svg and card.svg are valid SVG with current totals")
+
+
+def test_site_theme_and_notifications():
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text()
+    assert "prefers-color-scheme: dark" in html
+    assert ':root[data-theme="dark"]' in html
+    assert "merge-tracker-theme" in html and 'id="theme"' in html
+    assert 'id="bell"' in html and 'id="notif-panel"' in html
+    assert "merge-tracker-read" in html and "Mark all read" in html
+    assert "badge.svg" in html and "card.svg" in html
+    assert "Show it on your GitHub" in html
+    print("site: light and dark mode, notifications, and GitHub share card")
+
+
 if __name__ == "__main__":
     test_one_page()
     test_three_pages()
@@ -545,4 +717,10 @@ if __name__ == "__main__":
     test_search_cap()
     test_all_pages_fail()
     test_page_error()
+    test_comment_attention()
+    test_collect_attention()
+    test_attention_failure_is_incomplete()
+    test_build_doc_attention()
+    test_write_badges()
+    test_site_theme_and_notifications()
     print("all tracker tests passed")
