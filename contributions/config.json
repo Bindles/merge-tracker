@@ -4,5 +4,6 @@
     "laravel/rust#205": "docs",
     "laravel/rust#206": "docs",
     "laravel/rust#208": "docs"
-  }
+  },
+  "closed_overrides": {}
 }

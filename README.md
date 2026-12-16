@@ -123,6 +123,11 @@ items marked `yes` or `maybe`, and `totals.closed_with_reason` counts items
 with a quote. The reason comes from keyword rules and public text, not a
 maintainer's private intent. Read the linked comment before you act on it.
 
+When a keyword match is wrong, fix it in `config.json` with `closed_overrides`.
+Give the pull request key, a reason key from the table above, and an optional
+custom `next_step`. The quote and source link stay as found. Run the script
+again to apply the change.
+
 ## Show it on your GitHub
 
 `refresh.py` writes two SVGs to the site:
@@ -163,13 +168,19 @@ can take a few minutes to appear.
 
 ## Make it yours
 
-`contributions/config.json` holds three things:
+`contributions/config.json` holds four things:
 
 ```json
 {
   "author": "your-login",
   "weights": {"impact": 0.5, "reach": 0.2, "scope": 0.1, "talk": 0.1, "kind": 0.1},
-  "overrides": {"owner/repo#123": "docs"}
+  "overrides": {"owner/repo#123": "docs"},
+  "closed_overrides": {
+    "owner/repo#456": {
+      "reason": "not_accepted",
+      "next_step": "Do not reopen. Open an issue instead."
+    }
+  }
 }
 ```
 
@@ -178,6 +189,12 @@ can take a few minutes to appear.
 - `overrides` sets the kind when a title hides what a pull request changed.
   The kind is normally guessed from the title. The file list would cost one
   request per pull request.
+- `closed_overrides` fixes a wrong closed reason or next step for one pull
+  request. `reason` uses a key from the reason table: `duplicate`,
+  `already_done`, `needs_info`, `needs_changes`, `not_accepted`,
+  `closed_by_you`, `automatic`, or `unclear`. `next_step` is optional; without
+  it, the new reason uses its default next step. If you give only `next_step`,
+  the detected reason stays.
 
 Change a weight and run the script again; the scores update from the cache
 without another fetch. To keep several authors, put each one in its own file:
@@ -271,7 +288,7 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | Path | What it is |
 | --- | --- |
 | `contributions/refresh.py` | the fetch, score, revert check and writer |
-| `contributions/config.json` | author, weights and kind overrides |
+| `contributions/config.json` | author, weights, kind overrides, and closed reason overrides |
 | `contributions/merges.json` | the database: merges, closed pull requests with reasons, attention, totals |
 | `contributions/MERGES.md` | the same record as a Markdown map, with Needs attention and closed reasons |
 | `contributions/site/public/` | the dashboard, `data.json`, `badge.svg`, and `card.svg` |
@@ -321,7 +338,8 @@ cd contributions && python3 bench.py
   otherwise it warns and adds an incomplete item. The timeline comments are
   reused for the notification check, so they are not fetched twice.
 - Closed reasons come from public comments and keyword rules. A silent close
-  shows **No stated reason**; it does not guess the maintainer's intent.
+  shows **No stated reason**; it does not guess the maintainer's intent. Use
+  `closed_overrides` in `config.json` to correct a wrong match.
 
 ## Rust + GPUI version
 

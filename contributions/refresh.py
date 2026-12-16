@@ -23,8 +23,8 @@ Usage
   GITHUB_TOKEN=... python3 refresh.py
 
 Set the author in config.json, pass --user, or pass --config to read another
-file. A config file holds the author, the score weights, and the
-per-pull-request kind overrides.
+file. A config file holds the author, the score weights, the
+per-pull-request kind overrides, and closed pull request reason overrides.
 
 Without a token GitHub allows 60 requests an hour. Requests run in parallel,
 so a cold run costs about one round trip per batch. A total failure stops the
@@ -73,6 +73,10 @@ KIND_FACTOR = {"code": 1.0, "chore": 0.6, "docs": 0.5}
 # Rows whose title hides what they change. The file list costs one request per
 # pull request, so these stay in config.json. (repo, pr number) -> kind.
 KIND_OVERRIDES = {}
+
+# Fix a wrong closed-reason match or next step by hand. Set these in config.json
+# as closed_overrides. (repo, pr number) -> {"reason": key, "next_step": text}.
+CLOSED_OVERRIDES = {}
 
 # Notification order: comments first, then review requests, reverts, open PRs, data gaps.
 ATTENTION_ORDER = {"comment": 0, "review_requested": 1, "reverted": 2, "open_pr": 3,
@@ -182,7 +186,7 @@ def load_config(path, required=False):
 
 
 def apply_config(raw):
-    """Set normalized weights and kind overrides; return the config author."""
+    """Set normalized weights and overrides; return the config author."""
     author = raw.get("author", "")
     if not isinstance(author, str):
         raise ConfigError("author must be a string.")
@@ -215,6 +219,36 @@ def apply_config(raw):
         if not repo or not number.isdigit():
             raise ConfigError(f"override {key!r} must look like owner/repo#123.")
         KIND_OVERRIDES[(repo, int(number))] = kind
+
+    closed_overrides = raw.get("closed_overrides", {})
+    if not isinstance(closed_overrides, dict):
+        raise ConfigError("closed_overrides must be an object.")
+    CLOSED_OVERRIDES.clear()
+    for key, override in closed_overrides.items():
+        repo, _, number = key.rpartition("#")
+        if not repo or not number.isdigit():
+            raise ConfigError(f"closed override {key!r} must look like owner/repo#123.")
+        if not isinstance(override, dict):
+            raise ConfigError(f"closed override {key!r} must be an object.")
+        unknown = sorted(set(override) - {"reason", "next_step"})
+        if unknown:
+            raise ConfigError(f"closed override {key!r} has unknown field {unknown[0]!r}; "
+                              "use reason, next_step.")
+        reason = override.get("reason")
+        next_step = override.get("next_step")
+        if reason is None and next_step is None:
+            raise ConfigError(f"closed override {key!r} needs reason or next_step.")
+        if reason is not None and reason not in CLOSED_REASONS:
+            raise ConfigError(f"closed override {key!r} reason must be one of "
+                              f"{', '.join(CLOSED_REASON_ORDER)}.")
+        if next_step is not None:
+            if not isinstance(next_step, str) or not next_step.strip():
+                raise ConfigError(f"closed override {key!r} next_step must be a "
+                                  "non-empty string.")
+            next_step = next_step.strip()
+        CLOSED_OVERRIDES[(repo, int(number))] = {
+            "reason": reason, "next_step": next_step,
+        }
     return author.strip()
 
 LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
@@ -545,6 +579,23 @@ def closed_reason(key, closer, author_closed, detail, quote, url, pr_url):
     }
 
 
+def apply_closed_overrides(rows):
+    """Apply config.json closed_overrides to closed rows in place."""
+    for row in rows:
+        override = CLOSED_OVERRIDES.get((row.get("repo"), row.get("number")))
+        if not override:
+            continue
+        key = override.get("reason")
+        if key:
+            info = CLOSED_REASONS[key]
+            row["close_reason"] = key
+            row["reason_label"] = info["label"]
+            row["revive"] = info["revive"]
+            row["next_step"] = info["next_step"]
+        if override.get("next_step"):
+            row["next_step"] = override["next_step"]
+
+
 def classify_closed(row, comments=None, reviews=None, events=None, author=None):
     """Explain one closed pull request from its comments, reviews, and close event."""
     author = author or AUTHOR
@@ -700,6 +751,7 @@ def collect_closed_details(rows, refresh=False, warn=None, jobs=None, previous=N
         warn(f"closed: {note}")
     if len(kept) > 5:
         warn(f"closed: {len(kept) - 5} more kept old reasons")
+    apply_closed_overrides(rows)
     return not failures, threads
 
 

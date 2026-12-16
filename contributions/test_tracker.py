@@ -250,18 +250,27 @@ def test_write_md():
 
 
 def test_config():
-    saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES))
+    saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
+             dict(refresh.CLOSED_OVERRIDES))
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
         path.write_text(json.dumps({
             "author": "alice",
             "weights": {"impact": 0.5},
             "overrides": {"o/r#7": "docs"},
+            "closed_overrides": {
+                "o/r#8": {"reason": "not_accepted", "next_step": "Open an issue instead."},
+                "o/r#9": {"next_step": "Reply with the missing steps."},
+            },
         }))
         try:
             assert refresh.apply_config(refresh.load_config(path)) == "alice"
             assert abs(sum(refresh.WEIGHTS.values()) - 1) < 1e-9
             assert refresh.KIND_OVERRIDES[("o/r", 7)] == "docs"
+            assert refresh.CLOSED_OVERRIDES[("o/r", 8)] == {
+                "reason": "not_accepted", "next_step": "Open an issue instead."}
+            assert refresh.CLOSED_OVERRIDES[("o/r", 9)] == {
+                "reason": None, "next_step": "Reply with the missing steps."}
             row = {"additions": 10, "deletions": 2, "repo_stars": 100, "files": 1,
                    "comments": 0, "review_comments": 0, "kind": "code"}
             total, _ = refresh.score(row)
@@ -272,11 +281,14 @@ def test_config():
             refresh.WEIGHTS.update(saved[1])
             refresh.KIND_OVERRIDES.clear()
             refresh.KIND_OVERRIDES.update(saved[2])
-    print("config: author, normalized weights, overrides")
+            refresh.CLOSED_OVERRIDES.clear()
+            refresh.CLOSED_OVERRIDES.update(saved[3])
+    print("config: author, normalized weights, kind and closed reason overrides")
 
 
 def test_config_errors():
-    saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES))
+    saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
+             dict(refresh.CLOSED_OVERRIDES))
     cases = [
         ("{", "Could not read"),
         ('{"author": 7}', "author must be a string"),
@@ -286,6 +298,15 @@ def test_config_errors():
          "above 0"),
         ('{"overrides": {"o/r": "docs"}}', "owner/repo#123"),
         ('{"overrides": {"o/r#7": "nope"}}', "one of"),
+        ('{"closed_overrides": []}', "must be an object"),
+        ('{"closed_overrides": {"o/r#7": "nope"}}', "must be an object"),
+        ('{"closed_overrides": {"o/r": {"reason": "unclear"}}}', "owner/repo#123"),
+        ('{"closed_overrides": {"o/r#7": {}}}', "needs reason or next_step"),
+        ('{"closed_overrides": {"o/r#7": {"reason": "bad"}}}', "one of"),
+        ('{"closed_overrides": {"o/r#7": {"reason": "unclear", "next_step": ""}}}',
+         "non-empty string"),
+        ('{"closed_overrides": {"o/r#7": {"reason": "unclear", "step": "x"}}}',
+         "unknown field"),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
@@ -304,6 +325,8 @@ def test_config_errors():
             refresh.WEIGHTS.update(saved[1])
             refresh.KIND_OVERRIDES.clear()
             refresh.KIND_OVERRIDES.update(saved[2])
+            refresh.CLOSED_OVERRIDES.clear()
+            refresh.CLOSED_OVERRIDES.update(saved[3])
     print("config: clear errors for bad JSON and values")
 
 
@@ -842,6 +865,77 @@ def test_closed_details_failure_and_previous():
     print("closed details failure: keeps the last reason or marks the check incomplete")
 
 
+def test_closed_reason_overrides():
+    saved = (dict(refresh.CLOSED_OVERRIDES), refresh.AUTHOR, refresh.api)
+    try:
+        rows = [
+            {"repo": "o/r", "number": 1, "close_reason": "needs_info",
+             "reason_label": "Needs a reply or fix", "revive": "yes", "next_step": "old",
+             "reason_quote": "Question?", "reason_url": "c1"},
+            {"repo": "o/r", "number": 2, "close_reason": "unclear",
+             "reason_label": "No stated reason", "revive": "maybe", "next_step": "old",
+             "reason_quote": "", "reason_url": "u2"},
+            {"repo": "o/r", "number": 3, "close_reason": "duplicate",
+             "reason_label": "Duplicate or superseded", "revive": "no", "next_step": "keep",
+             "reason_quote": "dup", "reason_url": "c3"},
+        ]
+        refresh.CLOSED_OVERRIDES.clear()
+        refresh.CLOSED_OVERRIDES.update({
+            ("o/r", 1): {"reason": "already_done",
+                         "next_step": "No need to reopen; the docs cover this."},
+            ("o/r", 2): {"reason": "not_accepted", "next_step": None},
+            ("o/r", 3): {"reason": None, "next_step": "Follow #9 instead."},
+        })
+        refresh.apply_closed_overrides(rows)
+        assert rows[0]["close_reason"] == "already_done"
+        assert rows[0]["reason_label"] == "Already handled" and rows[0]["revive"] == "no"
+        assert rows[0]["next_step"] == "No need to reopen; the docs cover this."
+        assert rows[0]["reason_quote"] == "Question?" and rows[0]["reason_url"] == "c1"
+        assert rows[1]["close_reason"] == "not_accepted"
+        assert rows[1]["next_step"] == refresh.CLOSED_REASONS["not_accepted"]["next_step"]
+        assert rows[2]["close_reason"] == "duplicate" and rows[2]["revive"] == "no"
+        assert rows[2]["next_step"] == "Follow #9 instead."
+
+        refresh.AUTHOR = "alice"
+        refresh.CLOSED_OVERRIDES.clear()
+        refresh.CLOSED_OVERRIDES[("o/r", 1)] = {
+            "reason": "needs_info", "next_step": "Reply with the missing steps."}
+
+        def fake(url, refresh_flag=False):
+            if "/issues/1/timeline" in url:
+                return [
+                    {"event": "commented", "id": 11, "user": {"login": "alice", "type": "User"},
+                     "body": "Closing as duplicate of #9.", "created_at": "2026-12-16T02:20:55Z",
+                     "html_url": "c11"},
+                    {"event": "closed", "actor": {"login": "alice", "type": "User"},
+                     "created_at": "2026-12-16T02:20:56Z"},
+                ]
+            if "/pulls/1/reviews" in url:
+                return []
+            raise AssertionError("unexpected URL " + url)
+
+        refresh.api = fake
+        collected = [{"repo": "o/r", "number": 1, "title": "t", "url": "pr",
+                      "comments": 1, "closed_at": "2026-12-16T02:20:56Z"}]
+        complete, _ = refresh.collect_closed_details(collected, jobs=1)
+        assert complete is True
+        assert collected[0]["close_reason"] == "needs_info"
+        assert collected[0]["reason_label"] == "Needs a reply or fix"
+        assert collected[0]["revive"] == "yes"
+        assert collected[0]["next_step"] == "Reply with the missing steps."
+        assert collected[0]["reason_quote"] == "Closing as duplicate of #9."
+
+        merged = refresh.Merged(rows=[], total=0, pages=1, repos={})
+        doc = refresh.build_doc(merged, refresh.Result(collected, 1, 1))
+        assert doc["totals"]["closed_reasons"] == {"needs_info": 1}
+        assert doc["totals"]["closed_revivable"] == 1
+    finally:
+        refresh.CLOSED_OVERRIDES.clear()
+        refresh.CLOSED_OVERRIDES.update(saved[0])
+        refresh.AUTHOR, refresh.api = saved[1], saved[2]
+    print("closed overrides: reason, label, revive, next step, and totals updated")
+
+
 def test_attention_reuses_closed_comments():
     saved_author, saved_api = refresh.AUTHOR, refresh.api
     refresh.AUTHOR = "alice"
@@ -983,6 +1077,7 @@ if __name__ == "__main__":
     test_closed_reason_classification()
     test_collect_closed_details()
     test_closed_details_failure_and_previous()
+    test_closed_reason_overrides()
     test_attention_reuses_closed_comments()
     test_build_doc_closed_reasons()
     test_write_md_closed_reasons()
