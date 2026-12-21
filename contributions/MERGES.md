@@ -1,14 +1,13 @@
 # Merge map — Bindles
 
-Generated 2026-12-20T09:28:49Z from the GitHub API. 120 merged pull requests in 17 repos, 14626 lines in total. 83 pull requests closed without a merge.
+Generated 2026-12-21T10:42:56Z from the GitHub API. 120 merged pull requests in 17 repos, 14626 lines in total. 84 pull requests closed without a merge.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Needs attention
 
-93 item(s) need a look.
+104 item(s) need a look.
 
-- **Comment needs a review** — @seanpdoyle commented on rails/jbuilder#627: "Could this callable example be combined with the example below it? ```suggestion ```ruby json.key_format! ->(key) { key.camelize } json.f..." [Open](https://github.com/rails/jbuilder/pull/627#discussion_r4984971841)
 - **Comment needs a review** — @lottytroy13-art commented on rails/sprockets-rails#568: "my email stopped coming in and they stopped. They turned off my notifications text or call me 313-465-0904 or 210-707-1094. This isn’t th..." [Open](https://github.com/rails/sprockets-rails/pull/568#issuecomment-7856203059)
 - **Comment needs a review** — @Veykril commented on zed-industries/gpui#676: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/676#issuecomment-7768910713)
 - **Comment needs a review** — @Veykril commented on zed-industries/gpui#668: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/668#issuecomment-7766229059)
@@ -62,6 +61,19 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Comment needs a review** — @epage commented on rust-cli/anstyle#381: "This is in violation of our AI policy" [Open](https://github.com/rust-cli/anstyle/pull/381#issuecomment-7532093039)
 - **Comment needs a review** — @epage commented on toml-rs/toml#1271: "This is in violation of our AI policy" [Open](https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246)
 - **Comment needs a review** — @fharookshaik commented on fharookshaik/fibonacci-series#158: "Thanks for the Elixir and Ruby contribution. I’m closing this PR because both submitted implementations are already present on the curren..." [Open](https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413)
+- **Open pull request** — sinatra/sinatra#2217 is open and waits for review (opened 2026-12-21). [Open](https://github.com/sinatra/sinatra/pull/2217)
+- **Open pull request** — meilisearch/meilisearch-ruby#735 is open and waits for review (opened 2026-12-21). [Open](https://github.com/meilisearch/meilisearch-ruby/pull/735)
+- **Open pull request** — redis/redis-rb#1443 is open and waits for review (opened 2026-12-21). [Open](https://github.com/redis/redis-rb/pull/1443)
+- **Open pull request** — rails/jbuilder#629 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/jbuilder/pull/629)
+- **Open pull request** — rails/jbuilder#628 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/jbuilder/pull/628)
+- **Open pull request** — rails/sprockets-rails#570 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/sprockets-rails/pull/570)
+- **Open pull request** — rails/sprockets-rails#569 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/sprockets-rails/pull/569)
+- **Open pull request** — rails/importmap-rails#344 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/importmap-rails/pull/344)
+- **Open pull request** — rails/importmap-rails#343 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/importmap-rails/pull/343)
+- **Open pull request** — rails/importmap-rails#342 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/importmap-rails/pull/342)
+- **Open pull request** — redis/redis-rb#1442 is open and waits for review (opened 2026-12-21). [Open](https://github.com/redis/redis-rb/pull/1442)
+- **Open pull request** — Bindles/ironauth#1 is open and waits for review (opened 2026-12-20). [Open](https://github.com/Bindles/ironauth/pull/1)
+- **Open pull request** — Bindles/iron#2 is open and waits for review (opened 2026-12-20). [Open](https://github.com/Bindles/iron/pull/2)
 - **Open pull request** — rails/propshaft#294 is open and waits for review (opened 2026-12-20). [Open](https://github.com/rails/propshaft/pull/294)
 - **Open pull request** — sinatra/sinatra#2216 is open and waits for review (opened 2026-12-20). [Open](https://github.com/sinatra/sinatra/pull/2216)
 - **Open pull request** — jekyll/jekyll#10097 is open and waits for review (opened 2026-12-20). [Open](https://github.com/jekyll/jekyll/pull/10097)
@@ -71,7 +83,6 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Open pull request** — zed-industries/gpui#824 is open and waits for review (opened 2026-12-18). [Open](https://github.com/zed-industries/gpui/pull/824)
 - **Open pull request** — zed-industries/gpui#823 is open and waits for review (opened 2026-12-18). [Open](https://github.com/zed-industries/gpui/pull/823)
 - **Open pull request** — zed-industries/gpui#822 is open and waits for review (opened 2026-12-18). [Open](https://github.com/zed-industries/gpui/pull/822)
-- **Open pull request** — redis/redis-rb#1441 is open and waits for review (opened 2026-12-18). [Open](https://github.com/redis/redis-rb/pull/1441)
 - **Open pull request** — redis/redis-rb#1440 is open and waits for review (opened 2026-12-18). [Open](https://github.com/redis/redis-rb/pull/1440)
 - **Open pull request** — redis/redis-rb#1439 is open and waits for review (opened 2026-12-18). [Open](https://github.com/redis/redis-rb/pull/1439)
 - **Open pull request** — redis/redis-rb#1438 is open and waits for review (opened 2026-12-18). [Open](https://github.com/redis/redis-rb/pull/1438)
@@ -108,7 +119,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | `jpechaves/steam_api` | 14 | 1284 | 64.6 | 53.4 | 0 |
 | `BaaRai/ARTEX` | 6 | 1937 | 91.5 | 85.0 | 4 |
 | `laravel/rust` | 3 | 14 | 52.3 | 45.7 | 19 |
-| `redis/redis-rb` | 2 | 50 | 65.2 | 57.4 | 2 |
+| `redis/redis-rb` | 2 | 50 | 65.2 | 57.4 | 3 |
 | `pandaman64/lean-regex` | 1 | 1359 | 80.3 | 80.3 | 0 |
 | `zed-industries/gpui` | 1 | 52 | 77.2 | 77.2 | 22 |
 | `console-rs/console` | 1 | 30 | 59.8 | 59.8 | 0 |
@@ -124,35 +135,35 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-83 merged. 17666 stars.
+83 merged. 17807 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
 | [#2315](https://github.com/erkamyaman/rust-anything/pull/2315) | Refuse Python, Go and effect cases the bridge cannot honor | 2026-12-13 | +920 / -50 | 9 | 94.5 |
 | [#2308](https://github.com/erkamyaman/rust-anything/pull/2308) | fix(go): treat a package as one unit, bridge defined types, honour build tags | 2026-12-13 | +1166 / -163 | 9 | 92.6 |
-| [#2310](https://github.com/erkamyaman/rust-anything/pull/2310) | fix(python): keep the unit's exception class and its arguments | 2026-12-13 | +750 / -47 | 5 | 90.6 |
+| [#2310](https://github.com/erkamyaman/rust-anything/pull/2310) | fix(python): keep the unit's exception class and its arguments | 2026-12-13 | +750 / -47 | 5 | 90.7 |
 | [#2312](https://github.com/erkamyaman/rust-anything/pull/2312) | fix(c): refuse packed structs and a char** that does not come from the first string | 2026-12-13 | +453 / -28 | 3 | 87.7 |
 | [#2311](https://github.com/erkamyaman/rust-anything/pull/2311) | fix(effects): resolve imports before judging a call | 2026-12-13 | +282 / -6 | 5 | 86.1 |
 | [#2307](https://github.com/erkamyaman/rust-anything/pull/2307) | fix(java): export statics from records, interfaces, enums and nested types | 2026-12-13 | +285 / -155 | 2 | 86.0 |
-| [#2314](https://github.com/erkamyaman/rust-anything/pull/2314) | fix(php): carry keyed arrays as maps and refuse func_get_args | 2026-12-13 | +298 / -7 | 3 | 84.8 |
+| [#2314](https://github.com/erkamyaman/rust-anything/pull/2314) | fix(php): carry keyed arrays as maps and refuse func_get_args | 2026-12-13 | +298 / -7 | 3 | 84.9 |
 | [#2474](https://github.com/erkamyaman/rust-anything/pull/2474) | fix(java-codegen): avoid generated locals that match method parameters | 2026-12-16 | +180 / -45 | 1 | 83.3 |
 | [#2349](https://github.com/erkamyaman/rust-anything/pull/2349) | Read Python name bindings in source order | 2026-12-14 | +248 / -28 | 2 | 83.1 |
 | [#2426](https://github.com/erkamyaman/rust-anything/pull/2426) | fix(c): resolve returned pointers to their actual parameter | 2026-12-16 | +168 / -15 | 1 | 82.0 |
 | [#2435](https://github.com/erkamyaman/rust-anything/pull/2435) | fix(obligations): keep erased type-only imports out of runtime checks | 2026-12-16 | +58 / -26 | 5 | 81.5 |
 | [#2451](https://github.com/erkamyaman/rust-anything/pull/2451) | fix(ruby-codegen): avoid shadow local names that match parameters | 2026-12-16 | +121 / -22 | 1 | 81.4 |
+| [#2429](https://github.com/erkamyaman/rust-anything/pull/2429) | fix(php): keep functions whose defaults change in the wrapper | 2026-12-16 | +137 / -22 | 1 | 81.2 |
 | [#2424](https://github.com/erkamyaman/rust-anything/pull/2424) | fix(ruby): export inline module_function definitions and one-line group gems | 2026-12-16 | +144 / -17 | 1 | 81.2 |
-| [#2429](https://github.com/erkamyaman/rust-anything/pull/2429) | fix(php): keep functions whose defaults change in the wrapper | 2026-12-16 | +137 / -22 | 1 | 81.1 |
 | [#1541](https://github.com/erkamyaman/rust-anything/pull/1541) | fix(effects): see a call with a space before its parenthesis (#1499) | 2026-12-05 | +116 / -10 | 5 | 80.9 |
 | [#2497](https://github.com/erkamyaman/rust-anything/pull/2497) | fix(tswire): keep runtime helper JS names apart from exports | 2026-12-16 | +138 / -8 | 1 | 80.6 |
 | [#2431](https://github.com/erkamyaman/rust-anything/pull/2431) | fix(reports): validate saved known-failure progress and truncate history commits safely | 2026-12-16 | +105 / -2 | 2 | 80.3 |
-| [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.7 |
+| [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.8 |
+| [#2304](https://github.com/erkamyaman/rust-anything/pull/2304) | fix(powershell): ignore comments when reading RequiredModules | 2026-12-13 | +194 / -7 | 1 | 79.6 |
 | [#2475](https://github.com/erkamyaman/rust-anything/pull/2475) | fix(explain): ignore commented-out functions in brief signatures | 2026-12-16 | +116 / -6 | 1 | 79.5 |
-| [#2304](https://github.com/erkamyaman/rust-anything/pull/2304) | fix(powershell): ignore comments when reading RequiredModules | 2026-12-13 | +194 / -7 | 1 | 79.5 |
 | [#2503](https://github.com/erkamyaman/rust-anything/pull/2503) | fix(front-door): ignore comment markers inside literals when keeping helper modules | 2026-12-16 | +117 / -1 | 1 | 79.3 |
 | [#2510](https://github.com/erkamyaman/rust-anything/pull/2510) | fix(shadow): ignore comments and literals when detecting default exports | 2026-12-16 | +112 / -1 | 1 | 79.0 |
-| [#2476](https://github.com/erkamyaman/rust-anything/pull/2476) | fix(bridge): keep string literals and keys when substituting type parameters | 2026-12-16 | +97 / -6 | 1 | 78.4 |
+| [#2476](https://github.com/erkamyaman/rust-anything/pull/2476) | fix(bridge): keep string literals and keys when substituting type parameters | 2026-12-16 | +97 / -6 | 1 | 78.5 |
 | [#2428](https://github.com/erkamyaman/rust-anything/pull/2428) | fix(csharp): ignore formatting around member calls and qualified types | 2026-12-16 | +77 / -16 | 1 | 77.8 |
-| [#2427](https://github.com/erkamyaman/rust-anything/pull/2427) | fix(kotlin): recognize *Tests.kt files and parse Android imports | 2026-12-16 | +63 / -7 | 2 | 77.6 |
+| [#2427](https://github.com/erkamyaman/rust-anything/pull/2427) | fix(kotlin): recognize *Tests.kt files and parse Android imports | 2026-12-16 | +63 / -7 | 2 | 77.7 |
 | [#2505](https://github.com/erkamyaman/rust-anything/pull/2505) | fix(android): rank final SDK and NDK releases above release candidates | 2026-12-16 | +52 / -14 | 2 | 77.3 |
 | [#2350](https://github.com/erkamyaman/rust-anything/pull/2350) | Count an exactly representable Python int in coverage | 2026-12-14 | +59 / -5 | 3 | 77.0 |
 | [#2300](https://github.com/erkamyaman/rust-anything/pull/2300) | fix(effects): find fully qualified JVM calls | 2026-12-13 | +118 / -13 | 1 | 76.9 |
@@ -166,33 +177,33 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2309](https://github.com/erkamyaman/rust-anything/pull/2309) | docs: record the audited batch and the wire marker exception | 2026-12-13 | +207 / -1 | 3 | 75.0 |
 | [#2444](https://github.com/erkamyaman/rust-anything/pull/2444) | fix(mcp): validate app_record stderr and error_bodies before recording | 2026-12-16 | +56 / -2 | 1 | 74.9 |
 | [#2455](https://github.com/erkamyaman/rust-anything/pull/2455) | fix(csharp-codegen): unescape method names in driver targets | 2026-12-16 | +54 / -1 | 1 | 74.6 |
-| [#2453](https://github.com/erkamyaman/rust-anything/pull/2453) | fix(process): stop waiting on stdin when a descendant holds it | 2026-12-16 | +53 / -0 | 1 | 74.3 |
+| [#2453](https://github.com/erkamyaman/rust-anything/pull/2453) | fix(process): stop waiting on stdin when a descendant holds it | 2026-12-16 | +53 / -0 | 1 | 74.4 |
 | [#2425](https://github.com/erkamyaman/rust-anything/pull/2425) | fix(java): ignore comments and whitespace in import specifiers | 2026-12-16 | +45 / -7 | 1 | 74.2 |
 | [#2433](https://github.com/erkamyaman/rust-anything/pull/2433) | fix(python): ignore unbound module segments in type-alias shadowing | 2026-12-16 | +46 / -5 | 1 | 74.1 |
 | [#2430](https://github.com/erkamyaman/rust-anything/pull/2430) | fix(mismatch): read only real number markers as numbers | 2026-12-16 | +43 / -6 | 1 | 73.9 |
-| [#2487](https://github.com/erkamyaman/rust-anything/pull/2487) | fix(swift-codegen): keep unsigned range in shorthand dictionaries | 2026-12-16 | +48 / -0 | 1 | 73.7 |
-| [#2486](https://github.com/erkamyaman/rust-anything/pull/2486) | fix(go-codegen): keep wire schema names distinct for case-only exports | 2026-12-16 | +47 / -1 | 1 | 73.7 |
-| [#2494](https://github.com/erkamyaman/rust-anything/pull/2494) | fix(nested): decode short base64 JSON payloads | 2026-12-16 | +44 / -1 | 1 | 73.3 |
+| [#2487](https://github.com/erkamyaman/rust-anything/pull/2487) | fix(swift-codegen): keep unsigned range in shorthand dictionaries | 2026-12-16 | +48 / -0 | 1 | 73.8 |
+| [#2486](https://github.com/erkamyaman/rust-anything/pull/2486) | fix(go-codegen): keep wire schema names distinct for case-only exports | 2026-12-16 | +47 / -1 | 1 | 73.8 |
+| [#2494](https://github.com/erkamyaman/rust-anything/pull/2494) | fix(nested): decode short base64 JSON payloads | 2026-12-16 | +44 / -1 | 1 | 73.4 |
+| [#2434](https://github.com/erkamyaman/rust-anything/pull/2434) | fix(ts): track destructured module state and Object generic JSDoc maps | 2026-12-16 | +28 / -5 | 2 | 73.1 |
 | [#2493](https://github.com/erkamyaman/rust-anything/pull/2493) | fix(profile): keep sources under library-named checkout folders | 2026-12-16 | +35 / -8 | 1 | 73.1 |
-| [#2434](https://github.com/erkamyaman/rust-anything/pull/2434) | fix(ts): track destructured module state and Object generic JSDoc maps | 2026-12-16 | +28 / -5 | 2 | 73.0 |
 | [#2513](https://github.com/erkamyaman/rust-anything/pull/2513) | fix(csharp-harness): check only the current platform's library | 2026-12-16 | +34 / -8 | 1 | 72.9 |
 | [#2454](https://github.com/erkamyaman/rust-anything/pull/2454) | fix(whole-app): ignore entry-point words in comments and strings | 2026-12-16 | +38 / -3 | 1 | 72.8 |
 | [#2442](https://github.com/erkamyaman/rust-anything/pull/2442) | fix(app-capture): publish case config only after case files move | 2026-12-16 | +36 / -4 | 1 | 72.6 |
 | [#2516](https://github.com/erkamyaman/rust-anything/pull/2516) | fix(python-obligations): follow parser factories returning constructors | 2026-12-16 | +37 / -3 | 1 | 72.6 |
 | [#2507](https://github.com/erkamyaman/rust-anything/pull/2507) | fix(spec): ignore longer macro names in placeholder scan | 2026-12-16 | +39 / -1 | 1 | 72.6 |
-| [#2477](https://github.com/erkamyaman/rust-anything/pull/2477) | fix(php-codegen): validate marker-shaped values before decoding | 2026-12-16 | +32 / -5 | 1 | 72.1 |
-| [#2489](https://github.com/erkamyaman/rust-anything/pull/2489) | fix(powershell-codegen): require exact marker values when decoding | 2026-12-16 | +28 / -9 | 1 | 72.1 |
+| [#2477](https://github.com/erkamyaman/rust-anything/pull/2477) | fix(php-codegen): validate marker-shaped values before decoding | 2026-12-16 | +32 / -5 | 1 | 72.2 |
+| [#2489](https://github.com/erkamyaman/rust-anything/pull/2489) | fix(powershell-codegen): require exact marker values when decoding | 2026-12-16 | +28 / -9 | 1 | 72.2 |
 | [#2506](https://github.com/erkamyaman/rust-anything/pull/2506) | fix(batch): sanitize non-alphanumeric export names for batch types | 2026-12-16 | +29 / -6 | 1 | 71.8 |
 | [#2446](https://github.com/erkamyaman/rust-anything/pull/2446) | fix(http): reject conflicting Content-Length request headers | 2026-12-16 | +32 / -3 | 1 | 71.8 |
 | [#2517](https://github.com/erkamyaman/rust-anything/pull/2517) | fix(ts-obligations): expand chained yargs alias groups to a fixed point | 2026-12-16 | +32 / -3 | 1 | 71.8 |
+| [#2514](https://github.com/erkamyaman/rust-anything/pull/2514) | fix(obligations): use cooked template text for shell expansion | 2026-12-16 | +33 / -1 | 1 | 71.7 |
 | [#2305](https://github.com/erkamyaman/rust-anything/pull/2305) | fix(csharp): copy int.MaxValue and long.MinValue defaults | 2026-12-13 | +42 / -2 | 2 | 71.7 |
 | [#2302](https://github.com/erkamyaman/rust-anything/pull/2302) | fix(cli): name shadow in cases help and the MCP cases tool | 2026-12-13 | +23 / -5 | 5 | 71.7 |
-| [#2514](https://github.com/erkamyaman/rust-anything/pull/2514) | fix(obligations): use cooked template text for shell expansion | 2026-12-16 | +33 / -1 | 1 | 71.6 |
 | [#2432](https://github.com/erkamyaman/rust-anything/pull/2432) | fix(python-obligations): read variables inside nested shell defaults | 2026-12-16 | +25 / -7 | 1 | 71.3 |
 | [#2508](https://github.com/erkamyaman/rust-anything/pull/2508) | fix(tolerance): recognize leading-dot floats in output lines | 2026-12-16 | +26 / -5 | 1 | 71.1 |
 | [#2498](https://github.com/erkamyaman/rust-anything/pull/2498) | fix(gate): recognize leading-dot floats in original number scans | 2026-12-16 | +28 / -2 | 1 | 70.9 |
 | [#2443](https://github.com/erkamyaman/rust-anything/pull/2443) | fix(coverage): reject fractional Python float markers | 2026-12-16 | +20 / -1 | 2 | 70.3 |
-| [#2299](https://github.com/erkamyaman/rust-anything/pull/2299) | fix(explain): count classes in brief's exports heading | 2026-12-13 | +42 / -2 | 1 | 70.1 |
+| [#2299](https://github.com/erkamyaman/rust-anything/pull/2299) | fix(explain): count classes in brief's exports heading | 2026-12-13 | +42 / -2 | 1 | 70.2 |
 | [#2500](https://github.com/erkamyaman/rust-anything/pull/2500) | fix(delivery): count the real envelope when outlining objects | 2026-12-16 | +25 / -1 | 1 | 70.0 |
 | [#2502](https://github.com/erkamyaman/rust-anything/pull/2502) | fix(stdlib-copies): parse Python imports with trailing comments | 2026-12-16 | +23 / -3 | 1 | 70.0 |
 | [#2499](https://github.com/erkamyaman/rust-anything/pull/2499) | fix(batch): keep escaped quotes in Ruby parameter defaults | 2026-12-16 | +18 / -7 | 1 | 69.8 |
@@ -203,12 +214,12 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2485](https://github.com/erkamyaman/rust-anything/pull/2485) | fix(python-harness): decode dataclass init=False and derived fields | 2026-12-16 | +21 / -1 | 1 | 69.0 |
 | [#2452](https://github.com/erkamyaman/rust-anything/pull/2452) | fix(python-codegen): keep string defaults that use the other quote | 2026-12-16 | +19 / -3 | 1 | 69.0 |
 | [#1542](https://github.com/erkamyaman/rust-anything/pull/1542) | docs(shadow): name the switch each language reads (#1465) | 2026-12-05 | +45 / -7 | 6 | 68.6 |
-| [#2515](https://github.com/erkamyaman/rust-anything/pull/2515) | fix(doctor): report missing skill files as outdated | 2026-12-16 | +16 / -4 | 1 | 68.4 |
+| [#2515](https://github.com/erkamyaman/rust-anything/pull/2515) | fix(doctor): report missing skill files as outdated | 2026-12-16 | +16 / -4 | 1 | 68.5 |
 | [#2501](https://github.com/erkamyaman/rust-anything/pull/2501) | fix(package): reject version ranges when pinning the original CLI | 2026-12-16 | +14 / -4 | 1 | 67.8 |
 | [#2495](https://github.com/erkamyaman/rust-anything/pull/2495) | fix(fuzz): require tuple values to match the declared length | 2026-12-16 | +14 / -3 | 1 | 67.5 |
 | [#2445](https://github.com/erkamyaman/rust-anything/pull/2445) | fix(effects): blank nested Swift block comments to the outer end | 2026-12-16 | +12 / -5 | 1 | 67.5 |
-| [#2450](https://github.com/erkamyaman/rust-anything/pull/2450) | fix(analyze): resolve root directory imports to index files | 2026-12-16 | +13 / -1 | 1 | 66.3 |
-| [#2518](https://github.com/erkamyaman/rust-anything/pull/2518) | fix(ts-exports): ignore declare fields when blocking classes | 2026-12-16 | +13 / -1 | 1 | 66.3 |
+| [#2450](https://github.com/erkamyaman/rust-anything/pull/2450) | fix(analyze): resolve root directory imports to index files | 2026-12-16 | +13 / -1 | 1 | 66.4 |
+| [#2518](https://github.com/erkamyaman/rust-anything/pull/2518) | fix(ts-exports): ignore declare fields when blocking classes | 2026-12-16 | +13 / -1 | 1 | 66.4 |
 | [#2504](https://github.com/erkamyaman/rust-anything/pull/2504) | fix(risks): detect TS regex literals after arrows and array openers | 2026-12-16 | +3 / -1 | 1 | 59.5 |
 | [#2423](https://github.com/erkamyaman/rust-anything/pull/2423) | test: register gate_junit suite in contributor guide and test areas | 2026-12-16 | +3 / -1 | 2 | 56.0 |
 
@@ -235,7 +246,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-6 merged. 47099 stars.
+6 merged. 48183 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -248,12 +259,12 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3744 stars.
+3 merged. 3778 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
 | [#205](https://github.com/laravel/rust/pull/205) | Keep job tests in a file Cargo runs | 2026-12-12 | +10 / -1 | 1 | 52.3 |
-| [#208](https://github.com/laravel/rust/pull/208) | Call the sibling handler in the writing skill's action example | 2026-12-12 | +1 / -1 | 1 | 43.6 |
+| [#208](https://github.com/laravel/rust/pull/208) | Call the sibling handler in the writing skill's action example | 2026-12-12 | +1 / -1 | 1 | 43.7 |
 | [#206](https://github.com/laravel/rust/pull/206) | Drop the unused prelude import from the writing skill's action example | 2026-12-12 | +0 / -1 | 1 | 41.1 |
 
 ## redis/redis-rb
@@ -275,7 +286,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## zed-industries/gpui
 
-1 merged. 8070 stars.
+1 merged. 8245 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -299,7 +310,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rust-itertools/itertools
 
-1 merged. 3192 stars.
+1 merged. 3193 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -331,7 +342,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## indexmap-rs/indexmap
 
-1 merged. 2530 stars.
+1 merged. 2531 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -363,12 +374,13 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## Closed without a merge
 
-83 pull requests were closed and never merged. 64 quote a public reason; 23 could get another try.
+84 pull requests were closed and never merged. 65 quote a public reason; 24 could get another try.
 
-Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix (2), Not accepted (29), Closed by you (7), No stated reason (14).
+Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix (2), Not accepted (29), Closed by you (7), No stated reason (15).
 
 | PR | Title | Repo | Closed | Why it closed | Next step |
 |---:|---|---|---|---|---|
+| [#1441](https://github.com/redis/redis-rb/pull/1441) | Track selected database and default typed keyspace subscriptions to it | `redis/redis-rb` | 2026-12-21 | No stated reason — @vladvildanov: "@Bindles Thanks for the work on this, but I don't think we should move forward with it. Tracking SELECT was removed deliberately in 5.0.0. From CHANGELOG.md: select no longer re..." ([source](https://github.com/redis/redis-rb/pull/1441#issuecomment-7906275764)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#800](https://github.com/ruby/rake/pull/800) | Quote arguments with spaces in sh command output | `ruby/rake` | 2026-12-20 | Duplicate or superseded — @Bindles: "Closing this PR because issue #501 already has open PR #794 covering the same fix." ([source](https://github.com/ruby/rake/pull/800#issuecomment-7880247704)) | No need to reopen. Follow the other pull request or issue and add anything missing there. |
 | [#777](https://github.com/rust-lang/hashbrown/pull/777) | Document panic in get_disjoint_mut | `rust-lang/hashbrown` | 2026-12-17 | No stated reason — No closing comment was found. ([source](https://github.com/rust-lang/hashbrown/pull/777)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#1424](https://github.com/redis/redis-rb/pull/1424) | Fix fork safety, timeout classes, pub/sub errors and command gaps | `redis/redis-rb` | 2026-12-17 | Duplicate or superseded — @Bindles: "The second review pass is fixed in aabac22: cluster construction uses the cluster adapter's #db fallback, cluster duplicates omit the standalone-only db: option, the SELECT regr..." ([source](https://github.com/redis/redis-rb/pull/1424#issuecomment-7670100467)) | No need to reopen. Follow the other pull request or issue and add anything missing there. |
