@@ -1042,7 +1042,7 @@ function liveCount(snapshot) {
     "+is:pr+is:merged&per_page=1")
     .then(r => r.ok ? r.json() : null)
     .then(d => {
-      if (!d || typeof d.total_count !== "number" || d.total_count === snapshot) return;
+      if (!d || typeof d.total_count !== "number" || d.total_count <= snapshot) return;
       const el = document.getElementById("live");
       el.hidden = false;
       el.textContent = "GitHub now reports " + d.total_count + " merged pull requests. " +
