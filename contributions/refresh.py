@@ -1102,13 +1102,21 @@ def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None, cl
     return items, complete
 
 
+def fetch_clone(dest):
+    """Fetch the clone's default branch into its local branch."""
+    branch = subprocess.run(["git", "-C", str(dest), "symbolic-ref", "--short", "HEAD"],
+                            check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["git", "-C", str(dest), "fetch", "--quiet", "--prune", "origin",
+                    f"+refs/heads/{branch}:refs/heads/{branch}"],
+                   check=True, capture_output=True, text=True, timeout=300)
+
+
 def ensure_clone(repo, warn):
     """A bare, blob-less clone in repos/. Returns (path, fresh), or (None, False)."""
     dest = REPOS / repo.replace("/", "__")
     if dest.exists():
         try:
-            subprocess.run(["git", "-C", str(dest), "fetch", "--quiet", "--prune", "origin"],
-                           check=True, capture_output=True, text=True, timeout=300)
+            fetch_clone(dest)
             return dest, True
         except Exception as e:
             warn(f"{repo}: fetch failed ({e}); using the last clone")

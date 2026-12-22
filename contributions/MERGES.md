@@ -1,12 +1,12 @@
 # Merge map — Bindles
 
-Generated 2026-12-22T18:51:51Z from the GitHub API. 169 merged pull requests in 19 repos, 53996 lines in total. 85 pull requests closed without a merge.
+Generated 2026-12-22T20:50:16Z from the GitHub API. 169 merged pull requests in 19 repos, 53996 lines in total. 85 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Needs attention
 
-120 item(s) need a look.
+121 item(s) need a look.
 
 - **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1444: "Thank you for the contribution and for the effort you put into the test coverage here. After reviewing it, we've decided not to move forw..." [Open](https://github.com/redis/redis-rb/pull/1444#issuecomment-7948540713)
 - **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1442: "**Simplify the lookup. configured_db guards each step with respond_to? and falls back to 0 on nil**. Neither case can happen: - The manag..." [Open](https://github.com/redis/redis-rb/pull/1442#discussion_r5015714513)
@@ -65,6 +65,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Comment needs a review** — @epage commented on rust-cli/anstyle#381: "This is in violation of our AI policy" [Open](https://github.com/rust-cli/anstyle/pull/381#issuecomment-7532093039)
 - **Comment needs a review** — @epage commented on toml-rs/toml#1271: "This is in violation of our AI policy" [Open](https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246)
 - **Comment needs a review** — @fharookshaik commented on fharookshaik/fibonacci-series#158: "Thanks for the Elixir and Ruby contribution. I’m closing this PR because both submitted implementations are already present on the curren..." [Open](https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413)
+- **Merge was reverted** — rails/rails#60817 was reverted by commit 0a0505ee. Check if it needs a fix. [Open](https://github.com/rails/rails/commit/0a0505eec6ea0768f7523aadf55070f57b871023)
 - **Open pull request** — rails/rails#60864 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60864)
 - **Open pull request** — rails/rails#60863 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60863)
 - **Open pull request** — rails/rails#60834 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60834)
@@ -135,7 +136,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | `Bindles/bufferx` | 45 | 37981 | 65.0 | 62.2 | 0 |
 | `jpechaves/steam_api` | 14 | 1284 | 64.6 | 53.4 | 0 |
 | `BaaRai/ARTEX` | 7 | 2902 | 100.0 | 87.1 | 4 |
-| `rails/rails` | 3 | 424 | 78.7 | 76.2 | 0 |
+| `rails/rails` | 3 | 424 | 78.7 | 50.7 | 0 |
 | `laravel/rust` | 3 | 14 | 52.4 | 45.8 | 19 |
 | `redis/redis-rb` | 2 | 50 | 65.2 | 57.4 | 4 |
 | `pandaman64/lean-regex` | 1 | 1359 | 80.3 | 80.3 | 0 |
@@ -335,8 +336,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
 | [#60815](https://github.com/rails/rails/pull/60815) | Raise RecordInvalid when callbacks raise while saving autosaved associations | 2026-12-22 | +201 / -2 | 3 | 78.7 |
-| [#60817](https://github.com/rails/rails/pull/60817) | Reset dependent delete_all association after deleting records | 2026-12-22 | +145 / -0 | 3 | 76.6 |
 | [#60814](https://github.com/rails/rails/pull/60814) | Report failsafe errors raised by the exceptions app | 2026-12-22 | +76 / -0 | 4 | 73.4 |
+| [#60817](https://github.com/rails/rails/pull/60817) | Reset dependent delete_all association after deleting records | 2026-12-22 | +145 / -0 | 3 | 0.0 (reverted) |
 
 ## laravel/rust
 
@@ -546,3 +547,11 @@ Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix
 | [#230](https://github.com/BurntSushi/walkdir/pull/230) | Fix st_mode casts for 32-bit Android | `BurntSushi/walkdir` | 2026-12-08 | No stated reason — Closed by @BurntSushi without a closing comment. ([source](https://github.com/BurntSushi/walkdir/pull/230)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#969](https://github.com/mitsuhiko/insta/pull/969) | Document collapsing snapshots on GitHub | `mitsuhiko/insta` | 2026-12-08 | No stated reason — Closed by @max-sixty without a closing comment. ([source](https://github.com/mitsuhiko/insta/pull/969)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#158](https://github.com/fharookshaik/fibonacci-series/pull/158) | commit => elixir_fibonacci.exs , ruby_fibonacci_recursive.rb | `fharookshaik/fibonacci-series` | 2026-09-30 | Already handled — @fharookshaik: "Thanks for the Elixir and Ruby contribution. I’m closing this PR because both submitted implementations are already present on the current main branch. They were incorporated du..." ([source](https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413)) | No need to reopen. Check the current code first and focus on a gap that still exists. |
+
+## Reverted later
+
+1 merges were reverted on the default branch. They score 0.
+
+| PR | Title | Reverted by | When |
+|---:|---|---|---|
+| [#60817](https://github.com/rails/rails/pull/60817) | Reset dependent delete_all association after deleting records | [0a0505ee](https://github.com/rails/rails/commit/0a0505eec6ea0768f7523aadf55070f57b871023) | 2026-12-22 |

@@ -581,6 +581,32 @@ def test_stale_clone_is_incomplete():
     print("stale clone: fetch failure marks the check incomplete")
 
 
+def test_fetch_updates_stale_bare_clone():
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "src"
+        dest = Path(tmp) / "dest"
+        subprocess.run(["git", "init", "-q", "-b", "main", str(src)], check=True)
+
+        def git(path, *args):
+            return subprocess.run(["git", "-C", str(path), *args],
+                                  check=True, capture_output=True, text=True).stdout
+
+        git(src, "config", "user.email", "t@example.com")
+        git(src, "config", "user.name", "t")
+        (src / "f").write_text("a")
+        git(src, "add", "f")
+        git(src, "commit", "-qm", "one")
+        subprocess.run(["git", "clone", "-q", "--bare", "--single-branch",
+                        src.as_uri(), str(dest)], check=True)
+        (src / "f").write_text("b")
+        git(src, "commit", "-qam", "two")
+        newest = git(src, "rev-parse", "main").strip()
+        assert git(dest, "rev-parse", "main").strip() != newest
+        refresh.fetch_clone(dest)
+        assert git(dest, "rev-parse", "main").strip() == newest
+    print("revert fetch: updates the default branch of an existing bare clone")
+
+
 def test_write_files_writes_both_copies():
     with tempfile.TemporaryDirectory() as tmp:
         saved = refresh.HERE
@@ -1560,6 +1586,7 @@ if __name__ == "__main__":
     test_build_doc()
     test_write_md()
     test_stale_clone_is_incomplete()
+    test_fetch_updates_stale_bare_clone()
     test_write_files_writes_both_copies()
     test_config()
     test_config_errors()
