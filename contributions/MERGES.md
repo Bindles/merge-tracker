@@ -1,13 +1,15 @@
 # Merge map — Bindles
 
-Generated 2026-12-22T10:21:55Z from the GitHub API. 124 merged pull requests in 18 repos, 16015 lines in total. 84 pull requests closed without a merge.
+Generated 2026-12-22T18:51:51Z from the GitHub API. 169 merged pull requests in 19 repos, 53996 lines in total. 85 pull requests closed without a merge.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Needs attention
 
-116 item(s) need a look.
+120 item(s) need a look.
 
+- **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1444: "Thank you for the contribution and for the effort you put into the test coverage here. After reviewing it, we've decided not to move forw..." [Open](https://github.com/redis/redis-rb/pull/1444#issuecomment-7948540713)
+- **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1442: "**Simplify the lookup. configured_db guards each step with respond_to? and falls back to 0 on nil**. Neither case can happen: - The manag..." [Open](https://github.com/redis/redis-rb/pull/1442#discussion_r5015714513)
 - **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1440: "@Bindles 1. **Move the tests into test/lint/lists.rb and delete test/redis/lpos_test.rb and the distributed-only test_lpos**. specs/addin..." [Open](https://github.com/redis/redis-rb/pull/1440#issuecomment-7946267063)
 - **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1439: "**Move the tests into test/lint/sorted_sets.rb and delete the new standalone file**. The existing zunionstore/zinterstore/zdiffstore test..." [Open](https://github.com/redis/redis-rb/pull/1439#discussion_r5015064148)
 - **Comment needs a review** — @lottytroy13-art commented on rails/sprockets-rails#568: "my email stopped coming in and they stopped. They turned off my notifications text or call me 313-465-0904 or 210-707-1094. This isn’t th..." [Open](https://github.com/rails/sprockets-rails/pull/568#issuecomment-7856203059)
@@ -63,6 +65,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Comment needs a review** — @epage commented on rust-cli/anstyle#381: "This is in violation of our AI policy" [Open](https://github.com/rust-cli/anstyle/pull/381#issuecomment-7532093039)
 - **Comment needs a review** — @epage commented on toml-rs/toml#1271: "This is in violation of our AI policy" [Open](https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246)
 - **Comment needs a review** — @fharookshaik commented on fharookshaik/fibonacci-series#158: "Thanks for the Elixir and Ruby contribution. I’m closing this PR because both submitted implementations are already present on the curren..." [Open](https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413)
+- **Open pull request** — rails/rails#60864 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60864)
+- **Open pull request** — rails/rails#60863 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60863)
 - **Open pull request** — rails/rails#60834 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60834)
 - **Open pull request** — rails/rails#60830 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60830)
 - **Open pull request** — rails/rails#60828 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60828)
@@ -73,7 +77,6 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Open pull request** — rails/rails#60820 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/rails/pull/60820)
 - **Open pull request** — rails/rails#60819 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/rails/pull/60819)
 - **Open pull request** — rails/rails#60816 is open and waits for review (opened 2026-12-21). [Open](https://github.com/rails/rails/pull/60816)
-- **Open pull request** — redis/redis-rb#1444 is open and waits for review (opened 2026-12-21). [Open](https://github.com/redis/redis-rb/pull/1444)
 - **Open pull request** — sinatra/sinatra#2217 is open and waits for review (opened 2026-12-21). [Open](https://github.com/sinatra/sinatra/pull/2217)
 - **Open pull request** — meilisearch/meilisearch-ruby#735 is open and waits for review (opened 2026-12-21). [Open](https://github.com/meilisearch/meilisearch-ruby/pull/735)
 - **Open pull request** — redis/redis-rb#1443 is open and waits for review (opened 2026-12-21). [Open](https://github.com/redis/redis-rb/pull/1443)
@@ -104,6 +107,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Open pull request** — rails/sprockets-rails#567 is open and waits for review (opened 2026-12-18). [Open](https://github.com/rails/sprockets-rails/pull/567)
 - **Open pull request** — matklad/once_cell#301 is open and waits for review (opened 2026-12-18). [Open](https://github.com/matklad/once_cell/pull/301)
 - **Open pull request** — helix-editor/helix#16566 is open and waits for review (opened 2026-12-18). [Open](https://github.com/helix-editor/helix/pull/16566)
+- **Open pull request** — Bindles/bufferx#45 is open and waits for review (opened 2026-12-17). [Open](https://github.com/Bindles/bufferx/pull/45)
 - **Open pull request** — BaaRai/ARTEX#1627 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1627)
 - **Open pull request** — BaaRai/ARTEX#1580 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1580)
 - **Open pull request** — BaaRai/ARTEX#1577 is open and waits for review (opened 2026-12-16). [Open](https://github.com/BaaRai/ARTEX/pull/1577)
@@ -128,11 +132,12 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | Repo | Merges | Lines | Best | Mean | Closed |
 |---|---:|---:|---:|---:|---:|
 | `erkamyaman/rust-anything` | 83 | 9802 | 94.5 | 75.0 | 12 |
+| `Bindles/bufferx` | 45 | 37981 | 65.0 | 62.2 | 0 |
 | `jpechaves/steam_api` | 14 | 1284 | 64.6 | 53.4 | 0 |
 | `BaaRai/ARTEX` | 7 | 2902 | 100.0 | 87.1 | 4 |
 | `rails/rails` | 3 | 424 | 78.7 | 76.2 | 0 |
 | `laravel/rust` | 3 | 14 | 52.4 | 45.8 | 19 |
-| `redis/redis-rb` | 2 | 50 | 65.2 | 57.4 | 3 |
+| `redis/redis-rb` | 2 | 50 | 65.2 | 57.4 | 4 |
 | `pandaman64/lean-regex` | 1 | 1359 | 80.3 | 80.3 | 0 |
 | `zed-industries/gpui` | 1 | 52 | 77.3 | 77.3 | 22 |
 | `console-rs/console` | 1 | 30 | 59.8 | 59.8 | 0 |
@@ -148,7 +153,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-83 merged. 17964 stars.
+83 merged. 18036 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -167,7 +172,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2424](https://github.com/erkamyaman/rust-anything/pull/2424) | fix(ruby): export inline module_function definitions and one-line group gems | 2026-12-16 | +144 / -17 | 1 | 81.3 |
 | [#2429](https://github.com/erkamyaman/rust-anything/pull/2429) | fix(php): keep functions whose defaults change in the wrapper | 2026-12-16 | +137 / -22 | 1 | 81.2 |
 | [#1541](https://github.com/erkamyaman/rust-anything/pull/1541) | fix(effects): see a call with a space before its parenthesis (#1499) | 2026-12-05 | +116 / -10 | 5 | 81.0 |
-| [#2497](https://github.com/erkamyaman/rust-anything/pull/2497) | fix(tswire): keep runtime helper JS names apart from exports | 2026-12-16 | +138 / -8 | 1 | 80.6 |
+| [#2497](https://github.com/erkamyaman/rust-anything/pull/2497) | fix(tswire): keep runtime helper JS names apart from exports | 2026-12-16 | +138 / -8 | 1 | 80.7 |
 | [#2431](https://github.com/erkamyaman/rust-anything/pull/2431) | fix(reports): validate saved known-failure progress and truncate history commits safely | 2026-12-16 | +105 / -2 | 2 | 80.3 |
 | [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.8 |
 | [#2304](https://github.com/erkamyaman/rust-anything/pull/2304) | fix(powershell): ignore comments when reading RequiredModules | 2026-12-13 | +194 / -7 | 1 | 79.6 |
@@ -181,14 +186,14 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2350](https://github.com/erkamyaman/rust-anything/pull/2350) | Count an exactly representable Python int in coverage | 2026-12-14 | +59 / -5 | 3 | 77.0 |
 | [#2300](https://github.com/erkamyaman/rust-anything/pull/2300) | fix(effects): find fully qualified JVM calls | 2026-12-13 | +118 / -13 | 1 | 76.9 |
 | [#2313](https://github.com/erkamyaman/rust-anything/pull/2313) | fix(shadow): make a journal line a valid record input line | 2026-12-13 | +77 / -3 | 3 | 76.6 |
-| [#2519](https://github.com/erkamyaman/rust-anything/pull/2519) | test(fuzz): make Ctrl-C recovery test stable under load | 2026-12-16 | +132 / -11 | 1 | 76.1 |
+| [#2519](https://github.com/erkamyaman/rust-anything/pull/2519) | test(fuzz): make Ctrl-C recovery test stable under load | 2026-12-16 | +132 / -11 | 1 | 76.2 |
 | [#2441](https://github.com/erkamyaman/rust-anything/pull/2441) | fix(lift): wrap only top-level JS function declarations | 2026-12-16 | +63 / -5 | 1 | 75.9 |
 | [#2488](https://github.com/erkamyaman/rust-anything/pull/2488) | fix(c-codegen): escape struct tags that are Rust keywords | 2026-12-16 | +62 / -6 | 1 | 75.9 |
 | [#2306](https://github.com/erkamyaman/rust-anything/pull/2306) | fix(kotlin): give unsigned types their own bridge reason | 2026-12-13 | +70 / -16 | 2 | 75.9 |
-| [#2509](https://github.com/erkamyaman/rust-anything/pull/2509) | fix(setup): write through symlinks with missing targets | 2026-12-16 | +61 / -2 | 1 | 75.4 |
+| [#2509](https://github.com/erkamyaman/rust-anything/pull/2509) | fix(setup): write through symlinks with missing targets | 2026-12-16 | +61 / -2 | 1 | 75.5 |
 | [#2479](https://github.com/erkamyaman/rust-anything/pull/2479) | fix(sourcemap): treat URL schemes case-insensitively | 2026-12-16 | +55 / -6 | 1 | 75.3 |
+| [#2444](https://github.com/erkamyaman/rust-anything/pull/2444) | fix(mcp): validate app_record stderr and error_bodies before recording | 2026-12-16 | +56 / -2 | 1 | 75.0 |
 | [#2309](https://github.com/erkamyaman/rust-anything/pull/2309) | docs: record the audited batch and the wire marker exception | 2026-12-13 | +207 / -1 | 3 | 75.0 |
-| [#2444](https://github.com/erkamyaman/rust-anything/pull/2444) | fix(mcp): validate app_record stderr and error_bodies before recording | 2026-12-16 | +56 / -2 | 1 | 74.9 |
 | [#2455](https://github.com/erkamyaman/rust-anything/pull/2455) | fix(csharp-codegen): unescape method names in driver targets | 2026-12-16 | +54 / -1 | 1 | 74.6 |
 | [#2453](https://github.com/erkamyaman/rust-anything/pull/2453) | fix(process): stop waiting on stdin when a descendant holds it | 2026-12-16 | +53 / -0 | 1 | 74.4 |
 | [#2425](https://github.com/erkamyaman/rust-anything/pull/2425) | fix(java): ignore comments and whitespace in import specifiers | 2026-12-16 | +45 / -7 | 1 | 74.3 |
@@ -236,6 +241,58 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2504](https://github.com/erkamyaman/rust-anything/pull/2504) | fix(risks): detect TS regex literals after arrows and array openers | 2026-12-16 | +3 / -1 | 1 | 59.5 |
 | [#2423](https://github.com/erkamyaman/rust-anything/pull/2423) | test: register gate_junit suite in contributor guide and test areas | 2026-12-16 | +3 / -1 | 2 | 56.0 |
 
+## Bindles/bufferx
+
+45 merged. 0 stars.
+
+| PR | Title | Merged | +/- | Files | Score |
+|---:|---|---|---:|---:|---:|
+| [#38](https://github.com/Bindles/bufferx/pull/38) | T100: keep source until confirmed, one-click rollback, move vs copy wording, exclude secrets | 2026-12-16 | +1932 / -16 | 12 | 65.0 |
+| [#25](https://github.com/Bindles/bufferx/pull/25) | T095: add git transfer mode with bundle and working tree sync | 2026-12-15 | +1396 / -32 | 12 | 65.0 |
+| [#24](https://github.com/Bindles/bufferx/pull/24) | T094: add live copy record and writer lock | 2026-12-15 | +1606 / -39 | 13 | 65.0 |
+| [#23](https://github.com/Bindles/bufferx/pull/23) | T093: add transfer speed estimator and learn real speed | 2026-12-15 | +751 / -34 | 13 | 65.0 |
+| [#21](https://github.com/Bindles/bufferx/pull/21) | T092: add transfer plan model shown before any bytes move | 2026-12-15 | +929 / -48 | 13 | 65.0 |
+| [#20](https://github.com/Bindles/bufferx/pull/20) | T070: add real target PC probe for tool version, login and GPU | 2026-12-15 | +857 / -41 | 15 | 65.0 |
+| [#19](https://github.com/Bindles/bufferx/pull/19) | T091: add per-project copy inventory with size and git state | 2026-12-15 | +638 / -39 | 13 | 65.0 |
+| [#18](https://github.com/Bindles/bufferx/pull/18) | T069: add match and score with hard filters and top reasons | 2026-12-15 | +923 / -47 | 14 | 65.0 |
+| [#12](https://github.com/Bindles/bufferx/pull/12) | T067: project needs from manifests and editable needs file | 2026-12-15 | +993 / -43 | 13 | 65.0 |
+| [#5](https://github.com/Bindles/bufferx/pull/5) | T029: add audit log core with append, rotate, export and action lines | 2026-12-15 | +1006 / -48 | 15 | 65.0 |
+| [#40](https://github.com/Bindles/bufferx/pull/40) | T103: live copy guard blocks transfer and second writer while held, names holder and options | 2026-12-16 | +1063 / -28 | 9 | 64.0 |
+| [#33](https://github.com/Bindles/bufferx/pull/33) | T098: direct PC-to-PC transfer with resume, progress and stop | 2026-12-16 | +2051 / -11 | 9 | 64.0 |
+| [#32](https://github.com/Bindles/bufferx/pull/32) | T110: join token, PC pairing and revoke | 2026-12-16 | +1215 / -51 | 9 | 64.0 |
+| [#11](https://github.com/Bindles/bufferx/pull/11) | T065: add tool scan and saved scan with time | 2026-12-15 | +486 / -38 | 11 | 63.8 |
+| [#39](https://github.com/Bindles/bufferx/pull/39) | T105: archive old copy after verify; warn and offer read-only or move home | 2026-12-16 | +1053 / -19 | 8 | 63.6 |
+| [#35](https://github.com/Bindles/bufferx/pull/35) | T112: router across PCs with account, tools and capacity checks | 2026-12-16 | +1115 / -26 | 8 | 63.6 |
+| [#34](https://github.com/Bindles/bufferx/pull/34) | T111: human-created task object with Where suggestion | 2026-12-16 | +1409 / -6 | 8 | 63.6 |
+| [#29](https://github.com/Bindles/bufferx/pull/29) | T133: packaging zip, startup shortcut, uninstall and audit export | 2026-12-16 | +1505 / -14 | 8 | 63.6 |
+| [#30](https://github.com/Bindles/bufferx/pull/30) | T109: coordinator live PC list with copies and state | 2026-12-16 | +876 / -15 | 8 | 63.6 |
+| [#4](https://github.com/Bindles/bufferx/pull/4) | T144: define Tool Hub contracts and file owners | 2026-12-15 | +493 / -42 | 10 | 63.6 |
+| [#2](https://github.com/Bindles/bufferx/pull/2) | T018: add project policy store and unreadable-file start block | 2026-12-15 | +412 / -71 | 13 | 63.6 |
+| [#15](https://github.com/Bindles/bufferx/pull/15) | T068: add editable action needs with render GPU rule and Where bar | 2026-12-15 | +418 / -39 | 12 | 63.3 |
+| [#17](https://github.com/Bindles/bufferx/pull/17) | T026: policy change dialog with toggles, warning and audit line | 2026-12-15 | +428 / -41 | 11 | 63.2 |
+| [#42](https://github.com/Bindles/bufferx/pull/42) | T113: one waiting list across PCs with per-PC caps and human-only start | 2026-12-16 | +784 / -5 | 7 | 63.1 |
+| [#41](https://github.com/Bindles/bufferx/pull/41) | T106: local edit mode with explicit checkout, sync-back state and guarded sync | 2026-12-16 | +1742 / -6 | 7 | 63.1 |
+| [#36](https://github.com/Bindles/bufferx/pull/36) | T123: supported-hook registry with source, date and recheck | 2026-12-16 | +848 / -6 | 7 | 63.1 |
+| [#31](https://github.com/Bindles/bufferx/pull/31) | T097: delta transfer for folders | 2026-12-16 | +1100 / -14 | 7 | 63.1 |
+| [#37](https://github.com/Bindles/bufferx/pull/37) | T099: verify transfer with counts, checksums, git fsck and open test | 2026-12-16 | +967 / -5 | 6 | 62.6 |
+| [#27](https://github.com/Bindles/bufferx/pull/27) | T096: add archive transfer mode with zip/7z excludes and checksums | 2026-12-16 | +1534 / -4 | 6 | 62.6 |
+| [#10](https://github.com/Bindles/bufferx/pull/10) | T024: add fbx policy CLI and show project allow-lists | 2026-12-15 | +407 / -34 | 10 | 62.4 |
+| [#26](https://github.com/Bindles/bufferx/pull/26) | T147: add hub workspace snapshot sync with excludes and return patch | 2026-12-16 | +2534 / -5 | 5 | 62.0 |
+| [#28](https://github.com/Bindles/bufferx/pull/28) | T108: add fbx serve modes and send spec, tools and capacity on agent register | 2026-12-16 | +429 / -24 | 8 | 61.8 |
+| [#1](https://github.com/Bindles/bufferx/pull/1) | T197: add short join link and keep saved link current | 2026-12-15 | +291 / -46 | 15 | 61.4 |
+| [#9](https://github.com/Bindles/bufferx/pull/9) | T030: add disk floor soft block and memory warning before start | 2026-12-15 | +296 / -35 | 12 | 61.3 |
+| [#8](https://github.com/Bindles/bufferx/pull/8) | T022: block disallowed start and offer add account, change policy or move PC | 2026-12-15 | +267 / -60 | 11 | 60.9 |
+| [#14](https://github.com/Bindles/bufferx/pull/14) | T066: store tool scan in registry and show scan age | 2026-12-15 | +252 / -45 | 11 | 60.3 |
+| [#13](https://github.com/Bindles/bufferx/pull/13) | T023: scoped unlock keeps blocked project locks | 2026-12-15 | +214 / -60 | 10 | 59.5 |
+| [#6](https://github.com/Bindles/bufferx/pull/6) | T028: scan common roots for projects not in state | 2026-12-15 | +257 / -33 | 9 | 59.4 |
+| [#7](https://github.com/Bindles/bufferx/pull/7) | T021: add policy model with D1 lock default and allow-list check | 2026-12-15 | +228 / -53 | 9 | 59.2 |
+| [#22](https://github.com/Bindles/bufferx/pull/22) | T071: add no-match card with missing list and next actions | 2026-12-15 | +227 / -30 | 10 | 59.1 |
+| [#16](https://github.com/Bindles/bufferx/pull/16) | T025: add policy fixture tests for exclusive, shared and unlock | 2026-12-15 | +193 / -38 | 11 | 58.7 |
+| [#43](https://github.com/Bindles/bufferx/pull/43) | T176: responsive panel and keyboard focus | 2026-12-16 | +130 / -46 | 9 | 56.3 |
+| [#44](https://github.com/Bindles/bufferx/pull/44) | T031: Drive view shell and default view toggle | 2026-12-16 | +78 / -69 | 9 | 55.2 |
+| [#46](https://github.com/Bindles/bufferx/pull/46) | T032: fit Drive lanes at 1040x720 | 2026-12-17 | +91 / -42 | 8 | 54.2 |
+| [#3](https://github.com/Bindles/bufferx/pull/3) | T142: survey Freebuff upstream repo and record build steps | 2026-12-15 | +74 / -35 | 8 | 53.0 |
+
 ## jpechaves/steam_api
 
 14 merged. 4 stars.
@@ -259,7 +316,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-7 merged. 49219 stars.
+7 merged. 49622 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -273,7 +330,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rails/rails
 
-3 merged. 59151 stars.
+3 merged. 59158 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -283,7 +340,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3822 stars.
+3 merged. 3831 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -310,7 +367,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## zed-industries/gpui
 
-1 merged. 8395 stars.
+1 merged. 8453 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -334,7 +391,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rust-itertools/itertools
 
-1 merged. 3195 stars.
+1 merged. 3196 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -398,12 +455,13 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## Closed without a merge
 
-84 pull requests were closed and never merged. 65 quote a public reason; 24 could get another try.
+85 pull requests were closed and never merged. 66 quote a public reason; 25 could get another try.
 
-Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix (2), Not accepted (29), Closed by you (7), No stated reason (15).
+Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix (2), Not accepted (29), Closed by you (7), No stated reason (16).
 
 | PR | Title | Repo | Closed | Why it closed | Next step |
 |---:|---|---|---|---|---|
+| [#1444](https://github.com/redis/redis-rb/pull/1444) | Remember AUTH credentials across reconnects and forks | `redis/redis-rb` | 2026-12-22 | No stated reason — @vladvildanov: "Thank you for the contribution and for the effort you put into the test coverage here. After reviewing it, we've decided not to move forward with this change. redis-rb does not..." ([source](https://github.com/redis/redis-rb/pull/1444#issuecomment-7948540713)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#1441](https://github.com/redis/redis-rb/pull/1441) | Track selected database and default typed keyspace subscriptions to it | `redis/redis-rb` | 2026-12-21 | No stated reason — @vladvildanov: "@Bindles Thanks for the work on this, but I don't think we should move forward with it. Tracking SELECT was removed deliberately in 5.0.0. From CHANGELOG.md: select no longer re..." ([source](https://github.com/redis/redis-rb/pull/1441#issuecomment-7906275764)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#800](https://github.com/ruby/rake/pull/800) | Quote arguments with spaces in sh command output | `ruby/rake` | 2026-12-20 | Duplicate or superseded — @Bindles: "Closing this PR because issue #501 already has open PR #794 covering the same fix." ([source](https://github.com/ruby/rake/pull/800#issuecomment-7880247704)) | No need to reopen. Follow the other pull request or issue and add anything missing there. |
 | [#777](https://github.com/rust-lang/hashbrown/pull/777) | Document panic in get_disjoint_mut | `rust-lang/hashbrown` | 2026-12-17 | No stated reason — No closing comment was found. ([source](https://github.com/rust-lang/hashbrown/pull/777)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
