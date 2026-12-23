@@ -1603,6 +1603,63 @@ def test_email_digest_smtp():
     print("email digest: STARTTLS, login, headers, and clear missing-setting error")
 
 
+def test_notification_state_merge():
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
+    start = html.index("function normalizeState(raw) {")
+    end_marker = "function saveState() { saveLocalState(); }"
+    end = html.index(end_marker) + len(end_marker)
+    functions = html[start:end]
+    script = """
+let STATE = {version: 1, items: {}};
+let localRev = 0;
+const localStorage = {getItem() { return null; }, setItem() {}};
+""" + functions + """
+const out = {};
+STATE = normalizeState({items: {}});
+touchItem("read-item", rec => { rec.read_at = "2026-12-20T00:00:00Z"; });
+out.read = isRead("read-item");
+STATE = normalizeState({items: {}});
+touchItem("snooze-item", rec => { rec.snoozed_until = "2099-01-01T00:00:00Z"; });
+out.snooze = isSnoozed("snooze-item");
+STATE = normalizeState({items: {}});
+touchItem("dismiss-item", rec => { rec.dismissed_at = "2026-12-20T00:00:00Z"; });
+out.dismiss = isDismissed("dismiss-item");
+const local = normalizeState({items: {
+  one: {read_at: "2026-12-20T00:00:00Z", updated_at: "2026-12-20T00:00:00Z"},
+  three: {dismissed_at: "2026-12-20T00:00:00Z", updated_at: "2026-12-20T00:00:00Z"},
+  same: {read_at: "2026-12-20T00:00:00Z", updated_at: "2026-12-20T00:00:00Z"}
+}});
+const remote = normalizeState({items: {
+  two: {snoozed_until: "2099-01-01T00:00:00Z", updated_at: "2026-12-21T00:00:00Z"},
+  three: {dismissed_at: "2026-12-21T00:00:00Z", updated_at: "2026-12-21T00:00:00Z"},
+  same: {dismissed_at: "2026-12-21T00:00:00Z", updated_at: "2026-12-21T00:00:00Z"}
+}});
+out.merged = mergeStates(local, remote);
+out.sameFingerprint = stateFingerprint(mergeStates(local, remote)) === stateFingerprint(out.merged);
+const localNewer = normalizeState({items: {
+  same: {read_at: "2026-12-22T00:00:00Z", updated_at: "2026-12-22T00:00:00Z"}
+}});
+out.conflict = mergeStates(localNewer, remote);
+console.log(JSON.stringify(out));
+"""
+    result = subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+    out = json.loads(result.stdout)
+    assert out["read"] is True and out["snooze"] is True and out["dismiss"] is True
+    items = out["merged"]["items"]
+    assert set(items) == {"one", "two", "three", "same"}
+    assert items["one"]["read_at"] == "2026-12-20T00:00:00Z"
+    assert items["two"]["snoozed_until"] == "2099-01-01T00:00:00Z"
+    assert items["three"]["dismissed_at"] == "2026-12-21T00:00:00Z"
+    assert items["same"]["dismissed_at"] == "2026-12-21T00:00:00Z"
+    assert "read_at" not in items["same"]
+    assert out["sameFingerprint"] is True
+    conflict = out["conflict"]["items"]["same"]
+    assert conflict["read_at"] == "2026-12-22T00:00:00Z"
+    assert "dismissed_at" not in conflict
+    assert out["conflict"]["items"]["two"]["snoozed_until"] == "2099-01-01T00:00:00Z"
+    print("notification state: read, snooze, dismiss merge across browsers; newer conflict wins")
+
+
 def test_site_theme_and_notifications():
     html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     assert "prefers-color-scheme: dark" in html
@@ -1686,4 +1743,5 @@ if __name__ == "__main__":
     test_build_doc_closed_reasons()
     test_write_md_closed_reasons()
     test_site_theme_and_notifications()
+    test_notification_state_merge()
     print("all tracker tests passed")

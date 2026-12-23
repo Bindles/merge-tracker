@@ -1,16 +1,14 @@
-Now: A2 Shared notification state tests
+Now: A3 GPUI search edge cases
 
-- [ ] Read rules/RULES.md, README.md "Sync read, snooze, and dismiss state across browsers", and the notification state code in contributions/site/public/index.html.
-- [ ] Add tests in contributions/test_tracker.py that run the shared state merge with read, snooze and dismiss records from two browsers and a same-item conflict.
-- [ ] Check a change on one browser is kept with another browser's change, and the newer updated_at wins a conflict.
-- [ ] Run `cd contributions && python3 test_tracker.py`.
-- [ ] Update rules/ROADMAP.md (tick A2) and move card A3 steps into rules/TASKS.md.
+- [ ] Read rules/RULES.md, HOW_IT_WORKS.md "The search contract", "The trigram index" and "The tests", and gpui-merge-tracker/src/main.rs tests.
+- [ ] Add a failing-first test in gpui-merge-tracker/src/main.rs that compares search_indices (index path) and search_indices_scan (scan path) exact row positions for short queries, separators, case and non-ASCII text.
+- [ ] Run `cd gpui-merge-tracker && cargo test`.
+- [ ] Update rules/ROADMAP.md (tick A3) and move card A4 steps into rules/TASKS.md.
 
-## Done: A1 Closed PR reason and next step tests
+## Done: A2 Shared notification state tests
 
-- [x] Read rules/RULES.md, README.md "What it measures" and the closed-PR section, and contributions/test_tracker.py.
-- [x] Listed all 8 closed-PR reasons and next steps from the README table (duplicate, already_done, needs_info, needs_changes, not_accepted, closed_by_you, automatic, unclear).
-- [x] Added `test_closed_reason_table_cases` in contributions/test_tracker.py: one fake-API case per reason checks reason key, label, short quote, next step, revive value and the README table row.
-- [x] README reason and next step text did not change; no README edit was needed. Fixed the site HTML test read to use UTF-8 so the command also passes on Windows.
+- [x] Read rules/RULES.md, README.md sync section and the notification state code in contributions/site/public/index.html.
+- [x] Added `test_notification_state_merge` in contributions/test_tracker.py; it runs normalizeState, touchItem, isRead, isSnoozed, isDismissed and mergeStates from index.html in Node.
+- [x] Tests cover read, snooze, dismiss, changes from two browsers kept together, and a same-item merge conflict where the newer updated_at wins both ways.
 - [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0).
-- [x] Ticked A1 in rules/ROADMAP.md and moved card A2 steps into rules/TASKS.md.
+- [x] Ticked A2 in rules/ROADMAP.md and moved card A3 steps into rules/TASKS.md.

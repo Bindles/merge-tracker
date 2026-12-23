@@ -10,7 +10,7 @@ Hours: 0 of 5 done
   files: contributions/refresh.py, contributions/test_tracker.py
   done when: `cd contributions && python3 test_tracker.py` passes with a case for every reason in the README table.
 
-- [ ] A2 Shared notification state tests
+- [x] A2 Shared notification state tests
   Test that read, snooze and dismiss state merges from the shared state file without dropping another browser's change.
   files: contributions/site/public/index.html, contributions/test_tracker.py
   done when: tests cover read, snooze, dismiss and a merge conflict; `python3 test_tracker.py` passes.
