@@ -1743,6 +1743,64 @@ console.log(JSON.stringify(out));
     print("dashboard state: prune cap, legacy read load, actions, badge count, base64, esc")
 
 
+def test_dashboard_snooze_wake_timer():
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
+    start = html.index("function normalizeState(raw) {")
+    end_marker = "function saveState() { saveLocalState(); }"
+    end = html.index(end_marker) + len(end_marker)
+    functions = html[start:end]
+    paint_start = html.index("function paintNotifications() {")
+    paint_end = html.index('document.getElementById("notif-tabs").addEventListener', paint_start)
+    assert "scheduleSnoozeWake();" in html[paint_start:paint_end]
+    script = """
+const STATE_KEY = "merge-tracker-state";
+const READ_KEY = "merge-tracker-read";
+let STATE = {version: 1, items: {}};
+let localRev = 0;
+const localStorage = {getItem() { return null; }, setItem() {}};
+let paints = 0;
+function paintNotifications() { paints += 1; }
+const timers = {};
+let nextTimer = 1;
+const realSetTimeout = setTimeout;
+global.setTimeout = (fn, delay) => {
+  const id = nextTimer++;
+  timers[id] = {fn: fn, delay: delay, cleared: false};
+  return id;
+};
+global.clearTimeout = id => { if (timers[id]) timers[id].cleared = true; };
+""" + functions + """
+const out = {};
+const now = Date.now();
+out.empty = nextSnoozeDelay(STATE, now);
+STATE = normalizeState({items: {
+  past: {snoozed_until: new Date(now - 60000).toISOString()},
+  soon: {snoozed_until: new Date(now + 5000).toISOString()},
+  later: {snoozed_until: new Date(now + 60000).toISOString()},
+  dismissed: {dismissed_at: new Date(now).toISOString()}
+}});
+out.delay = nextSnoozeDelay(STATE, now);
+scheduleSnoozeWake();
+const ids = Object.keys(timers);
+out.timerCount = ids.length;
+out.timerDelay = ids.length ? timers[ids[0]].delay : null;
+out.timerActive = ids.length ? !timers[ids[0]].cleared : false;
+if (ids.length) timers[ids[0]].fn();
+out.paints = paints;
+out.rescheduled = Object.keys(timers).filter(id => id !== ids[0] && !timers[id].cleared).length;
+STATE = normalizeState({items: {past: {snoozed_until: new Date(now - 1).toISOString()}}});
+out.afterPast = nextSnoozeDelay(STATE, now);
+console.log(JSON.stringify(out));
+"""
+    result = subprocess.run(["node", "-e", script], check=True, capture_output=True, encoding="utf-8")
+    out = json.loads(result.stdout)
+    assert out["empty"] is None and out["afterPast"] is None
+    assert 4900 < out["delay"] <= 5000, out["delay"]
+    assert out["timerCount"] == 1 and out["timerActive"] and 4900 < out["timerDelay"] <= 5000, out
+    assert out["paints"] == 1 and out["rescheduled"] == 1, out
+    print("dashboard snooze: next wake delay, timer scheduling, and repaint on expiry")
+
+
 def test_notification_state_merge():
     html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     start = html.index("function normalizeState(raw) {")
@@ -2003,4 +2061,5 @@ if __name__ == "__main__":
     test_dashboard_state_and_actions()
     test_missing_author_error()
     test_notification_state_merge()
+    test_dashboard_snooze_wake_timer()
     print("all tracker tests passed")

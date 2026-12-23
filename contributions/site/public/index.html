@@ -314,6 +314,27 @@ function touchItem(id, mutate) {
   localRev += 1;
   STATE = pruneState(STATE);
 }
+function nextSnoozeDelay(state, now) {
+  let next = null;
+  Object.keys((state && state.items) || {}).forEach(id => {
+    const rec = state.items[id];
+    const until = rec && rec.snoozed_until ? Date.parse(rec.snoozed_until) : NaN;
+    if (Number.isFinite(until) && until > now && (next == null || until < next)) next = until;
+  });
+  return next == null ? null : next - now;
+}
+let snoozeTimer = null;
+function scheduleSnoozeWake() {
+  if (snoozeTimer != null) clearTimeout(snoozeTimer);
+  snoozeTimer = null;
+  const delay = nextSnoozeDelay(STATE, Date.now());
+  if (delay == null) return;
+  snoozeTimer = setTimeout(() => {
+    snoozeTimer = null;
+    paintNotifications();
+    scheduleSnoozeWake();
+  }, Math.min(delay, 2147483647));
+}
 function saveState() { saveLocalState(); }
 
 let syncToken = "";
@@ -550,6 +571,7 @@ function renderNotification(a, hiddenMode) {
     '<div class="notif-actions">' + actions + "</div></div>";
 }
 function paintNotifications() {
+  scheduleSnoozeWake();
   const n = unreadCount();
   const count = document.getElementById("bell-count");
   count.hidden = n === 0;

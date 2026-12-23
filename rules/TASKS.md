@@ -1,4 +1,21 @@
-Now: merge-tracker road map complete (Group B done, 5 of 5 hours)
+Now: merge-tracker Group C (1 of 5 hours done)
+
+## C2 Empty sync repo falls back to GITHUB_REPOSITORY
+
+- [ ] Read config sync defaults in contributions/refresh.py and README.md lines 329-331.
+- [ ] Add a failing test for missing and empty `sync.repo` with `GITHUB_REPOSITORY` set.
+- [ ] Use the environment default when `sync.repo` is empty, then run both tracker and cargo tests.
+- [ ] Tick C2 in rules/ROADMAP.md and move C3 steps into rules/TASKS.md.
+
+## Done: C1 Dashboard snooze wakes by itself
+
+- [x] Read the site snooze code and README.md lines 89-92.
+- [x] Added a failing Node-backed test for the next snooze delay, timer scheduling and repaint call in contributions/test_tracker.py.
+- [x] Added `nextSnoozeDelay`, `scheduleSnoozeWake` and a paint-time wake timer in contributions/site/public/index.html.
+- [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (11 passed, 0 failed).
+- [x] Ticked C1 in rules/ROADMAP.md and moved C2 steps into rules/TASKS.md.
+
+## Done: B4 GPUI test docs truth pass
 
 - [x] Read rules/RULES.md, README, HOW_IT_WORKS.md and gpui-merge-tracker/README.md test notes.
 - [x] Added `test_gpui_docs_match_tests` to contributions/test_tracker.py: it parses the 11 `#[test]` names and checks the root README, HOW_IT_WORKS.md and gpui README for the test count, names and 17/23 query counts.
