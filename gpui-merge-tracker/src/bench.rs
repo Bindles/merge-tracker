@@ -125,6 +125,7 @@ pub fn run() {
             score: 0.0,
         },
         merges: scan_rows,
+        closed: Vec::new(),
         search_index: None,
     });
     let prepare_ms = start.elapsed().as_secs_f64() * 1000.0;
@@ -196,6 +197,7 @@ pub fn run() {
             score: 0.0,
         },
         merges: index_rows,
+        closed: Vec::new(),
         search_index: None,
     });
     let start = Instant::now();

@@ -250,6 +250,7 @@ let data = prepare(Data {
 | `date_order_puts_newest_merges_first_and_missing_dates_last` | date order puts newest merges first, ties by score, and undated merges last |
 | `arrow_keys_move_and_clamp_selection` | Up and Down move one result and stop at both ends |
 | `merge_url_points_at_the_github_pull_request` | a row click builds the pull request URL from repo and number |
+| `closed_rows_keep_reason_and_count` | closed rows parse with or without a reason label |
 | `visible_for_no_data_is_empty` | no data shows no rows |
 
 The index test starts with the three demo rows, adds seven filler rows, and

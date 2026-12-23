@@ -33,6 +33,9 @@ struct Data {
     generated_at: String,
     totals: Totals,
     merges: Vec<Merge>,
+    /// Closed pull requests. Older data files have no closed rows.
+    #[serde(default)]
+    closed: Vec<ClosedPull>,
     /// Only built for large files. It turns a 3+ byte query into a small
     /// candidate range, then the search checks each candidate.
     #[serde(skip)]
@@ -61,6 +64,19 @@ struct Merge {
     /// built once, not on every key press.
     #[serde(skip)]
     search: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct ClosedPull {
+    repo: String,
+    number: u64,
+    title: String,
+    /// Reason label from the web tracker's data. Older files do not have it.
+    #[serde(default)]
+    reason_label: Option<String>,
+    /// Close date from data.json.
+    #[serde(default)]
+    closed_at: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -208,6 +224,7 @@ struct Tracker {
     visible: Rc<Vec<usize>>,
     search_focus: FocusHandle,
     list_scroll: UniformListScrollHandle,
+    closed_scroll: UniformListScrollHandle,
 }
 
 impl Tracker {
@@ -225,6 +242,7 @@ impl Tracker {
             visible,
             search_focus: cx.focus_handle(),
             list_scroll: UniformListScrollHandle::new(),
+            closed_scroll: UniformListScrollHandle::new(),
         }
     }
 
@@ -451,6 +469,28 @@ impl Tracker {
             rows.into_any_element()
         };
 
+        let closed_rows_data = data.closed.clone();
+        let closed_count = closed_rows_data.len();
+        let closed_rows = uniform_list("closed-prs", closed_count, move |range, _, _| {
+            range
+                .map(|index| closed_row(&closed_rows_data[index]))
+                .collect::<Vec<_>>()
+        })
+        .track_scroll(&self.closed_scroll)
+        .h_full();
+
+        let closed_body = if closed_count == 0 {
+            div()
+                .p_6()
+                .text_sm()
+                .text_color(rgb(DIM))
+                .child("No closed pull requests in this data file.")
+                .into_any_element()
+        } else {
+            closed_rows.into_any_element()
+        };
+        let closed_label = format_number(closed_count as u64);
+
         let built = data.generated_at.replace('T', " ");
         let built = built.trim_end_matches('Z');
 
@@ -503,30 +543,67 @@ impl Tracker {
             .child(
                 div()
                     .flex()
-                    .flex_col()
                     .flex_1()
                     .min_h(px(0.))
-                    .p_6()
-                    .rounded_lg()
-                    .bg(gpui::white())
-                    .border_1()
-                    .border_color(rgb(LINE))
+                    .gap_4()
                     .child(
                         div()
                             .flex()
-                            .items_center()
-                            .justify_between()
-                            .pb_3()
+                            .flex_col()
+                            .flex_1()
+                            .min_h(px(0.))
+                            .min_w(px(0.))
+                            .p_6()
+                            .rounded_lg()
+                            .bg(gpui::white())
+                            .border_1()
+                            .border_color(rgb(LINE))
                             .child(
                                 div()
-                                    .text_sm()
-                                    .font_weight(gpui::FontWeight::BOLD)
-                                    .text_color(rgb(DIM))
-                                    .child(heading),
+                                    .flex()
+                                    .items_center()
+                                    .justify_between()
+                                    .pb_3()
+                                    .child(
+                                        div()
+                                            .text_sm()
+                                            .font_weight(gpui::FontWeight::BOLD)
+                                            .text_color(rgb(DIM))
+                                            .child(heading),
+                                    )
+                                    .child(div().text_sm().text_color(rgb(DIM)).child(count_label)),
                             )
-                            .child(div().text_sm().text_color(rgb(DIM)).child(count_label)),
+                            .child(div().flex_1().min_h(px(0.)).child(list_body)),
                     )
-                    .child(div().flex_1().min_h(px(0.)).child(list_body)),
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .flex_1()
+                            .min_h(px(0.))
+                            .min_w(px(0.))
+                            .p_6()
+                            .rounded_lg()
+                            .bg(gpui::white())
+                            .border_1()
+                            .border_color(rgb(LINE))
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_center()
+                                    .justify_between()
+                                    .pb_3()
+                                    .child(
+                                        div()
+                                            .text_sm()
+                                            .font_weight(gpui::FontWeight::BOLD)
+                                            .text_color(rgb(DIM))
+                                            .child("Closed pull requests"),
+                                    )
+                                    .child(div().text_sm().text_color(rgb(DIM)).child(closed_label)),
+                            )
+                            .child(div().flex_1().min_h(px(0.)).child(closed_body)),
+                    ),
             )
             .child(
                 div()
@@ -723,6 +800,52 @@ fn merge_row(merge: &Merge, selected: bool) -> AnyElement {
     }
 }
 
+/// A closed pull request row. It uses the same fixed height rule as the merge
+/// list, and shows the reason label when the data file has one.
+fn closed_row(closed: &ClosedPull) -> AnyElement {
+    let url = merge_url(&closed.repo, closed.number);
+    let detail = match (&closed.reason_label, &closed.closed_at) {
+        (Some(label), _) => label.clone(),
+        (None, Some(date)) => format!("closed {}", date.get(..10).unwrap_or(date)),
+        (None, None) => "closed".to_string(),
+    };
+    div()
+        .id(format!("closed-{}-{}", closed.repo, closed.number))
+        .cursor_pointer()
+        .on_click(move |_, _, cx| cx.open_url(&url))
+        .flex()
+        .items_center()
+        .gap_3()
+        .h(px(56.))
+        .border_b_1()
+        .border_color(rgb(LINE))
+        .child(
+            div()
+                .w(px(130.))
+                .text_sm()
+                .text_color(rgb(DIM))
+                .truncate()
+                .child(closed.repo.clone()),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .flex_1()
+                .min_w(px(0.))
+                .gap_1()
+                .child(div().truncate().child(closed.title.clone()))
+                .child(div().text_sm().text_color(rgb(DIM)).truncate().child(detail)),
+        )
+        .child(
+            div()
+                .text_sm()
+                .text_color(rgb(DIM))
+                .child(format!("#{}", closed.number)),
+        )
+        .into_any_element()
+}
+
 fn stat(value: String, label: &'static str) -> Div {
     div()
         .flex()
@@ -871,6 +994,7 @@ mod tests {
                 row("owner/other", 2312, "docs only", 1.0),
                 row("rust-lang/rust", 7, "Fix docs", 3.0),
             ],
+            closed: Vec::new(),
             search_index: None,
         })
     }
@@ -1027,6 +1151,7 @@ mod tests {
                     row("owner/rocket", 11, "🚀 launch Über", 2.0),
                     row("owner/other", 2312, "Docs only", 1.0),
                 ],
+                closed: Vec::new(),
                 search_index: None,
             },
             1,
@@ -1105,6 +1230,7 @@ mod tests {
                 dated("owner/c", 3, "undated high score", 8.0, None),
                 dated("owner/d", 4, "new higher score", 2.0, Some("2026-12-20T00:00:00Z")),
             ],
+            closed: Vec::new(),
             search_index: None,
         }));
         let score_order = ids(&data, search_indices(&data, "").to_vec());
@@ -1133,6 +1259,26 @@ mod tests {
             ids(&data, visible_for(&Some(data.clone()), "").to_vec()),
             score_order
         );
+    }
+
+    #[test]
+    fn closed_rows_keep_reason_and_count() {
+        let json = r#"{
+            "author": "test",
+            "generated_at": "2026-12-14T00:00:00Z",
+            "totals": {"merges": 0, "closed": 2, "lines": 0, "files": 0, "score": 0.0},
+            "merges": [],
+            "closed": [
+                {"repo": "owner/old", "number": 1, "title": "old row", "url": "https://example.test/1", "closed_at": "2026-12-01T00:00:00Z"},
+                {"repo": "owner/new", "number": 2, "title": "new row", "url": "https://example.test/2", "closed_at": "2026-12-02T00:00:00Z", "close_reason": "duplicate", "reason_label": "Duplicate or superseded", "revive": "no"}
+            ]
+        }"#;
+        let data: Data = serde_json::from_str(json).expect("closed rows parse");
+        assert_eq!(data.closed.len(), 2);
+        assert_eq!(data.closed[0].repo, "owner/old");
+        assert_eq!(data.closed[0].reason_label, None);
+        assert_eq!(data.closed[1].number, 2);
+        assert_eq!(data.closed[1].reason_label.as_deref(), Some("Duplicate or superseded"));
     }
 
     #[test]
