@@ -1,12 +1,12 @@
 ## Done: Group C (5 of 5 hours done; no safe cards left)
 
-Now: merge-tracker Group D, card D3 (1h)
+Now: merge-tracker Group D complete (5 of 5 hours done; no safe cards left)
 
-- [ ] Read the `row` helper code example in HOW_IT_WORKS.md and the real helper in gpui-merge-tracker/src/main.rs.
-- [ ] Add a failing docs-test check for the helper fields shown in HOW_IT_WORKS.md.
-- [ ] Update the HOW_IT_WORKS.md example to include `merged_at` and `search`.
-- [ ] Run `cd contributions && python3 test_tracker.py` and `cd gpui-merge-tracker && cargo test`.
-- [ ] Tick D3 in rules/ROADMAP.md; all Group D cards are done.
+- [x] Read the `row` helper code example in HOW_IT_WORKS.md and the real helper in gpui-merge-tracker/src/main.rs.
+- [x] Added a failing docs-test check for the helper fields shown in HOW_IT_WORKS.md.
+- [x] Updated the HOW_IT_WORKS.md example to include `merged_at`, `search` and `closed`.
+- [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (15 passed, 0 failed).
+- [x] Ticked D3 in rules/ROADMAP.md; all Group D cards are done.
 
 ## Done: D2 GPUI closed pull request list
 

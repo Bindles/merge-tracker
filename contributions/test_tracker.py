@@ -1621,6 +1621,13 @@ def test_gpui_docs_match_tests():
     assert "17 queries" in how
     for name in names:
         assert name in how, name
+    helper_match = re.search(r"fn row\(repo: &str.*?\n    \}", main, re.S)
+    assert helper_match, "row helper"
+    helper = helper_match.group(0)
+    example = how[how.index("fn row(repo: &str"):how.index("let data = prepare")]
+    for field in ("repo", "number", "title", "score", "merged_at", "search"):
+        assert field in helper, field
+        assert field in example, field
     assert "merge_url_points_at_the_github_pull_request" in gpui_readme
     assert "closed_rows_keep_reason_and_count" in gpui_readme
     for name in ("read_reports_missing_malformed_and_valid_data",

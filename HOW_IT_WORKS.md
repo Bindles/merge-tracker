@@ -219,7 +219,14 @@ builds each merge. The set uses the real `prepare` function:
 
 ```rust
 fn row(repo: &str, number: u64, title: &str, score: f64) -> Merge {
-    Merge { repo: repo.to_string(), number, title: title.to_string(), score, search: String::new() }
+    Merge {
+        repo: repo.to_string(),
+        number,
+        title: title.to_string(),
+        score,
+        merged_at: None,
+        search: String::new(),
+    }
 }
 
 let data = prepare(Data {
@@ -231,6 +238,7 @@ let data = prepare(Data {
         row("owner/other", 2312, "docs only", 1.0),
         row("rust-lang/rust", 7, "Fix docs", 3.0),
     ],
+    closed: Vec::new(),
     search_index: None,
 });
 ```

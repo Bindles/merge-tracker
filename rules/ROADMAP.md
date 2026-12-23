@@ -79,7 +79,7 @@ Group C hours: 5 of 5 done (all 4 cards done; no safe cards left)
 
 ## Group D
 
-Group D hours: 4 of 5 done
+Group D hours: 5 of 5 done (all 3 cards done; no safe cards left)
 
 - [x] D1 GPUI row click opens the merge in the browser (2h)
   Let a click on a merge row open its GitHub pull request URL in the default browser.
@@ -93,7 +93,7 @@ Group D hours: 4 of 5 done
   done when: a Rust test reads both the old closed row shape and the richer site closed rows, the second list renders them with a reason when present, the docs test matches the new test list, and both tracker and cargo tests pass.
   closes: gpui-merge-tracker/README.md line 1163 (Add a second list for the closed pull requests).
 
-- [ ] D3 HOW_IT_WORKS test example matches the current row helper (1h)
+- [x] D3 HOW_IT_WORKS test example matches the current row helper (1h)
   Update the `row` helper code example in HOW_IT_WORKS.md so it includes `merged_at` and `search`, and check the example against `src/main.rs` in the docs test.
   files: HOW_IT_WORKS.md, contributions/test_tracker.py
   done when: the docs test checks the helper fields shown in HOW_IT_WORKS.md against the real `row` helper, the example compiles in the reader's head with the current struct, and both tracker and cargo tests pass.
