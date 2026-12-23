@@ -1024,6 +1024,71 @@ def test_closed_reason_classification():
     print("closed reasons: duplicate, already done, needs reply, changes, refused, self, silent, bot")
 
 
+def test_closed_reason_table_cases():
+    saved_author, saved_api = refresh.AUTHOR, refresh.api
+    refresh.AUTHOR = "alice"
+    closed_at = "2026-12-16T02:20:56Z"
+
+    def timeline(number, closer, comments, bot=False):
+        events = [{"event": "closed", "actor": {"login": closer, "type": "Bot" if bot else "User"},
+                   "created_at": closed_at}]
+        for i, (login, body) in enumerate(comments):
+            events.append({"event": "commented", "id": number * 100 + i,
+                           "user": {"login": login, "type": "User"}, "body": body,
+                           "created_at": "2026-12-16T02:20:55Z",
+                           "html_url": f"c{number}-{i}"})
+        return events
+
+    cases = {
+        1: ("duplicate", "Closing as duplicate of #9.",
+            timeline(1, "bob", [("carol", "Closing as duplicate of #9.")]), []),
+        2: ("already_done", "The skill already names these pages on line 8, so this adds a second list.",
+            timeline(2, "bob", [("carol", "The skill already names these pages on line 8, so this adds a second list.")]), []),
+        3: ("needs_changes", "Please add a test for the empty case.",
+            timeline(3, "bob", []),
+            [{"user": {"login": "bob", "type": "User"}, "state": "CHANGES_REQUESTED",
+              "body": "Please add a test for the empty case.",
+              "submitted_at": "2026-12-15T00:00:00Z", "html_url": "r3"}]),
+        4: ("needs_info", "Please share the reproduction steps.",
+            timeline(4, "bob", [("carol", "Please share the reproduction steps.")]), []),
+        5: ("not_accepted", "This is out of scope for this repo.",
+            timeline(5, "bob", [("carol", "This is out of scope for this repo.")]), []),
+        6: ("closed_by_you", "", timeline(6, "alice", []), []),
+        7: ("automatic", "", timeline(7, "stale[bot]", [], bot=True), []),
+        8: ("unclear", "", timeline(8, "bob", []), []),
+    }
+
+    def fake(url, refresh_flag=False):
+        for number, (_, _, events, reviews) in cases.items():
+            if f"/issues/{number}/timeline" in url:
+                return events
+            if f"/pulls/{number}/reviews" in url:
+                return reviews
+        raise AssertionError("unexpected URL " + url)
+
+    refresh.api = fake
+    try:
+        rows = [{"repo": "o/r", "number": number, "title": "t", "url": f"u{number}",
+                 "comments": 0, "closed_at": closed_at}
+                for number in cases]
+        complete, _ = refresh.collect_closed_details(rows, jobs=1)
+    finally:
+        refresh.api, refresh.AUTHOR = saved_api, saved_author
+    assert complete is True
+    readme = (refresh.HERE.parent / "README.md").read_text(encoding="utf-8")
+    by_number = {row["number"]: row for row in rows}
+    for number, (reason, quote, _, _) in cases.items():
+        row = by_number[number]
+        info = refresh.CLOSED_REASONS[reason]
+        assert row["close_reason"] == reason, (number, row)
+        assert row["reason_label"] == info["label"]
+        assert row["reason_quote"] == quote, (number, row["reason_quote"])
+        assert row["next_step"] == info["next_step"]
+        assert row["revive"] == info["revive"]
+        assert f"| {info['label']} |" in readme
+    print("closed reason table: all 8 reasons have a fake-API case with quote and next step")
+
+
 def test_collect_closed_details():
     saved_author, saved_api = refresh.AUTHOR, refresh.api
     refresh.AUTHOR = "alice"
@@ -1539,7 +1604,7 @@ def test_email_digest_smtp():
 
 
 def test_site_theme_and_notifications():
-    html = (refresh.HERE / "site" / "public" / "index.html").read_text()
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     assert "prefers-color-scheme: dark" in html
     assert ':root[data-theme="dark"]' in html
     assert "merge-tracker-theme" in html and 'id="theme"' in html
@@ -1607,6 +1672,7 @@ if __name__ == "__main__":
     test_build_doc_attention()
     test_write_badges()
     test_closed_reason_classification()
+    test_closed_reason_table_cases()
     test_collect_closed_details()
     test_closed_details_failure_and_previous()
     test_closed_reason_overrides()

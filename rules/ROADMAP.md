@@ -5,7 +5,7 @@ Hours: 0 of 5 done
 
 ## Cards
 
-- [ ] A1 Closed PR reason and next step tests
+- [x] A1 Closed PR reason and next step tests
   Add tests for each closed-PR reason mapping and its short quote and next step.
   files: contributions/refresh.py, contributions/test_tracker.py
   done when: `cd contributions && python3 test_tracker.py` passes with a case for every reason in the README table.
