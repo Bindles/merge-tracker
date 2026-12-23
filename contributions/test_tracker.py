@@ -519,7 +519,7 @@ def test_user_login_validation():
 
 
 def test_site_author_comes_from_data():
-    html = (refresh.HERE / "site" / "public" / "index.html").read_text()
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     assert "document.title = d.author" in html
     assert 'document.querySelector("h1").textContent = d.author' in html
     assert "DATA.author" in html
@@ -1539,7 +1539,7 @@ def test_email_digest_smtp():
 
 
 def test_site_theme_and_notifications():
-    html = (refresh.HERE / "site" / "public" / "index.html").read_text()
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     assert "prefers-color-scheme: dark" in html
     assert ':root[data-theme="dark"]' in html
     assert "merge-tracker-theme" in html and 'id="theme"' in html

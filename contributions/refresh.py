@@ -641,7 +641,8 @@ def get_all(url, refresh=False):
 def is_bot_user(user):
     login = ((user or {}).get("login") or "").lower()
     return ((user or {}).get("type") == "Bot" or login.endswith("[bot]")
-            or login in {"coderabbitai", "github-actions", "dependabot", "stale", "codecov"})
+            or login in {"coderabbitai", "github-actions", "dependabot", "stale", "codecov",
+                         "claassistant"})
 
 
 def is_bot_comment(comment):
@@ -933,7 +934,7 @@ def comment_attention(repo, number, pr_url, author, comments):
     def is_bot(comment):
         user = comment.get("user") or {}
         login = user.get("login") or ""
-        return not login or user.get("type") == "Bot" or login.lower().endswith("[bot]")
+        return not login or is_bot_user({"login": login.lower(), "type": user.get("type")})
 
     ordered = sorted((c for c in comments if c.get("created_at")),
                      key=lambda c: c["created_at"])
@@ -1015,6 +1016,7 @@ def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None, cl
             "repo": row["repo"],
             "number": row["number"],
             "created_at": row["created_at"],
+            "updated_at": item.get("updated_at"),
             "url": row["url"],
         })
 
@@ -1105,10 +1107,10 @@ def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None, cl
 def fetch_clone(dest):
     """Fetch the clone's default branch into its local branch."""
     branch = subprocess.run(["git", "-C", str(dest), "symbolic-ref", "--short", "HEAD"],
-                            check=True, capture_output=True, text=True).stdout.strip()
+                            check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
     subprocess.run(["git", "-C", str(dest), "fetch", "--quiet", "--prune", "origin",
                     f"+refs/heads/{branch}:refs/heads/{branch}"],
-                   check=True, capture_output=True, text=True, timeout=300)
+                   check=True, capture_output=True, text=True, encoding="utf-8", timeout=300)
 
 
 def ensure_clone(repo, warn):
@@ -1125,7 +1127,7 @@ def ensure_clone(repo, warn):
     try:
         subprocess.run(["git", "clone", "--quiet", "--bare", "--filter=blob:none",
                         "--single-branch", f"https://github.com/{repo}.git", str(dest)],
-                       check=True, capture_output=True, text=True, timeout=300)
+                       check=True, capture_output=True, text=True, encoding="utf-8", timeout=300)
     except Exception as e:
         warn(f"{repo}: clone failed: {e}")
         return None, False
@@ -1135,10 +1137,10 @@ def ensure_clone(repo, warn):
 def revert_commits(repo_dir):
     """Commits on the default branch whose message mentions a revert."""
     branch = subprocess.run(["git", "-C", str(repo_dir), "symbolic-ref", "--short", "HEAD"],
-                            check=True, capture_output=True, text=True).stdout.strip()
+                            check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
     out = subprocess.run(["git", "-C", str(repo_dir), "log", "--format=%H%x1f%cI%x1f%B%x1e",
                           "--regexp-ignore-case", "--grep=Revert", "--grep=Reapply", branch],
-                         check=True, capture_output=True, text=True).stdout
+                         check=True, capture_output=True, text=True, encoding="utf-8").stdout
     for record in out.split("\x1e"):
         parts = record.strip().split("\x1f")
         if len(parts) >= 3:
@@ -1363,11 +1365,14 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
             "created_at": generated,
         })
     attention_items = [item for item in attention_items if not notification_muted(item)]
+    stale_items = mark_stale(attention_items, generated)
     attention_items.sort(key=lambda item: item.get("created_at") or "", reverse=True)
     attention_items.sort(key=lambda item: ATTENTION_ORDER.get(item.get("kind"), 9))
     totals["attention"] = len(attention_items)
     totals["attention_complete"] = attention_complete
-    return {
+    if stale_items:
+        totals["stale"] = len(stale_items)
+    doc = {
         "author": AUTHOR,
         "generated_at": generated,
         "weights": WEIGHTS,
@@ -1382,6 +1387,58 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
         },
         "sync": dict(SYNC),
     }
+    if stale_items:
+        doc["stale"] = stale_items
+    return doc
+
+
+STALE_DAYS = 7
+
+
+def mark_stale(attention_items, generated):
+    """Mark open pull requests with no activity for STALE_DAYS, or with an
+    unanswered comment. Adds stale fields to the matching attention items and
+    returns the stale list for the document."""
+    now = parse_time(generated)
+    if now is None:
+        return []
+    opens = {(item.get("repo"), item.get("number")): item
+             for item in attention_items if item.get("kind") == "open_pr"}
+    comments = {}
+    for item in attention_items:
+        key = (item.get("repo"), item.get("number"))
+        if item.get("kind") == "comment" and key in opens:
+            comments[key] = item
+    stale = []
+    for key, item in opens.items():
+        updated = parse_time(item.get("updated_at")) or parse_time(item.get("created_at"))
+        if updated is None:
+            continue
+        days = round(max(0.0, (now - updated).total_seconds() / 86400), 1)
+        comment = comments.get(key)
+        if days < STALE_DAYS and comment is None:
+            continue
+        if comment is not None:
+            waiting = comment.get("author") or "maintainer review"
+            asked = parse_time(comment.get("created_at"))
+            age = round(max(0.0, (now - asked).total_seconds() / 86400)) if asked else 0
+            reason = f"maintainer request unanswered ({age} days)"
+            comment.update({"stale": True, "days_inactive": days, "waiting_on": waiting})
+        else:
+            waiting = "maintainer review"
+            reason = f"no activity for {round(days)} days"
+        item.update({"stale": True, "days_inactive": days, "waiting_on": waiting})
+        stale.append({
+            "kind": "pr",
+            "repo": key[0],
+            "number": key[1],
+            "title": item.get("title", ""),
+            "url": item.get("url", ""),
+            "days_inactive": days,
+            "waiting_on": waiting,
+            "reason": reason,
+        })
+    return stale
 
 
 def write_files(doc):
