@@ -1,11 +1,19 @@
-Now: merge-tracker Group C (1 of 5 hours done)
+Now: merge-tracker Group C (2 of 5 hours done)
 
-## C2 Empty sync repo falls back to GITHUB_REPOSITORY
+## C3 GPUI merge-date order choice
 
-- [ ] Read config sync defaults in contributions/refresh.py and README.md lines 329-331.
-- [ ] Add a failing test for missing and empty `sync.repo` with `GITHUB_REPOSITORY` set.
-- [ ] Use the environment default when `sync.repo` is empty, then run both tracker and cargo tests.
-- [ ] Tick C2 in rules/ROADMAP.md and move C3 steps into rules/TASKS.md.
+- [ ] Read the GPUI merge struct, prepare, visible list and header in gpui-merge-tracker/src/main.rs, plus gpui README line 1158.
+- [ ] Add a failing Rust test for score/date order including an undated merge.
+- [ ] Add `merged_at`, a score/date sort toggle button and date ordering, then update the GPUI test docs count/name.
+- [ ] Run both tracker and cargo tests, tick C3 in rules/ROADMAP.md and move C4 steps into rules/TASKS.md.
+
+## Done: C2 Empty sync repo falls back to GITHUB_REPOSITORY
+
+- [x] Read config sync defaults in contributions/refresh.py and README.md lines 329-331.
+- [x] Added a failing test for missing and empty `sync.repo` with `GITHUB_REPOSITORY` set in contributions/test_tracker.py.
+- [x] Made an empty `sync.repo` use `GITHUB_REPOSITORY` in contributions/refresh.py.
+- [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (11 passed, 0 failed).
+- [x] Ticked C2 in rules/ROADMAP.md and moved C3 steps into rules/TASKS.md.
 
 ## Done: C1 Dashboard snooze wakes by itself
 

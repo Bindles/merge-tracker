@@ -51,7 +51,7 @@ Group B hours: 5 of 5 done (all 4 cards done; no safe cards left)
 
 ## Group C
 
-Group C hours: 1 of 5 done
+Group C hours: 2 of 5 done
 
 - [x] C1 Dashboard snooze wakes by itself (1h)
   Make an open dashboard repaint when the nearest snooze expires, so a snoozed item returns without a reload or other action.
@@ -59,7 +59,7 @@ Group C hours: 1 of 5 done
   done when: a Node-backed test covers the next wake delay, timer scheduling and the repaint call, and both tracker and cargo tests pass.
   closes: README.md lines 91-92 (Snooze hides the item for 1 day, 3 days, or 1 week; it returns by itself when the time is over).
 
-- [ ] C2 Empty sync repo falls back to GITHUB_REPOSITORY (1h)
+- [x] C2 Empty sync repo falls back to GITHUB_REPOSITORY (1h)
   Treat an empty `sync.repo` the same as a missing one and use `GITHUB_REPOSITORY` from the environment.
   files: contributions/refresh.py, contributions/test_tracker.py
   done when: a test covers missing and empty `sync.repo` with `GITHUB_REPOSITORY` set, and both tracker and cargo tests pass.

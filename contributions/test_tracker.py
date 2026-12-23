@@ -315,6 +315,9 @@ def test_config():
                 refresh.apply_config({})
                 assert refresh.SYNC == {"repo": "Env/repo", "branch": "notification-state",
                                        "path": "notification-state.json"}
+                refresh.apply_config({"sync": {"repo": ""}})
+                assert refresh.SYNC == {"repo": "Env/repo", "branch": "notification-state",
+                                       "path": "notification-state.json"}
             finally:
                 if saved_env is None:
                     os.environ.pop("GITHUB_REPOSITORY", None)

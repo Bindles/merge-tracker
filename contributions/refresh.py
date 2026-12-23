@@ -341,6 +341,8 @@ def apply_config(raw):
     if not isinstance(repo, str):
         raise ConfigError("sync repo must be an owner/repo string.")
     repo = repo.strip()
+    if not repo:
+        repo = default_repo
     if repo and not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise ConfigError(f"sync repo {repo!r} must look like owner/repo.")
     branch = sync.get("branch", "notification-state")
