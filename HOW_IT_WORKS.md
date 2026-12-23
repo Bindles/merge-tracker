@@ -244,6 +244,10 @@ let data = prepare(Data {
 | `separator_in_query_finds_nothing` | a separator query cannot use the join |
 | `the_index_returns_the_same_rows_as_the_scan` | the index returns exactly the rows the scan returns |
 | `prepare_adds_an_index_only_at_the_row_threshold` | the index is built at the threshold, not below it |
+| `the_index_matches_the_scan_for_edge_case_queries` | the index matches the scan for 23 short, separator, case and non-ASCII queries |
+| `format_number_adds_thousands_separators` | counts group digits with commas |
+| `read_reports_missing_malformed_and_valid_data` | read reports missing and bad files and loads valid data |
+| `visible_for_no_data_is_empty` | no data shows no rows |
 
 The index test starts with the three demo rows, adds seven filler rows, and
 forces `SearchIndex::build`. It then runs 17 queries through both
@@ -252,7 +256,10 @@ and two characters, a number, a cross-field query, a separator query, and no
 match. Both sides are mapped to `(repo, number)`, so the test does not depend on
 internal order. A separate threshold test calls `prepare_with_index_min` with
 the three demo rows and a minimum of 4 and 3, so it checks the automatic branch
-without a 10,000-row fixture.
+without a 10,000-row fixture. The edge-case test forces the index on five rows
+and compares both paths for 23 queries, including short, separator, case,
+accent, Japanese and emoji text. The read, number and no-data tests call
+`Tracker::read`, `format_number` and `visible_for` directly without a window.
 
 Run them:
 

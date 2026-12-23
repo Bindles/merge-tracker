@@ -1,7 +1,7 @@
 # Roadmap: merge-tracker
 
 Goal: small test and doc hardening for the dashboard, refresh script and GPUI search from README.md and HOW_IT_WORKS.md.
-Hours: 4 of 5 done
+Hours: 5 of 5 done
 
 ## Cards
 
@@ -27,7 +27,7 @@ Hours: 4 of 5 done
 
 ## Group B
 
-Group B hours: 4 of 5 done (B1-B3 done 4h; B4 safe 1h)
+Group B hours: 5 of 5 done (all 4 cards done; no safe cards left)
 
 - [x] B1 Notification state and send failure edges (1h)
   Cover `load_notify_state`/`save_notify_state` on bad files, duplicate IDs and the 2000-ID cap, plus `send_notifications` in `none` mode and retry after a failed digest or webhook send without changing saved state.
@@ -44,7 +44,7 @@ Group B hours: 4 of 5 done (B1-B3 done 4h; B4 safe 1h)
   files: gpui-merge-tracker/src/main.rs
   done when: unit tests cover each path without opening a window and both tracker and cargo tests pass.
 
-- [ ] B4 GPUI test docs truth pass (1h)
+- [x] B4 GPUI test docs truth pass (1h)
   Root README, HOW_IT_WORKS.md and gpui README disagree on the unit test count and the edge-case query count. Update them and add a test that checks the actual `#[test]` count/names and edge query count against the docs.
   files: README.md, HOW_IT_WORKS.md, gpui-merge-tracker/README.md, contributions/test_tracker.py
   done when: the doc test matches the real test list and query count and both tracker and cargo tests pass.

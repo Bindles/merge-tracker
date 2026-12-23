@@ -1603,6 +1603,28 @@ def test_email_digest_smtp():
     print("email digest: STARTTLS, login, headers, and clear missing-setting error")
 
 
+def test_gpui_docs_match_tests():
+    import re
+    root = Path(__file__).resolve().parent.parent
+    main = (root / "gpui-merge-tracker" / "src" / "main.rs").read_text(encoding="utf-8")
+    names = re.findall(r"#\[test\]\s*\n\s*fn ([a-z0-9_]+)\(", main)
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    how = (root / "HOW_IT_WORKS.md").read_text(encoding="utf-8")
+    gpui_readme = (root / "gpui-merge-tracker" / "README.md").read_text(encoding="utf-8")
+    assert len(names) == 11, names
+    assert f"The search has {len(names)} unit tests" in readme
+    assert f"{len(names)} unit tests" in gpui_readme
+    assert "23 queries" in how and "23 queries" in gpui_readme
+    assert "17 queries" in how
+    for name in names:
+        assert name in how, name
+    for name in ("read_reports_missing_malformed_and_valid_data",
+                 "format_number_adds_thousands_separators",
+                 "visible_for_no_data_is_empty"):
+        assert name in gpui_readme, name
+    print("docs: GPUI test count, names and query counts match the test suite")
+
+
 def test_dashboard_state_and_actions():
     html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     state_start = html.index("function normalizeState(raw) {")
@@ -1977,6 +1999,7 @@ if __name__ == "__main__":
     test_write_md_closed_reasons()
     test_site_theme_and_notifications()
     test_notification_state_and_failures()
+    test_gpui_docs_match_tests()
     test_dashboard_state_and_actions()
     test_missing_author_error()
     test_notification_state_merge()

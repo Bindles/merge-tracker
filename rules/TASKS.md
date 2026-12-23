@@ -1,8 +1,10 @@
-Now: B4 GPUI test docs truth pass
+Now: merge-tracker road map complete (Group B done, 5 of 5 hours)
 
-- [ ] Read rules/RULES.md, README, HOW_IT_WORKS.md and gpui-merge-tracker/README.md test notes.
-- [ ] Add a doc test against actual #[test] count/names and edge query count; update the three docs.
-- [ ] Run both test commands, tick B4.
+- [x] Read rules/RULES.md, README, HOW_IT_WORKS.md and gpui-merge-tracker/README.md test notes.
+- [x] Added `test_gpui_docs_match_tests` to contributions/test_tracker.py: it parses the 11 `#[test]` names and checks the root README, HOW_IT_WORKS.md and gpui README for the test count, names and 17/23 query counts.
+- [x] Updated the three docs to list all 11 tests, the 23-query edge-case test and the new read/number/no-data coverage.
+- [x] Ran `cd contributions && python3 test_tracker.py` (53 tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (11 passed, 0 failed).
+- [x] Ticked B4 in rules/ROADMAP.md; all Group B cards are done.
 
 ## Done: A4 Config errors and README
 

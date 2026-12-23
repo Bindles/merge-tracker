@@ -961,9 +961,9 @@ fetch numbers for the web tracker.
 ### Keep the separator safe with a test
 
 The separator is easy to break by accident. A later change could replace it
-with a space, and a small data file would hide the problem. Seven unit tests
-call `prepare`, `search_indices`, and `search_indices_scan` directly. They need
-no window and no display.
+with a space, and a small data file would hide the problem. 11 unit tests
+call the pure search, read and number functions directly. They need no window
+and no display.
 
 The separator tests use a three-row data set; the index test adds seven rows.
 A small helper returns `(repo, number)` values instead of internal indexes. The
@@ -1040,11 +1040,15 @@ indexes back to `(repo, number)` values; `found_scan` does the same for
 
 The threshold test uses the same three rows with a minimum of 4 and 3, so it
 checks the automatic branch without a 10,000-row fixture. `prepare_with_index_min`
-is the small helper that lets the test choose the minimum. The last test adds
-seven filler rows, builds the index by hand, and compares both paths. The full
-list has 17 queries: empty, one and two characters, numbers, a cross-field
-query, a separator query, and no match. It catches a candidate range that is
-too small, or a final check that was removed.
+is the small helper that lets the test choose the minimum. The index test adds
+seven filler rows, builds the index by hand, and compares both paths. That list
+has 17 queries: empty, one and two characters, numbers, a cross-field query, a
+separator query, and no match. It catches a candidate range that is too small,
+or a final check that was removed. A separate edge-case test forces the index
+on five rows and compares 23 queries, including short, separator, case, accent,
+Japanese and emoji text. Three more tests cover data loading and number
+formatting: `read_reports_missing_malformed_and_valid_data`, `format_number_adds_thousands_separators`, and `visible_for_no_data_is_empty`. All 11 tests
+run without a window.
 
 Run the tests with:
 
