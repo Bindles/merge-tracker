@@ -1,7 +1,7 @@
 # Roadmap: merge-tracker
 
 Goal: small test and doc hardening for the dashboard, refresh script and GPUI search from README.md and HOW_IT_WORKS.md.
-Hours: 5 of 5 done
+Hours: Groups A-C 5 of 5 done each; Group D 0 of 5 done
 
 ## Cards
 
@@ -76,3 +76,25 @@ Group C hours: 5 of 5 done (all 4 cards done; no safe cards left)
   files: gpui-merge-tracker/src/main.rs, gpui-merge-tracker/README.md, HOW_IT_WORKS.md, README.md, contributions/test_tracker.py
   done when: a Rust test covers moving and clamping the selection, the selection highlight is wired to the keys, the docs test matches, and both tracker and cargo tests pass.
   closes: gpui-merge-tracker/README.md line 1156 (Add the arrow keys to move through the search results).
+
+## Group D
+
+Group D hours: 2 of 5 done
+
+- [x] D1 GPUI row click opens the merge in the browser (2h)
+  Let a click on a merge row open its GitHub pull request URL in the default browser.
+  files: gpui-merge-tracker/src/main.rs, gpui-merge-tracker/README.md, HOW_IT_WORKS.md, README.md, contributions/test_tracker.py
+  done when: a Rust test covers the pull request URL for a repo and number, the row click uses it, the docs test matches the new test list, and both tracker and cargo tests pass.
+  closes: gpui-merge-tracker/README.md line 1161 (Open a merge in the browser when you click its row).
+
+- [ ] D2 GPUI closed pull request list (2h)
+  Add a second list beside the merge list for the closed pull requests in `data.json`, with the reason label when present.
+  files: gpui-merge-tracker/src/main.rs, gpui-merge-tracker/src/bench.rs, gpui-merge-tracker/README.md, HOW_IT_WORKS.md, README.md, contributions/test_tracker.py
+  done when: a Rust test reads both the old closed row shape and the richer site closed rows, the second list renders them with a reason when present, the docs test matches the new test list, and both tracker and cargo tests pass.
+  closes: gpui-merge-tracker/README.md line 1163 (Add a second list for the closed pull requests).
+
+- [ ] D3 HOW_IT_WORKS test example matches the current row helper (1h)
+  Update the `row` helper code example in HOW_IT_WORKS.md so it includes `merged_at` and `search`, and check the example against `src/main.rs` in the docs test.
+  files: HOW_IT_WORKS.md, contributions/test_tracker.py
+  done when: the docs test checks the helper fields shown in HOW_IT_WORKS.md against the real `row` helper, the example compiles in the reader's head with the current struct, and both tracker and cargo tests pass.
+  closes: HOW_IT_WORKS.md lines 217-231 (The `row` helper builds each merge and the set uses the real `prepare` function).

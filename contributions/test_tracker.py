@@ -1614,13 +1614,14 @@ def test_gpui_docs_match_tests():
     readme = (root / "README.md").read_text(encoding="utf-8")
     how = (root / "HOW_IT_WORKS.md").read_text(encoding="utf-8")
     gpui_readme = (root / "gpui-merge-tracker" / "README.md").read_text(encoding="utf-8")
-    assert len(names) == 13, names
+    assert len(names) == 14, names
     assert f"The search has {len(names)} unit tests" in readme
     assert f"{len(names)} unit tests" in gpui_readme
     assert "23 queries" in how and "23 queries" in gpui_readme
     assert "17 queries" in how
     for name in names:
         assert name in how, name
+    assert "merge_url_points_at_the_github_pull_request" in gpui_readme
     for name in ("read_reports_missing_malformed_and_valid_data",
                  "format_number_adds_thousands_separators",
                  "visible_for_no_data_is_empty"):

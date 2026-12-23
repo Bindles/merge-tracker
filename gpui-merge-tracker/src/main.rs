@@ -675,10 +675,19 @@ fn step_selection(current: usize, len: usize, delta: isize) -> usize {
     (current as isize + delta).clamp(0, max) as usize
 }
 
+/// The GitHub page for one pull request. The row click opens this URL.
+fn merge_url(repo: &str, number: u64) -> String {
+    format!("https://github.com/{repo}/pull/{number}")
+}
+
 /// Each row has a fixed height, because `uniform_list` measures the first row
 /// and uses that height for every row.
-fn merge_row(merge: &Merge, selected: bool) -> Div {
+fn merge_row(merge: &Merge, selected: bool) -> AnyElement {
+    let url = merge_url(&merge.repo, merge.number);
     let row = div()
+        .id(format!("merge-{}", merge.number))
+        .cursor_pointer()
+        .on_click(move |_, _, cx| cx.open_url(&url))
         .flex()
         .items_center()
         .gap_4()
@@ -708,9 +717,9 @@ fn merge_row(merge: &Merge, selected: bool) -> Div {
                 .child(format!("{:.1}", merge.score)),
         );
     if selected {
-        row.bg(rgb(0xeef4ff))
+        row.bg(rgb(0xeef4ff)).into_any_element()
     } else {
-        row
+        row.into_any_element()
     }
 }
 
@@ -1123,6 +1132,18 @@ mod tests {
         assert_eq!(
             ids(&data, visible_for(&Some(data.clone()), "").to_vec()),
             score_order
+        );
+    }
+
+    #[test]
+    fn merge_url_points_at_the_github_pull_request() {
+        assert_eq!(
+            merge_url("rust-lang/rust", 2312),
+            "https://github.com/rust-lang/rust/pull/2312"
+        );
+        assert_eq!(
+            merge_url("owner/project3", 42),
+            "https://github.com/owner/project3/pull/42"
         );
     }
 

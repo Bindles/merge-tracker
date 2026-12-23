@@ -1,4 +1,20 @@
-Now: merge-tracker Group C complete (5 of 5 hours done; no safe cards left)
+## Done: Group C (5 of 5 hours done; no safe cards left)
+
+Now: merge-tracker Group D, card D2 (2h)
+
+- [ ] Read the GPUI data structs, dashboard layout, row helper and gpui README line 1163.
+- [ ] Add a failing Rust test that reads old and richer closed rows with a reason label.
+- [ ] Add the `closed` data field and second closed pull request list with reason labels, then update docs/test counts.
+- [ ] Run `cd contributions && python3 test_tracker.py` and `cd gpui-merge-tracker && cargo test`.
+- [ ] Tick D2 in rules/ROADMAP.md and move D3 steps into rules/TASKS.md.
+
+## Done: D1 GPUI row click opens the merge in the browser
+
+- [x] Read the GPUI row rendering, `uniform_list` closure and gpui README line 1161.
+- [x] Added a failing Rust test for the pull request URL built from repo and number.
+- [x] Added the `merge_url` helper, wired the row click to `cx.open_url`, and updated docs/test counts.
+- [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (14 passed, 0 failed).
+- [x] Ticked D1 in rules/ROADMAP.md and moved D2 steps into rules/TASKS.md.
 
 - [x] Read the GPUI key handler, list row rendering and gpui README line 1156.
 - [x] Added a failing Rust test for moving and clamping the selected result index.
