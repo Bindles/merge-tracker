@@ -1,17 +1,20 @@
 # Merge map — Bindles
 
-Generated 2026-12-22T20:50:16Z from the GitHub API. 169 merged pull requests in 19 repos, 53996 lines in total. 85 pull requests closed without a merge. 1 of them were reverted later and score 0.
+Generated 2026-12-23T10:13:41Z from the GitHub API. 171 merged pull requests in 20 repos, 54544 lines in total. 87 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Needs attention
 
-121 item(s) need a look.
+162 item(s) need a look.
 
+- **Comment needs a review** — @dentarg commented on sinatra/sinatra#2222: "Does it still work? See my manual test in https://github.com/sinatra/sinatra/issues/2113#issuecomment-3390493635" [Open](https://github.com/sinatra/sinatra/pull/2222#issuecomment-7986188687)
+- **Comment needs a review** — @njagan04 commented on BaaRai/ARTEX#2021: "`AddOperatorScope` always returns a row with `ApprovedByOperator: true`, so from `taskScopeAdd` this check never returns false. Every sco..." [Open](https://github.com/BaaRai/ARTEX/pull/2021#discussion_r5028148528)
+- **Comment needs a review** — @ClementTsang commented on ClementTsang/bottom#2386: "This does not meet the AI contribution guidelines." [Open](https://github.com/ClementTsang/bottom/pull/2386#issuecomment-7977952766)
+- **Comment needs a review** — @CLAassistant commented on discourse/discourse#48403: "[![CLA assistant check](https://cla-assistant.io/pull/badge/signed)](https://cla-assistant.io/discourse/discourse?pullRequest=48403) <br/..." [Open](https://github.com/discourse/discourse/pull/48403#issuecomment-7977233201)
+- **Comment needs a review** — @kamipo commented on rails/rails#60834: "Thank you for working on this. An association name in `where` refers to the associated table in the dot notation too, so this breaks `Use..." [Open](https://github.com/rails/rails/pull/60834#issuecomment-7976361513)
+- **Comment needs a review** — @fatkodima commented on rails/rails#60863: "There are many more similar methods like `delete`, `exec_query`, `exec_delete` etc which can potentially do dangerous things. But I haven..." [Open](https://github.com/rails/rails/pull/60863#issuecomment-7965521001)
 - **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1444: "Thank you for the contribution and for the effort you put into the test coverage here. After reviewing it, we've decided not to move forw..." [Open](https://github.com/redis/redis-rb/pull/1444#issuecomment-7948540713)
-- **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1442: "**Simplify the lookup. configured_db guards each step with respond_to? and falls back to 0 on nil**. Neither case can happen: - The manag..." [Open](https://github.com/redis/redis-rb/pull/1442#discussion_r5015714513)
-- **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1440: "@Bindles 1. **Move the tests into test/lint/lists.rb and delete test/redis/lpos_test.rb and the distributed-only test_lpos**. specs/addin..." [Open](https://github.com/redis/redis-rb/pull/1440#issuecomment-7946267063)
-- **Comment needs a review** — @vladvildanov commented on redis/redis-rb#1439: "**Move the tests into test/lint/sorted_sets.rb and delete the new standalone file**. The existing zunionstore/zinterstore/zdiffstore test..." [Open](https://github.com/redis/redis-rb/pull/1439#discussion_r5015064148)
 - **Comment needs a review** — @lottytroy13-art commented on rails/sprockets-rails#568: "my email stopped coming in and they stopped. They turned off my notifications text or call me 313-465-0904 or 210-707-1094. This isn’t th..." [Open](https://github.com/rails/sprockets-rails/pull/568#issuecomment-7856203059)
 - **Comment needs a review** — @Veykril commented on zed-industries/gpui#676: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/676#issuecomment-7768910713)
 - **Comment needs a review** — @Veykril commented on zed-industries/gpui#668: "Thanks for the contribution. Given the volume of PRs submitted in such a short timeframe, we're not confident that these changes have rec..." [Open](https://github.com/zed-industries/gpui/pull/668#issuecomment-7766229059)
@@ -66,8 +69,47 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Comment needs a review** — @epage commented on toml-rs/toml#1271: "This is in violation of our AI policy" [Open](https://github.com/toml-rs/toml/pull/1271#issuecomment-7532059246)
 - **Comment needs a review** — @fharookshaik commented on fharookshaik/fibonacci-series#158: "Thanks for the Elixir and Ruby contribution. I’m closing this PR because both submitted implementations are already present on the curren..." [Open](https://github.com/fharookshaik/fibonacci-series/pull/158#issuecomment-5913306413)
 - **Merge was reverted** — rails/rails#60817 was reverted by commit 0a0505ee. Check if it needs a fix. [Open](https://github.com/rails/rails/commit/0a0505eec6ea0768f7523aadf55070f57b871023)
+- **Open pull request** — Bindles/iron#7 is open and waits for review (opened 2026-12-23). [Open](https://github.com/Bindles/iron/pull/7)
+- **Open pull request** — Bindles/iron#6 is open and waits for review (opened 2026-12-23). [Open](https://github.com/Bindles/iron/pull/6)
+- **Open pull request** — Bindles/iron#5 is open and waits for review (opened 2026-12-23). [Open](https://github.com/Bindles/iron/pull/5)
+- **Open pull request** — Bindles/iron#4 is open and waits for review (opened 2026-12-23). [Open](https://github.com/Bindles/iron/pull/4)
+- **Open pull request** — Bindles/iron#3 is open and waits for review (opened 2026-12-23). [Open](https://github.com/Bindles/iron/pull/3)
+- **Open pull request** — Bindles/buffdeck#1 is open and waits for review (opened 2026-12-23). [Open](https://github.com/Bindles/buffdeck/pull/1)
+- **Open pull request** — atuinsh/atuin#5048 is open and waits for review (opened 2026-12-23). [Open](https://github.com/atuinsh/atuin/pull/5048)
+- **Open pull request** — clap-rs/clap#6626 is open and waits for review (opened 2026-12-23). [Open](https://github.com/clap-rs/clap/pull/6626)
+- **Open pull request** — opf/openproject#28134 is open and waits for review (opened 2026-12-23). [Open](https://github.com/opf/openproject/pull/28134)
+- **Open pull request** — sidekiq/sidekiq#7142 is open and waits for review (opened 2026-12-23). [Open](https://github.com/sidekiq/sidekiq/pull/7142)
+- **Open pull request** — gitui-org/gitui#3077 is open and waits for review (opened 2026-12-23). [Open](https://github.com/gitui-org/gitui/pull/3077)
+- **Open pull request** — starship/starship#8004 is open and waits for review (opened 2026-12-23). [Open](https://github.com/starship/starship/pull/8004)
+- **Open pull request** — sharkdp/fd#2276 is open and waits for review (opened 2026-12-23). [Open](https://github.com/sharkdp/fd/pull/2276)
+- **Open pull request** — dandavison/delta#2479 is open and waits for review (opened 2026-12-23). [Open](https://github.com/dandavison/delta/pull/2479)
+- **Open pull request** — discourse/discourse#48403 is open and waits for review (opened 2026-12-23). [Open](https://github.com/discourse/discourse/pull/48403)
+- **Open pull request** — ouch-org/ouch#1158 is open and waits for review (opened 2026-12-23). [Open](https://github.com/ouch-org/ouch/pull/1158)
+- **Open pull request** — crossterm-rs/crossterm#1242 is open and waits for review (opened 2026-12-23). [Open](https://github.com/crossterm-rs/crossterm/pull/1242)
+- **Open pull request** — gitbutlerapp/gitbutler#17675 is open and waits for review (opened 2026-12-23). [Open](https://github.com/gitbutlerapp/gitbutler/pull/17675)
+- **Open pull request** — eza-community/eza#2021 is open and waits for review (opened 2026-12-23). [Open](https://github.com/eza-community/eza/pull/2021)
+- **Open pull request** — sinatra/sinatra#2222 is open and waits for review (opened 2026-12-23). [Open](https://github.com/sinatra/sinatra/pull/2222)
+- **Open pull request** — meilisearch/meilisearch-ruby#737 is open and waits for review (opened 2026-12-23). [Open](https://github.com/meilisearch/meilisearch-ruby/pull/737)
+- **Open pull request** — jekyll/jekyll#10100 is open and waits for review (opened 2026-12-23). [Open](https://github.com/jekyll/jekyll/pull/10100)
+- **Open pull request** — MaxBittker/rs-sdk#143 is open and waits for review (opened 2026-12-23). [Open](https://github.com/MaxBittker/rs-sdk/pull/143)
+- **Open pull request** — MaxBittker/rs-sdk#142 is open and waits for review (opened 2026-12-23). [Open](https://github.com/MaxBittker/rs-sdk/pull/142)
+- **Open pull request** — MaxBittker/rs-sdk#141 is open and waits for review (opened 2026-12-23). [Open](https://github.com/MaxBittker/rs-sdk/pull/141)
+- **Open pull request** — BaaRai/ARTEX#2021 is open and waits for review (opened 2026-12-23). [Open](https://github.com/BaaRai/ARTEX/pull/2021)
+- **Open pull request** — BaaRai/ARTEX#2020 is open and waits for review (opened 2026-12-23). [Open](https://github.com/BaaRai/ARTEX/pull/2020)
+- **Open pull request** — erkamyaman/rust-anything#2901 is open and waits for review (opened 2026-12-23). [Open](https://github.com/erkamyaman/rust-anything/pull/2901)
+- **Open pull request** — erkamyaman/rust-anything#2900 is open and waits for review (opened 2026-12-23). [Open](https://github.com/erkamyaman/rust-anything/pull/2900)
+- **Open pull request** — erkamyaman/rust-anything#2899 is open and waits for review (opened 2026-12-23). [Open](https://github.com/erkamyaman/rust-anything/pull/2899)
+- **Open pull request** — rails/rails#60878 is open and waits for review (opened 2026-12-23). [Open](https://github.com/rails/rails/pull/60878)
+- **Open pull request** — jpechaves/steam_api#274 is open and waits for review (opened 2026-12-23). [Open](https://github.com/jpechaves/steam_api/pull/274)
+- **Open pull request** — jpechaves/steam_api#273 is open and waits for review (opened 2026-12-23). [Open](https://github.com/jpechaves/steam_api/pull/273)
+- **Open pull request** — jpechaves/steam_api#272 is open and waits for review (opened 2026-12-23). [Open](https://github.com/jpechaves/steam_api/pull/272)
+- **Open pull request** — rails/rails#60877 is open and waits for review (opened 2026-12-23). [Open](https://github.com/rails/rails/pull/60877)
+- **Open pull request** — rails/rails#60876 is open and waits for review (opened 2026-12-23). [Open](https://github.com/rails/rails/pull/60876)
+- **Open pull request** — sinatra/sinatra#2221 is open and waits for review (opened 2026-12-23). [Open](https://github.com/sinatra/sinatra/pull/2221)
+- **Open pull request** — MaxBittker/rs-sdk#140 is open and waits for review (opened 2026-12-22). [Open](https://github.com/MaxBittker/rs-sdk/pull/140)
+- **Open pull request** — Bindles/memos-rs#1 is open and waits for review (opened 2026-12-22). [Open](https://github.com/Bindles/memos-rs/pull/1)
+- **Open pull request** — Bindles/zeta#1 is open and waits for review (opened 2026-12-22). [Open](https://github.com/Bindles/zeta/pull/1)
 - **Open pull request** — rails/rails#60864 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60864)
-- **Open pull request** — rails/rails#60863 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60863)
 - **Open pull request** — rails/rails#60834 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60834)
 - **Open pull request** — rails/rails#60830 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60830)
 - **Open pull request** — rails/rails#60828 is open and waits for review (opened 2026-12-22). [Open](https://github.com/rails/rails/pull/60828)
@@ -99,7 +141,6 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Open pull request** — sinatra/sinatra#2215 is open and waits for review (opened 2026-12-20). [Open](https://github.com/sinatra/sinatra/pull/2215)
 - **Open pull request** — zed-industries/gpui#824 is open and waits for review (opened 2026-12-18). [Open](https://github.com/zed-industries/gpui/pull/824)
 - **Open pull request** — zed-industries/gpui#823 is open and waits for review (opened 2026-12-18). [Open](https://github.com/zed-industries/gpui/pull/823)
-- **Open pull request** — zed-industries/gpui#822 is open and waits for review (opened 2026-12-18). [Open](https://github.com/zed-industries/gpui/pull/822)
 - **Open pull request** — redis/redis-rb#1440 is open and waits for review (opened 2026-12-18). [Open](https://github.com/redis/redis-rb/pull/1440)
 - **Open pull request** — redis/redis-rb#1439 is open and waits for review (opened 2026-12-18). [Open](https://github.com/redis/redis-rb/pull/1439)
 - **Open pull request** — redis/redis-rb#1438 is open and waits for review (opened 2026-12-18). [Open](https://github.com/redis/redis-rb/pull/1438)
@@ -136,11 +177,12 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | `Bindles/bufferx` | 45 | 37981 | 65.0 | 62.2 | 0 |
 | `jpechaves/steam_api` | 14 | 1284 | 64.6 | 53.4 | 0 |
 | `BaaRai/ARTEX` | 7 | 2902 | 100.0 | 87.1 | 4 |
-| `rails/rails` | 3 | 424 | 78.7 | 50.7 | 0 |
+| `zed-industries/gpui` | 2 | 571 | 86.9 | 82.1 | 22 |
+| `rails/rails` | 3 | 424 | 78.7 | 50.7 | 1 |
 | `laravel/rust` | 3 | 14 | 52.4 | 45.8 | 19 |
 | `redis/redis-rb` | 2 | 50 | 65.2 | 57.4 | 4 |
 | `pandaman64/lean-regex` | 1 | 1359 | 80.3 | 80.3 | 0 |
-| `zed-industries/gpui` | 1 | 52 | 77.3 | 77.3 | 22 |
+| `sharkdp/bat` | 1 | 29 | 66.7 | 66.7 | 0 |
 | `console-rs/console` | 1 | 30 | 59.8 | 59.8 | 0 |
 | `rails/sprockets-rails` | 1 | 15 | 55.1 | 55.1 | 1 |
 | `rust-itertools/itertools` | 1 | 6 | 50.1 | 50.1 | 0 |
@@ -154,7 +196,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-83 merged. 18036 stars.
+83 merged. 18114 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -162,11 +204,11 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2308](https://github.com/erkamyaman/rust-anything/pull/2308) | fix(go): treat a package as one unit, bridge defined types, honour build tags | 2026-12-13 | +1166 / -163 | 9 | 92.7 |
 | [#2310](https://github.com/erkamyaman/rust-anything/pull/2310) | fix(python): keep the unit's exception class and its arguments | 2026-12-13 | +750 / -47 | 5 | 90.7 |
 | [#2312](https://github.com/erkamyaman/rust-anything/pull/2312) | fix(c): refuse packed structs and a char** that does not come from the first string | 2026-12-13 | +453 / -28 | 3 | 87.7 |
+| [#2307](https://github.com/erkamyaman/rust-anything/pull/2307) | fix(java): export statics from records, interfaces, enums and nested types | 2026-12-13 | +285 / -155 | 2 | 86.1 |
 | [#2311](https://github.com/erkamyaman/rust-anything/pull/2311) | fix(effects): resolve imports before judging a call | 2026-12-13 | +282 / -6 | 5 | 86.1 |
-| [#2307](https://github.com/erkamyaman/rust-anything/pull/2307) | fix(java): export statics from records, interfaces, enums and nested types | 2026-12-13 | +285 / -155 | 2 | 86.0 |
 | [#2314](https://github.com/erkamyaman/rust-anything/pull/2314) | fix(php): carry keyed arrays as maps and refuse func_get_args | 2026-12-13 | +298 / -7 | 3 | 84.9 |
-| [#2474](https://github.com/erkamyaman/rust-anything/pull/2474) | fix(java-codegen): avoid generated locals that match method parameters | 2026-12-16 | +180 / -45 | 1 | 83.3 |
-| [#2349](https://github.com/erkamyaman/rust-anything/pull/2349) | Read Python name bindings in source order | 2026-12-14 | +248 / -28 | 2 | 83.1 |
+| [#2474](https://github.com/erkamyaman/rust-anything/pull/2474) | fix(java-codegen): avoid generated locals that match method parameters | 2026-12-16 | +180 / -45 | 1 | 83.4 |
+| [#2349](https://github.com/erkamyaman/rust-anything/pull/2349) | Read Python name bindings in source order | 2026-12-14 | +248 / -28 | 2 | 83.2 |
 | [#2426](https://github.com/erkamyaman/rust-anything/pull/2426) | fix(c): resolve returned pointers to their actual parameter | 2026-12-16 | +168 / -15 | 1 | 82.1 |
 | [#2435](https://github.com/erkamyaman/rust-anything/pull/2435) | fix(obligations): keep erased type-only imports out of runtime checks | 2026-12-16 | +58 / -26 | 5 | 81.5 |
 | [#2451](https://github.com/erkamyaman/rust-anything/pull/2451) | fix(ruby-codegen): avoid shadow local names that match parameters | 2026-12-16 | +121 / -22 | 1 | 81.4 |
@@ -176,15 +218,15 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2497](https://github.com/erkamyaman/rust-anything/pull/2497) | fix(tswire): keep runtime helper JS names apart from exports | 2026-12-16 | +138 / -8 | 1 | 80.7 |
 | [#2431](https://github.com/erkamyaman/rust-anything/pull/2431) | fix(reports): validate saved known-failure progress and truncate history commits safely | 2026-12-16 | +105 / -2 | 2 | 80.3 |
 | [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.8 |
+| [#2475](https://github.com/erkamyaman/rust-anything/pull/2475) | fix(explain): ignore commented-out functions in brief signatures | 2026-12-16 | +116 / -6 | 1 | 79.6 |
 | [#2304](https://github.com/erkamyaman/rust-anything/pull/2304) | fix(powershell): ignore comments when reading RequiredModules | 2026-12-13 | +194 / -7 | 1 | 79.6 |
-| [#2475](https://github.com/erkamyaman/rust-anything/pull/2475) | fix(explain): ignore commented-out functions in brief signatures | 2026-12-16 | +116 / -6 | 1 | 79.5 |
 | [#2503](https://github.com/erkamyaman/rust-anything/pull/2503) | fix(front-door): ignore comment markers inside literals when keeping helper modules | 2026-12-16 | +117 / -1 | 1 | 79.3 |
 | [#2510](https://github.com/erkamyaman/rust-anything/pull/2510) | fix(shadow): ignore comments and literals when detecting default exports | 2026-12-16 | +112 / -1 | 1 | 79.1 |
 | [#2476](https://github.com/erkamyaman/rust-anything/pull/2476) | fix(bridge): keep string literals and keys when substituting type parameters | 2026-12-16 | +97 / -6 | 1 | 78.5 |
 | [#2428](https://github.com/erkamyaman/rust-anything/pull/2428) | fix(csharp): ignore formatting around member calls and qualified types | 2026-12-16 | +77 / -16 | 1 | 77.9 |
 | [#2427](https://github.com/erkamyaman/rust-anything/pull/2427) | fix(kotlin): recognize *Tests.kt files and parse Android imports | 2026-12-16 | +63 / -7 | 2 | 77.7 |
 | [#2505](https://github.com/erkamyaman/rust-anything/pull/2505) | fix(android): rank final SDK and NDK releases above release candidates | 2026-12-16 | +52 / -14 | 2 | 77.3 |
-| [#2350](https://github.com/erkamyaman/rust-anything/pull/2350) | Count an exactly representable Python int in coverage | 2026-12-14 | +59 / -5 | 3 | 77.0 |
+| [#2350](https://github.com/erkamyaman/rust-anything/pull/2350) | Count an exactly representable Python int in coverage | 2026-12-14 | +59 / -5 | 3 | 77.1 |
 | [#2300](https://github.com/erkamyaman/rust-anything/pull/2300) | fix(effects): find fully qualified JVM calls | 2026-12-13 | +118 / -13 | 1 | 76.9 |
 | [#2313](https://github.com/erkamyaman/rust-anything/pull/2313) | fix(shadow): make a journal line a valid record input line | 2026-12-13 | +77 / -3 | 3 | 76.6 |
 | [#2519](https://github.com/erkamyaman/rust-anything/pull/2519) | test(fuzz): make Ctrl-C recovery test stable under load | 2026-12-16 | +132 / -11 | 1 | 76.2 |
@@ -229,9 +271,9 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2499](https://github.com/erkamyaman/rust-anything/pull/2499) | fix(batch): keep escaped quotes in Ruby parameter defaults | 2026-12-16 | +18 / -7 | 1 | 69.8 |
 | [#2496](https://github.com/erkamyaman/rust-anything/pull/2496) | fix(anneal): pass request and receipt paths relative to the crate | 2026-12-16 | +21 / -2 | 1 | 69.3 |
 | [#2301](https://github.com/erkamyaman/rust-anything/pull/2301) | docs: name all four statuses and every manual switch | 2026-12-13 | +77 / -6 | 3 | 69.3 |
+| [#2303](https://github.com/erkamyaman/rust-anything/pull/2303) | fix(swift): accept single-line raw string defaults | 2026-12-13 | +33 / -4 | 1 | 69.2 |
 | [#2485](https://github.com/erkamyaman/rust-anything/pull/2485) | fix(python-harness): decode dataclass init=False and derived fields | 2026-12-16 | +21 / -1 | 1 | 69.1 |
 | [#2452](https://github.com/erkamyaman/rust-anything/pull/2452) | fix(python-codegen): keep string defaults that use the other quote | 2026-12-16 | +19 / -3 | 1 | 69.1 |
-| [#2303](https://github.com/erkamyaman/rust-anything/pull/2303) | fix(swift): accept single-line raw string defaults | 2026-12-13 | +33 / -4 | 1 | 69.1 |
 | [#1542](https://github.com/erkamyaman/rust-anything/pull/1542) | docs(shadow): name the switch each language reads (#1465) | 2026-12-05 | +45 / -7 | 6 | 68.6 |
 | [#2515](https://github.com/erkamyaman/rust-anything/pull/2515) | fix(doctor): report missing skill files as outdated | 2026-12-16 | +16 / -4 | 1 | 68.5 |
 | [#2501](https://github.com/erkamyaman/rust-anything/pull/2501) | fix(package): reject version ranges when pinning the original CLI | 2026-12-16 | +14 / -4 | 1 | 67.9 |
@@ -317,7 +359,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-7 merged. 49622 stars.
+7 merged. 50274 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -329,9 +371,18 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#1496](https://github.com/BaaRai/ARTEX/pull/1496) | fix(scope): promote legacy host cidr row on operator approval | 2026-12-14 | +85 / -0 | 2 | 76.1 |
 | [#1493](https://github.com/BaaRai/ARTEX/pull/1493) | sandbox: do not report a call's own context ending as a runner outage | 2026-12-14 | +27 / -5 | 3 | 71.2 |
 
+## zed-industries/gpui
+
+2 merged. 8544 stars.
+
+| PR | Title | Merged | +/- | Files | Score |
+|---:|---|---|---:|---:|---:|
+| [#822](https://github.com/zed-industries/gpui/pull/822) | gpui_platform_windows: Scroll one page for the page-scroll wheel setting | 2026-12-23 | +443 / -76 | 16 | 86.9 |
+| [#716](https://github.com/zed-industries/gpui/pull/716) | gpui_platform_windows: Reopen straddling window bounds on the correct display | 2026-12-17 | +38 / -14 | 3 | 77.3 |
+
 ## rails/rails
 
-3 merged. 59158 stars.
+3 merged. 59160 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -341,7 +392,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3831 stars.
+3 merged. 3852 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -360,19 +411,19 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## pandaman64/lean-regex
 
-1 merged. 114 stars.
+1 merged. 115 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
 | [#186](https://github.com/pandaman64/lean-regex/pull/186) | Improve parser error messages | 2026-12-16 | +786 / -573 | 4 | 80.3 |
 
-## zed-industries/gpui
+## sharkdp/bat
 
-1 merged. 8453 stars.
+1 merged. 61956 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
-| [#716](https://github.com/zed-industries/gpui/pull/716) | gpui_platform_windows: Reopen straddling window bounds on the correct display | 2026-12-17 | +38 / -14 | 3 | 77.3 |
+| [#4309](https://github.com/sharkdp/bat/pull/4309) | fix(cli): honor --force-colorization for --help when piped | 2026-12-23 | +20 / -9 | 3 | 66.7 |
 
 ## console-rs/console
 
@@ -424,7 +475,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## indexmap-rs/indexmap
 
-1 merged. 2531 stars.
+1 merged. 2532 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -456,12 +507,14 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## Closed without a merge
 
-85 pull requests were closed and never merged. 66 quote a public reason; 25 could get another try.
+87 pull requests were closed and never merged. 68 quote a public reason; 27 could get another try.
 
-Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix (2), Not accepted (29), Closed by you (7), No stated reason (16).
+Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix (2), Not accepted (29), Closed by you (7), No stated reason (18).
 
 | PR | Title | Repo | Closed | Why it closed | Next step |
 |---:|---|---|---|---|---|
+| [#2386](https://github.com/ClementTsang/bottom/pull/2386) | fix: compare strings beyond the natural sort token limit | `ClementTsang/bottom` | 2026-12-23 | No stated reason — @ClementTsang: "This does not meet the AI contribution guidelines." ([source](https://github.com/ClementTsang/bottom/pull/2386#issuecomment-7977952766)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
+| [#60863](https://github.com/rails/rails/pull/60863) | Make update in a migration change irreversible | `rails/rails` | 2026-12-22 | No stated reason — @fatkodima: "There are many more similar methods like delete, execquery, execdelete etc which can potentially do dangerous things. But I haven't personally ever saw people used any of them i..." ([source](https://github.com/rails/rails/pull/60863#issuecomment-7965521001)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#1444](https://github.com/redis/redis-rb/pull/1444) | Remember AUTH credentials across reconnects and forks | `redis/redis-rb` | 2026-12-22 | No stated reason — @vladvildanov: "Thank you for the contribution and for the effort you put into the test coverage here. After reviewing it, we've decided not to move forward with this change. redis-rb does not..." ([source](https://github.com/redis/redis-rb/pull/1444#issuecomment-7948540713)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#1441](https://github.com/redis/redis-rb/pull/1441) | Track selected database and default typed keyspace subscriptions to it | `redis/redis-rb` | 2026-12-21 | No stated reason — @vladvildanov: "@Bindles Thanks for the work on this, but I don't think we should move forward with it. Tracking SELECT was removed deliberately in 5.0.0. From CHANGELOG.md: select no longer re..." ([source](https://github.com/redis/redis-rb/pull/1441#issuecomment-7906275764)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#800](https://github.com/ruby/rake/pull/800) | Quote arguments with spaces in sh command output | `ruby/rake` | 2026-12-20 | Duplicate or superseded — @Bindles: "Closing this PR because issue #501 already has open PR #794 covering the same fix." ([source](https://github.com/ruby/rake/pull/800#issuecomment-7880247704)) | No need to reopen. Follow the other pull request or issue and add anything missing there. |
