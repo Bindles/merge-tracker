@@ -1,7 +1,7 @@
 # Roadmap: merge-tracker
 
 Goal: small test and doc hardening for the dashboard, refresh script and GPUI search from README.md and HOW_IT_WORKS.md.
-Hours: 1 of 5 done
+Hours: 3 of 5 done
 
 ## Cards
 
@@ -27,14 +27,14 @@ Hours: 1 of 5 done
 
 ## Group B
 
-Group B hours: 1 of 5 done (B1 done 1h; B2-B4 safe 4h)
+Group B hours: 3 of 5 done (B1-B2 done 3h; B3-B4 safe 2h)
 
 - [x] B1 Notification state and send failure edges (1h)
   Cover `load_notify_state`/`save_notify_state` on bad files, duplicate IDs and the 2000-ID cap, plus `send_notifications` in `none` mode and retry after a failed digest or webhook send without changing saved state.
   files: contributions/test_tracker.py
   done when: tests cover bad state files, dedupe/cap, disabled mode, failed digest retry and webhook post failure; both tracker and cargo tests pass.
 
-- [ ] B2 Dashboard state actions and escaping tests (2h)
+- [x] B2 Dashboard state actions and escaping tests (2h)
   Exercise the dashboard script with Node: 1000-item prune, legacy read-key load, corrupt local state, mark read, snooze/wake, dismiss/restore, unread count with `badge_open_prs`, base64 Unicode round trip and `esc`.
   files: contributions/test_tracker.py
   done when: Node-backed tracker tests cover each path and the prune cap, and both tracker and cargo tests pass.

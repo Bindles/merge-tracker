@@ -1603,6 +1603,124 @@ def test_email_digest_smtp():
     print("email digest: STARTTLS, login, headers, and clear missing-setting error")
 
 
+def test_dashboard_state_and_actions():
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
+    state_start = html.index("function normalizeState(raw) {")
+    state_end_marker = "function saveState() { saveLocalState(); }"
+    state_end = html.index(state_end_marker) + len(state_end_marker)
+    state_functions = html[state_start:state_end]
+    action_start = html.index("function inBadge(a) {")
+    action_end = html.index("function renderNotification(a, hiddenMode) {")
+    action_functions = html[action_start:action_end]
+    b64_start = html.index("function b64Encode(str) {")
+    b64_end = html.index("function ghHeaders(json) {")
+    b64_functions = html[b64_start:b64_end]
+    esc_start = html.index("function esc(s) {")
+    esc_function = html[esc_start:html.index("</script>", esc_start)]
+    script = """
+const STATE_KEY = "merge-tracker-state";
+const READ_KEY = "merge-tracker-read";
+let store = {};
+const localStorage = {
+  getItem(k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+  setItem(k, v) { store[k] = String(v); },
+  removeItem(k) { delete store[k]; }
+};
+let STATE = {version: 1, items: {}};
+let localRev = 0;
+function paintNotifications() {}
+function syncSoon() {}
+""" + state_functions + """
+const ATTN_GROUP = {comment: "action", review_requested: "action",
+  reverted: "other", incomplete: "other", open_pr: "open"};
+let ATTENTION = [];
+let BADGE_OPEN_PRS = false;
+""" + action_functions + b64_functions + esc_function + """
+const out = {};
+store = {[STATE_KEY]: "{oops", [READ_KEY]: "[]"};
+loadLocalState();
+out.corrupt = STATE;
+store = {[READ_KEY]: JSON.stringify(["old:1", 7, "old:2"])};
+loadLocalState();
+out.legacy = {
+  keys: Object.keys(STATE.items).sort(),
+  read: isRead("old:1") && isRead("old:2"),
+  hasKeys: !!(STATE.items["old:1"].read_at && STATE.items["old:1"].updated_at)
+};
+const normalized = normalizeState({items: {
+  a: {read_at: "r", snoozed_until: 5, bogus: 1, updated_at: "u"},
+  b: null,
+  c: []
+}});
+out.normalized = normalized;
+out.badShape = normalizeState({items: []});
+out.missingUpdated = typeof normalizeState({items: {x: {read_at: "r"}}}).items.x.updated_at === "string";
+const many = {version: 1, items: {}};
+for (let i = 0; i < 1003; i++) {
+  many.items["id-" + i] = {read_at: "r", updated_at: new Date(Date.UTC(2026, 0, 1, 0, 0, i)).toISOString()};
+}
+const pruned = pruneState(many);
+out.prunedCount = Object.keys(pruned.items).length;
+out.prunedKeepsNewest = !!pruned.items["id-1002"] && !pruned.items["id-0"] && !pruned.items["id-2"] && !!pruned.items["id-3"];
+STATE = normalizeState({items: {}});
+markRead(["a"]);
+out.read = isRead("a");
+out.saved = JSON.parse(store[STATE_KEY]).items.a.read_at === STATE.items.a.read_at;
+markRead(["b"]);
+snoozeItem("b", 3);
+out.snoozed = isSnoozed("b") && !isRead("b");
+out.snoozeDays = (Date.parse(STATE.items.b.snoozed_until) - Date.now()) / 86400000;
+wakeItem("b");
+out.woke = !isSnoozed("b") && !("snoozed_until" in STATE.items.b);
+dismissItem("d");
+out.dismissed = isDismissed("d");
+restoreItem("d");
+out.restored = !isDismissed("d");
+touchItem("expired", rec => { rec.snoozed_until = "2000-01-01T00:00:00Z"; });
+out.expired = !isSnoozed("expired") && !isHidden({id: "expired"});
+ATTENTION = [
+  {id: "comment1", kind: "comment"},
+  {id: "open1", kind: "open_pr"},
+  {id: "read1", kind: "comment"},
+  {id: "snoozed1", kind: "comment"},
+  {id: "dismissed1", kind: "reverted"}
+];
+STATE = normalizeState({items: {}});
+markRead(["read1"]);
+snoozeItem("snoozed1", 3);
+dismissItem("dismissed1");
+BADGE_OPEN_PRS = false;
+out.unreadDefault = unreadCount();
+BADGE_OPEN_PRS = true;
+out.unreadWithOpen = unreadCount();
+out.b64 = b64Decode(b64Encode("h\u00e9llo \u2713 \u65e5\u672c"));
+out.b64Known = b64Encode("hi") === "aGk=" && b64Decode(" aGk= ") === "hi";
+out.escaped = esc('a & <b> "c"');
+out.fingerprint = stateFingerprint({items: {a: {read_at: "x", updated_at: "u"}, b: {dismissed_at: "y"}}}) ===
+  stateFingerprint({items: {b: {dismissed_at: "y"}, a: {updated_at: "u", read_at: "x"}}});
+console.log(JSON.stringify(out));
+"""
+    result = subprocess.run(["node", "-e", script], check=True, capture_output=True, encoding="utf-8")
+    out = json.loads(result.stdout)
+    assert out["corrupt"] == {"version": 1, "items": {}}
+    assert out["legacy"] == {"keys": ["old:1", "old:2"], "read": True, "hasKeys": True}
+    assert out["normalized"] == {"version": 1, "items": {
+        "a": {"read_at": "r", "updated_at": "u"}
+    }}
+    assert out["badShape"] == {"version": 1, "items": {}}
+    assert out["missingUpdated"] is True
+    assert out["prunedCount"] == 1000 and out["prunedKeepsNewest"] is True
+    assert out["read"] is True and out["saved"] is True
+    assert out["snoozed"] is True and 2.9 < out["snoozeDays"] < 3.1
+    assert out["woke"] is True and out["dismissed"] is True and out["restored"] is True
+    assert out["expired"] is True
+    assert out["unreadDefault"] == 1 and out["unreadWithOpen"] == 2
+    assert out["b64"] == "h\u00e9llo \u2713 \u65e5\u672c" and out["b64Known"] is True
+    assert out["escaped"] == "a &amp; &lt;b&gt; &quot;c&quot;"
+    assert out["fingerprint"] is True
+    print("dashboard state: prune cap, legacy read load, actions, badge count, base64, esc")
+
+
 def test_notification_state_merge():
     html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     start = html.index("function normalizeState(raw) {")
@@ -1642,7 +1760,7 @@ const localNewer = normalizeState({items: {
 out.conflict = mergeStates(localNewer, remote);
 console.log(JSON.stringify(out));
 """
-    result = subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+    result = subprocess.run(["node", "-e", script], check=True, capture_output=True, encoding="utf-8")
     out = json.loads(result.stdout)
     assert out["read"] is True and out["snooze"] is True and out["dismiss"] is True
     items = out["merged"]["items"]
@@ -1859,6 +1977,7 @@ if __name__ == "__main__":
     test_write_md_closed_reasons()
     test_site_theme_and_notifications()
     test_notification_state_and_failures()
+    test_dashboard_state_and_actions()
     test_missing_author_error()
     test_notification_state_merge()
     print("all tracker tests passed")

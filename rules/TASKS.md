@@ -1,10 +1,4 @@
-Now: B2 Dashboard state actions and escaping tests
-
-- [ ] Read rules/RULES.md and dashboard state/action functions in contributions/site/public/index.html.
-- [ ] Add Node-backed tests for prune cap, legacy read load, corrupt state, actions, unread/badge, base64 and esc.
-- [ ] Run both test commands, tick B2 and move B3 steps in.
-
-Next safe: B3 GPUI data loading and number formatting tests
+Now: B3 GPUI data loading and number formatting tests
 
 - [ ] Read rules/RULES.md, Tracker::read, format_number and visible_for in gpui-merge-tracker/src/main.rs.
 - [ ] Add tests for missing/malformed/valid reads, missing fields, format_number and empty visible_for.
