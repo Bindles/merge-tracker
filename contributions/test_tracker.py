@@ -1660,6 +1660,96 @@ console.log(JSON.stringify(out));
     print("notification state: read, snooze, dismiss merge across browsers; newer conflict wins")
 
 
+def test_notification_state_and_failures():
+    saved_notifications = dict(refresh.NOTIFICATIONS,
+                               open_prs=set(refresh.NOTIFICATIONS["open_prs"]))
+    saved_here = refresh.HERE
+    saved_post, saved_email = refresh.post_webhook, refresh.send_email_digest
+    saved_url = os.environ.get("NOTIFY_WEBHOOK_URL")
+    calls = []
+    with tempfile.TemporaryDirectory() as tmp:
+        refresh.HERE = Path(tmp)
+        try:
+            state_path = Path(tmp) / "notify_state.json"
+            state_path.write_text("{oops")
+            assert refresh.load_notify_state() == {"initialized": False,
+                                                   "last_digest": "", "sent": []}
+            state_path.write_text("[]")
+            assert refresh.load_notify_state()["initialized"] is False
+            state_path.write_text(json.dumps({"initialized": "yes", "last_digest": 5,
+                                              "sent": [1, "a", "a"]}))
+            assert refresh.load_notify_state() == {"initialized": False,
+                                                   "last_digest": "", "sent": ["a", "a"]}
+            refresh.save_notify_state({"initialized": True, "last_digest": "2026-12-16",
+                                       "sent": [f"id-{i}" for i in range(2005)] + ["id-2004"]})
+            saved = json.loads(state_path.read_text())
+            assert len(saved["sent"]) == 2000
+            assert saved["sent"][0] == "id-5" and saved["sent"][-1] == "id-2004"
+
+            state_path.unlink()
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update({"mode": "none", "webhook_format": "auto",
+                                          "open_prs": set()})
+            assert refresh.send_notifications(notification_doc()) == "disabled"
+            assert not state_path.exists()
+
+            refresh.NOTIFICATIONS["mode"] = "digest"
+            day1 = datetime(2026, 12, 16, 3, 17, tzinfo=timezone.utc)
+            day2 = datetime(2026, 12, 17, 3, 17, tzinfo=timezone.utc)
+            doc = notification_doc()
+            assert "saved baseline" in refresh.send_notifications(doc, now=day1)
+            before = state_path.read_text()
+            new_item = {"id": "comment:o/r#1:12", "kind": "comment",
+                        "title": "Comment needs a review", "detail": "New comment",
+                        "repo": "o/r", "number": 1, "created_at": "2026-12-17T01:00:00Z",
+                        "url": "u12"}
+            doc["attention"].insert(0, new_item)
+
+            def fail_email(subject, body):
+                raise RuntimeError("smtp down")
+
+            refresh.send_email_digest = fail_email
+            warnings = []
+            status = refresh.send_notifications(doc, now=day2, warn=warnings.append)
+            assert status == "failed; will retry next run"
+            assert warnings and "smtp down" in warnings[0]
+            assert state_path.read_text() == before
+            refresh.send_email_digest = lambda subject, body: calls.append((subject, body))
+            status = refresh.send_notifications(doc, now=day2, warn=warnings.append)
+            assert "sent 1 item(s) by email digest" in status and len(calls) == 1
+
+            refresh.NOTIFICATIONS["mode"] = "webhook"
+            os.environ["NOTIFY_WEBHOOK_URL"] = "https://example.com/hook"
+            state_path.unlink()
+            doc2 = notification_doc()
+            assert "saved baseline" in refresh.send_notifications(doc2, now=day1)
+            post_before = state_path.read_text()
+            doc2["attention"].insert(0, new_item)
+
+            def fail_post(url, payload):
+                raise RuntimeError("webhook 500")
+
+            refresh.post_webhook = fail_post
+            warnings = []
+            status = refresh.send_notifications(doc2, now=day2, warn=warnings.append)
+            assert status == "failed; will retry next run"
+            assert warnings and "webhook 500" in warnings[0]
+            assert state_path.read_text() == post_before
+            refresh.post_webhook = lambda url, payload: calls.append((url, payload))
+            status = refresh.send_notifications(doc2, now=day2, warn=warnings.append)
+            assert "sent 1 item(s)" in status
+        finally:
+            refresh.HERE = saved_here
+            refresh.post_webhook, refresh.send_email_digest = saved_post, saved_email
+            if saved_url is None:
+                os.environ.pop("NOTIFY_WEBHOOK_URL", None)
+            else:
+                os.environ["NOTIFY_WEBHOOK_URL"] = saved_url
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update(saved_notifications)
+    print("notification state: bad files, dedupe/cap, disabled mode, failed digest and webhook retry")
+
+
 def test_missing_author_error():
     with tempfile.TemporaryDirectory() as tmp:
         saved = (refresh.HERE, refresh.AUTHOR, refresh.collect_merged, sys.argv)
@@ -1768,6 +1858,7 @@ if __name__ == "__main__":
     test_build_doc_closed_reasons()
     test_write_md_closed_reasons()
     test_site_theme_and_notifications()
+    test_notification_state_and_failures()
     test_missing_author_error()
     test_notification_state_merge()
     print("all tracker tests passed")

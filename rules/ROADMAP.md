@@ -1,7 +1,7 @@
 # Roadmap: merge-tracker
 
 Goal: small test and doc hardening for the dashboard, refresh script and GPUI search from README.md and HOW_IT_WORKS.md.
-Hours: 0 of 5 done
+Hours: 1 of 5 done
 
 ## Cards
 
@@ -24,3 +24,27 @@ Hours: 0 of 5 done
   Give a clear error when author is missing and no `--user` is passed, and keep the README commands true.
   files: contributions/refresh.py, contributions/test_tracker.py, README.md
   done when: a test covers the missing author error and the README test commands run clean.
+
+## Group B
+
+Group B hours: 1 of 5 done (B1 done 1h; B2-B4 safe 4h)
+
+- [x] B1 Notification state and send failure edges (1h)
+  Cover `load_notify_state`/`save_notify_state` on bad files, duplicate IDs and the 2000-ID cap, plus `send_notifications` in `none` mode and retry after a failed digest or webhook send without changing saved state.
+  files: contributions/test_tracker.py
+  done when: tests cover bad state files, dedupe/cap, disabled mode, failed digest retry and webhook post failure; both tracker and cargo tests pass.
+
+- [ ] B2 Dashboard state actions and escaping tests (2h)
+  Exercise the dashboard script with Node: 1000-item prune, legacy read-key load, corrupt local state, mark read, snooze/wake, dismiss/restore, unread count with `badge_open_prs`, base64 Unicode round trip and `esc`.
+  files: contributions/test_tracker.py
+  done when: Node-backed tracker tests cover each path and the prune cap, and both tracker and cargo tests pass.
+
+- [ ] B3 GPUI data loading and number formatting tests (1h)
+  Test `Tracker::read` on missing, malformed and valid data with missing fields, `format_number` grouping, and `visible_for` with no data.
+  files: gpui-merge-tracker/src/main.rs
+  done when: unit tests cover each path without opening a window and both tracker and cargo tests pass.
+
+- [ ] B4 GPUI test docs truth pass (1h)
+  Root README, HOW_IT_WORKS.md and gpui README disagree on the unit test count and the edge-case query count. Update them and add a test that checks the actual `#[test]` count/names and edge query count against the docs.
+  files: README.md, HOW_IT_WORKS.md, gpui-merge-tracker/README.md, contributions/test_tracker.py
+  done when: the doc test matches the real test list and query count and both tracker and cargo tests pass.
