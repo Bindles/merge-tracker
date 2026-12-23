@@ -51,6 +51,7 @@ fn generated(count: usize) -> (Vec<OldMerge>, Vec<Merge>) {
                 i % 53
             ),
             score: ((i * 37) % 1000) as f64 / 10.0,
+            merged_at: None,
             search: String::new(),
         })
         .collect();

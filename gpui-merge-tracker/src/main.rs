@@ -54,10 +54,19 @@ struct Merge {
     number: u64,
     title: String,
     score: f64,
+    /// Merge time from data.json. Merges without a date sort last.
+    #[serde(default)]
+    merged_at: Option<String>,
     /// Lower-case search text, with one separator between each field. It is
     /// built once, not on every key press.
     #[serde(skip)]
     search: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum SortMode {
+    Score,
+    Date,
 }
 
 /// Rows are small, so the index uses byte trigrams. A query of three or more
@@ -194,6 +203,7 @@ struct Tracker {
     data: Option<Rc<Data>>,
     error: Option<String>,
     query: String,
+    sort: SortMode,
     visible: Rc<Vec<usize>>,
     search_focus: FocusHandle,
     list_scroll: UniformListScrollHandle,
@@ -209,6 +219,7 @@ impl Tracker {
             data,
             error,
             query: String::new(),
+            sort: SortMode::Score,
             visible,
             search_focus: cx.focus_handle(),
             list_scroll: UniformListScrollHandle::new(),
@@ -228,7 +239,7 @@ impl Tracker {
     fn reload(&mut self, cx: &mut Context<Self>) {
         let (data, error) = Self::read(&self.path);
         let data = data.map(prepare).map(Rc::new);
-        let visible = visible_for(&data, &self.query);
+        let visible = visible_for_sort(&data, &self.query, self.sort);
         self.data = data;
         self.visible = visible;
         self.error = error;
@@ -239,9 +250,44 @@ impl Tracker {
     /// redraws only when the text really changed.
     fn set_query(&mut self, query: String, cx: &mut Context<Self>) {
         self.query = query;
-        self.visible = visible_for(&self.data, &self.query);
+        self.visible = visible_for_sort(&self.data, &self.query, self.sort);
         self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
         cx.notify();
+    }
+
+    /// Switch the result order. The search text stays, and the list goes back
+    /// to the top so the selected row is visible.
+    fn set_sort(&mut self, sort: SortMode, cx: &mut Context<Self>) {
+        self.sort = sort;
+        self.visible = visible_for_sort(&self.data, &self.query, self.sort);
+        self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
+        cx.notify();
+    }
+
+    fn sort_button(&self, cx: &mut Context<Self>) -> AnyElement {
+        let label = match self.sort {
+            SortMode::Score => "Sort: Score",
+            SortMode::Date => "Sort: Merge date",
+        };
+        div()
+            .id("sort-order")
+            .cursor_pointer()
+            .px_4()
+            .py_2()
+            .rounded_md()
+            .border_1()
+            .border_color(rgb(LINE))
+            .bg(gpui::white())
+            .text_sm()
+            .child(label)
+            .on_click(cx.listener(|this, _, _, cx| {
+                let next = match this.sort {
+                    SortMode::Score => SortMode::Date,
+                    SortMode::Date => SortMode::Score,
+                };
+                this.set_sort(next, cx);
+            }))
+            .into_any_element()
     }
 
     /// Add, remove, paste, or clear text. `key_char` is the character that the
@@ -419,7 +465,14 @@ impl Tracker {
                                 built,
                             ))),
                     )
-                    .child(reload),
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_2()
+                            .child(self.sort_button(cx))
+                            .child(reload),
+                    ),
             )
             .child(div().flex().gap_4().children([
                 stat(format_number(data.totals.merges), "merged"),
@@ -567,11 +620,32 @@ fn scan_prepared(data: &Data, needle: &str) -> Vec<usize> {
 
 /// The one place that builds the visible indexes for a data set and query.
 fn visible_for(data: &Option<Rc<Data>>, query: &str) -> Rc<Vec<usize>> {
+    visible_for_sort(data, query, SortMode::Score)
+}
+
+/// The one place that builds the visible indexes for a query and sort mode.
+fn visible_for_sort(data: &Option<Rc<Data>>, query: &str, sort: SortMode) -> Rc<Vec<usize>> {
     Rc::new(
         data.as_ref()
-            .map(|data| search_indices(data, query))
+            .map(|data| sort_indices(data, search_indices(data, query), sort))
             .unwrap_or_default(),
     )
+}
+
+/// Score order is already the prepared row order. Date order puts the newest
+/// merge first, uses score for ties, and leaves undated merges last.
+fn sort_indices(data: &Data, mut rows: Vec<usize>, sort: SortMode) -> Vec<usize> {
+    if sort == SortMode::Date {
+        rows.sort_by(|&a, &b| {
+            let date_a = data.merges[a].merged_at.as_deref().unwrap_or("");
+            let date_b = data.merges[b].merged_at.as_deref().unwrap_or("");
+            date_b
+                .cmp(date_a)
+                .then_with(|| data.merges[b].score.total_cmp(&data.merges[a].score))
+                .then_with(|| a.cmp(&b))
+        });
+    }
+    rows
 }
 
 /// Each row has a fixed height, because `uniform_list` measures the first row
@@ -733,6 +807,7 @@ mod tests {
             number,
             title: title.to_string(),
             score,
+            merged_at: None,
             search: String::new(),
         }
     }
@@ -952,6 +1027,60 @@ mod tests {
         assert_eq!(found(&data, "本語"), vec![("team/日本".to_string(), 9)]);
         assert_eq!(found(&data, "🚀"), vec![("owner/rocket".to_string(), 11)]);
         assert_eq!(found(&data, "project3 fix"), Vec::new());
+    }
+
+    #[test]
+    fn date_order_puts_newest_merges_first_and_missing_dates_last() {
+        fn dated(repo: &str, number: u64, title: &str, score: f64,
+                 merged_at: Option<&str>) -> Merge {
+            let mut merge = row(repo, number, title, score);
+            merge.merged_at = merged_at.map(str::to_string);
+            merge
+        }
+        let data = Rc::new(prepare(Data {
+            author: "test".to_string(),
+            generated_at: "2026-12-14T00:00:00Z".to_string(),
+            totals: Totals {
+                merges: 4,
+                closed: 0,
+                lines: 0,
+                files: 0,
+                score: 0.0,
+            },
+            merges: vec![
+                dated("owner/a", 1, "old high score", 9.0, Some("2026-12-01T00:00:00Z")),
+                dated("owner/b", 2, "new lower score", 1.0, Some("2026-12-20T00:00:00Z")),
+                dated("owner/c", 3, "undated high score", 8.0, None),
+                dated("owner/d", 4, "new higher score", 2.0, Some("2026-12-20T00:00:00Z")),
+            ],
+            search_index: None,
+        }));
+        let score_order = ids(&data, search_indices(&data, "").to_vec());
+        let date_order = ids(&data, visible_for_sort(&Some(data.clone()), "", SortMode::Date).to_vec());
+        let filtered = ids(&data, visible_for_sort(&Some(data.clone()), "owner", SortMode::Date).to_vec());
+        assert_eq!(
+            score_order,
+            vec![
+                ("owner/a".to_string(), 1),
+                ("owner/c".to_string(), 3),
+                ("owner/d".to_string(), 4),
+                ("owner/b".to_string(), 2),
+            ]
+        );
+        assert_eq!(
+            date_order,
+            vec![
+                ("owner/d".to_string(), 4),
+                ("owner/b".to_string(), 2),
+                ("owner/a".to_string(), 1),
+                ("owner/c".to_string(), 3),
+            ]
+        );
+        assert_eq!(filtered, date_order);
+        assert_eq!(
+            ids(&data, visible_for(&Some(data.clone()), "").to_vec()),
+            score_order
+        );
     }
 
     #[test]

@@ -51,7 +51,7 @@ Group B hours: 5 of 5 done (all 4 cards done; no safe cards left)
 
 ## Group C
 
-Group C hours: 2 of 5 done
+Group C hours: 4 of 5 done
 
 - [x] C1 Dashboard snooze wakes by itself (1h)
   Make an open dashboard repaint when the nearest snooze expires, so a snoozed item returns without a reload or other action.
@@ -65,9 +65,9 @@ Group C hours: 2 of 5 done
   done when: a test covers missing and empty `sync.repo` with `GITHUB_REPOSITORY` set, and both tracker and cargo tests pass.
   closes: README.md lines 329-331 (repo defaults to GITHUB_REPOSITORY when the field is empty).
 
-- [ ] C3 GPUI merge-date order choice (2h)
+- [x] C3 GPUI merge-date order choice (2h)
   Add a button that switches the merge list between score order and merge date order, with undated merges last.
-  files: gpui-merge-tracker/src/main.rs, gpui-merge-tracker/README.md, HOW_IT_WORKS.md, README.md, contributions/test_tracker.py
+  files: gpui-merge-tracker/src/main.rs, gpui-merge-tracker/src/bench.rs, gpui-merge-tracker/README.md, HOW_IT_WORKS.md, README.md, contributions/test_tracker.py
   done when: a Rust test covers score and date order with a missing date, the docs test still matches the new test list, and both tracker and cargo tests pass.
   closes: gpui-merge-tracker/README.md line 1158 (Add a choice between score order and merge date order).
 

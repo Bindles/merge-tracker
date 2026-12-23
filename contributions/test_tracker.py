@@ -1614,7 +1614,7 @@ def test_gpui_docs_match_tests():
     readme = (root / "README.md").read_text(encoding="utf-8")
     how = (root / "HOW_IT_WORKS.md").read_text(encoding="utf-8")
     gpui_readme = (root / "gpui-merge-tracker" / "README.md").read_text(encoding="utf-8")
-    assert len(names) == 11, names
+    assert len(names) == 12, names
     assert f"The search has {len(names)} unit tests" in readme
     assert f"{len(names)} unit tests" in gpui_readme
     assert "23 queries" in how and "23 queries" in gpui_readme

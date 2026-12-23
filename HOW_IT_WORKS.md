@@ -247,6 +247,7 @@ let data = prepare(Data {
 | `the_index_matches_the_scan_for_edge_case_queries` | the index matches the scan for 23 short, separator, case and non-ASCII queries |
 | `format_number_adds_thousands_separators` | counts group digits with commas |
 | `read_reports_missing_malformed_and_valid_data` | read reports missing and bad files and loads valid data |
+| `date_order_puts_newest_merges_first_and_missing_dates_last` | date order puts newest merges first, ties by score, and undated merges last |
 | `visible_for_no_data_is_empty` | no data shows no rows |
 
 The index test starts with the three demo rows, adds seven filler rows, and

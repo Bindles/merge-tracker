@@ -415,8 +415,8 @@ path. It costs 99.1 ms and 22.4 MB once, when a large file is read. The
 first pass, before the index, measured 5.841 ms to 0.623 ms (9.4x) on a quieter
 VM; the full method and the machine note are in [PERFORMANCE.md](PERFORMANCE.md).
 
-The search has 11 unit tests. They cover the prepared separator, empty text,
-`#number`, a cross-field query, a separator in the query, the index against the
+The search has 12 unit tests. They cover the prepared separator, empty text,
+`#number`, a cross-field query, a separator in the query, merge-date order, the index against the
 scan, the row threshold, edge-case queries (short, separators, case and
 non-ASCII text), data file read errors and valid data, `format_number`
 grouping, and an empty visible list for missing data. They call the real
