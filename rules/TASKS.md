@@ -1,10 +1,4 @@
-Now: B3 GPUI data loading and number formatting tests
-
-- [ ] Read rules/RULES.md, Tracker::read, format_number and visible_for in gpui-merge-tracker/src/main.rs.
-- [ ] Add tests for missing/malformed/valid reads, missing fields, format_number and empty visible_for.
-- [ ] Run both test commands, tick B3 and move B4 steps in.
-
-Next safe: B4 GPUI test docs truth pass
+Now: B4 GPUI test docs truth pass
 
 - [ ] Read rules/RULES.md, README, HOW_IT_WORKS.md and gpui-merge-tracker/README.md test notes.
 - [ ] Add a doc test against actual #[test] count/names and edge query count; update the three docs.

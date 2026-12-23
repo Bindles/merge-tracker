@@ -1,7 +1,7 @@
 # Roadmap: merge-tracker
 
 Goal: small test and doc hardening for the dashboard, refresh script and GPUI search from README.md and HOW_IT_WORKS.md.
-Hours: 3 of 5 done
+Hours: 4 of 5 done
 
 ## Cards
 
@@ -27,7 +27,7 @@ Hours: 3 of 5 done
 
 ## Group B
 
-Group B hours: 3 of 5 done (B1-B2 done 3h; B3-B4 safe 2h)
+Group B hours: 4 of 5 done (B1-B3 done 4h; B4 safe 1h)
 
 - [x] B1 Notification state and send failure edges (1h)
   Cover `load_notify_state`/`save_notify_state` on bad files, duplicate IDs and the 2000-ID cap, plus `send_notifications` in `none` mode and retry after a failed digest or webhook send without changing saved state.
@@ -39,7 +39,7 @@ Group B hours: 3 of 5 done (B1-B2 done 3h; B3-B4 safe 2h)
   files: contributions/test_tracker.py
   done when: Node-backed tracker tests cover each path and the prune cap, and both tracker and cargo tests pass.
 
-- [ ] B3 GPUI data loading and number formatting tests (1h)
+- [x] B3 GPUI data loading and number formatting tests (1h)
   Test `Tracker::read` on missing, malformed and valid data with missing fields, `format_number` grouping, and `visible_for` with no data.
   files: gpui-merge-tracker/src/main.rs
   done when: unit tests cover each path without opening a window and both tracker and cargo tests pass.

@@ -953,4 +953,60 @@ mod tests {
         assert_eq!(found(&data, "🚀"), vec![("owner/rocket".to_string(), 11)]);
         assert_eq!(found(&data, "project3 fix"), Vec::new());
     }
+
+    #[test]
+    fn format_number_adds_thousands_separators() {
+        assert_eq!(format_number(0), "0");
+        assert_eq!(format_number(999), "999");
+        assert_eq!(format_number(1000), "1,000");
+        assert_eq!(format_number(5976), "5,976");
+        assert_eq!(format_number(1_234_567), "1,234,567");
+        assert_eq!(format_number(u64::MAX), "18,446,744,073,709,551,615");
+    }
+
+    #[test]
+    fn read_reports_missing_malformed_and_valid_data() {
+        let base = std::env::temp_dir();
+        let missing = base.join(format!("merge_tracker_missing_{}.json", std::process::id()));
+        let _ = std::fs::remove_file(&missing);
+        let (data, error) = Tracker::read(missing.to_str().expect("temp path is UTF-8"));
+        assert!(data.is_none());
+        let message = error.expect("missing file gives an error");
+        assert!(message.contains("Could not read"), "{message}");
+
+        let path = base.join(format!("merge_tracker_read_{}.json", std::process::id()));
+        let path_text = path.to_str().expect("temp path is UTF-8");
+        std::fs::write(&path, "{oops").expect("write bad JSON");
+        let (data, error) = Tracker::read(path_text);
+        assert!(data.is_none());
+        let message = error.expect("bad JSON gives an error");
+        assert!(message.contains("Could not parse"), "{message}");
+
+        std::fs::write(&path, r#"{"author": "test"}"#).expect("write missing fields");
+        let (data, error) = Tracker::read(path_text);
+        assert!(data.is_none());
+        let message = error.expect("missing fields give an error");
+        assert!(message.contains("Could not parse"), "{message}");
+
+        std::fs::write(
+            &path,
+            r#"{"author":"test","generated_at":"2026-12-14T00:00:00Z","totals":{"merges":1,"closed":0,"lines":0,"files":0,"score":0.0},"merges":[{"repo":"owner/repo","number":7,"title":"Fix a bug","score":12.5}]}"#,
+        )
+        .expect("write valid data");
+        let (data, error) = Tracker::read(path_text);
+        let _ = std::fs::remove_file(&path);
+        assert!(error.is_none());
+        let data = data.expect("valid data loads");
+        assert_eq!(data.author, "test");
+        assert_eq!(data.totals.merges, 1);
+        assert_eq!(data.merges.len(), 1);
+        assert_eq!(data.merges[0].repo, "owner/repo");
+        assert_eq!(data.merges[0].title, "Fix a bug");
+    }
+
+    #[test]
+    fn visible_for_no_data_is_empty() {
+        assert!(visible_for(&None, "fix").is_empty());
+        assert!(visible_for(&None, "").is_empty());
+    }
 }
