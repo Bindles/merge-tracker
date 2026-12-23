@@ -1,10 +1,12 @@
-Now: A4 Config errors and README
+Now: merge-tracker roadmap complete (all cards done)
 
-- [ ] Read rules/RULES.md, README.md "Quick start" and "Files", and contributions/refresh.py main() author checks.
-- [ ] Add a failing-first test in contributions/test_tracker.py for a missing author with no --user: clear error, exit code 2 and no API call.
-- [ ] Keep the missing-author error clear and update README.md if any command is wrong.
-- [ ] Run `cd contributions && python3 test_tracker.py` and `cd gpui-merge-tracker && cargo test`.
-- [ ] Tick A4 in rules/ROADMAP.md and finish the merge-tracker roadmap.
+## Done: A4 Config errors and README
+
+- [x] Read rules/RULES.md, README.md "Quick start" and "Files", and contributions/refresh.py main() author checks.
+- [x] Added `test_missing_author_error` in contributions/test_tracker.py: missing author with no --user prints a clear error with "Set an author" and "--user", exits 2, and does not call collect_merged.
+- [x] The missing-author error was already clear; no refresh.py change was needed. Updated README.md to say the GPUI search has eight unit tests and list the new edge-case coverage.
+- [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (8 passed, 0 failed).
+- [x] Ticked A4 in rules/ROADMAP.md; all merge-tracker cards are done.
 
 ## Done: A3 GPUI search edge cases
 

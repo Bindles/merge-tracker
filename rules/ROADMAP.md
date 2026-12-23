@@ -20,7 +20,7 @@ Hours: 0 of 5 done
   files: gpui-merge-tracker/src/main.rs
   done when: both paths return the same row positions for every case; `cd gpui-merge-tracker && cargo test` passes.
 
-- [ ] A4 Config errors and README
+- [x] A4 Config errors and README
   Give a clear error when author is missing and no `--user` is passed, and keep the README commands true.
   files: contributions/refresh.py, contributions/test_tracker.py, README.md
   done when: a test covers the missing author error and the README test commands run clean.

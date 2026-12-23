@@ -1660,6 +1660,31 @@ console.log(JSON.stringify(out));
     print("notification state: read, snooze, dismiss merge across browsers; newer conflict wins")
 
 
+def test_missing_author_error():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = (refresh.HERE, refresh.AUTHOR, refresh.collect_merged, sys.argv)
+        refresh.HERE = Path(tmp)
+        (Path(tmp) / "config.json").write_text('{"weights": {"impact": 1}}')
+
+        def fail_if_called(*args, **kwargs):
+            raise AssertionError("collect_merged must not run without an author")
+
+        refresh.collect_merged = fail_if_called
+        import contextlib
+        import io
+        output = io.StringIO()
+        try:
+            sys.argv = ["refresh.py"]
+            with contextlib.redirect_stdout(output):
+                code = refresh.main()
+        finally:
+            refresh.HERE, refresh.AUTHOR, refresh.collect_merged, sys.argv = saved
+    text = output.getvalue()
+    assert code == 2, code
+    assert "Set an author" in text and "--user" in text, text
+    print("missing author: clear error, exit 2, no API call")
+
+
 def test_site_theme_and_notifications():
     html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     assert "prefers-color-scheme: dark" in html
@@ -1743,5 +1768,6 @@ if __name__ == "__main__":
     test_build_doc_closed_reasons()
     test_write_md_closed_reasons()
     test_site_theme_and_notifications()
+    test_missing_author_error()
     test_notification_state_merge()
     print("all tracker tests passed")
