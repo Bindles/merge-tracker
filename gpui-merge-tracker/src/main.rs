@@ -204,6 +204,7 @@ struct Tracker {
     error: Option<String>,
     query: String,
     sort: SortMode,
+    selected: usize,
     visible: Rc<Vec<usize>>,
     search_focus: FocusHandle,
     list_scroll: UniformListScrollHandle,
@@ -220,6 +221,7 @@ impl Tracker {
             error,
             query: String::new(),
             sort: SortMode::Score,
+            selected: 0,
             visible,
             search_focus: cx.focus_handle(),
             list_scroll: UniformListScrollHandle::new(),
@@ -240,6 +242,7 @@ impl Tracker {
         let (data, error) = Self::read(&self.path);
         let data = data.map(prepare).map(Rc::new);
         let visible = visible_for_sort(&data, &self.query, self.sort);
+        self.selected = if visible.is_empty() { 0 } else { self.selected.min(visible.len() - 1) };
         self.data = data;
         self.visible = visible;
         self.error = error;
@@ -250,6 +253,7 @@ impl Tracker {
     /// redraws only when the text really changed.
     fn set_query(&mut self, query: String, cx: &mut Context<Self>) {
         self.query = query;
+        self.selected = 0;
         self.visible = visible_for_sort(&self.data, &self.query, self.sort);
         self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
         cx.notify();
@@ -259,6 +263,7 @@ impl Tracker {
     /// to the top so the selected row is visible.
     fn set_sort(&mut self, sort: SortMode, cx: &mut Context<Self>) {
         self.sort = sort;
+        self.selected = 0;
         self.visible = visible_for_sort(&self.data, &self.query, self.sort);
         self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
         cx.notify();
@@ -294,6 +299,19 @@ impl Tracker {
     /// key produces, so it already includes Shift and the keyboard layout.
     fn edit_query(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
         let key = &event.keystroke;
+        if key.key == "up" || key.key == "down" {
+            let delta = if key.key == "down" { 1 } else { -1 };
+            let len = self.visible.len();
+            let next = step_selection(self.selected, len, delta);
+            if next != self.selected {
+                self.selected = next;
+                if len > 0 {
+                    self.list_scroll.scroll_to_item(next, ScrollStrategy::Top);
+                }
+                cx.notify();
+            }
+            return;
+        }
         let mut query = self.query.clone();
         if key.key == "escape" {
             query.clear();
@@ -393,6 +411,7 @@ impl Tracker {
         let data = self.data.as_ref().expect("dashboard needs data").clone();
         let visible = self.visible.clone();
         let rows_data = data.clone();
+        let selected = self.selected;
         let count = visible.len();
         let total = data.merges.len();
         let heading = if self.query.trim().is_empty() {
@@ -408,7 +427,7 @@ impl Tracker {
 
         let rows = uniform_list("all-merges", count, move |range, _, _| {
             range
-                .map(|index| merge_row(&rows_data.merges[visible[index]]))
+                .map(|index| merge_row(&rows_data.merges[visible[index]], index == selected))
                 .collect::<Vec<_>>()
         })
         .track_scroll(&self.list_scroll)
@@ -648,10 +667,18 @@ fn sort_indices(data: &Data, mut rows: Vec<usize>, sort: SortMode) -> Vec<usize>
     rows
 }
 
+fn step_selection(current: usize, len: usize, delta: isize) -> usize {
+    if len == 0 {
+        return 0;
+    }
+    let max = (len - 1) as isize;
+    (current as isize + delta).clamp(0, max) as usize
+}
+
 /// Each row has a fixed height, because `uniform_list` measures the first row
 /// and uses that height for every row.
-fn merge_row(merge: &Merge) -> Div {
-    div()
+fn merge_row(merge: &Merge, selected: bool) -> Div {
+    let row = div()
         .flex()
         .items_center()
         .gap_4()
@@ -679,7 +706,12 @@ fn merge_row(merge: &Merge) -> Div {
                 .text_right()
                 .font_weight(gpui::FontWeight::BOLD)
                 .child(format!("{:.1}", merge.score)),
-        )
+        );
+    if selected {
+        row.bg(rgb(0xeef4ff))
+    } else {
+        row
+    }
 }
 
 fn stat(value: String, label: &'static str) -> Div {
@@ -1027,6 +1059,17 @@ mod tests {
         assert_eq!(found(&data, "本語"), vec![("team/日本".to_string(), 9)]);
         assert_eq!(found(&data, "🚀"), vec![("owner/rocket".to_string(), 11)]);
         assert_eq!(found(&data, "project3 fix"), Vec::new());
+    }
+
+    #[test]
+    fn arrow_keys_move_and_clamp_selection() {
+        assert_eq!(step_selection(0, 3, 1), 1);
+        assert_eq!(step_selection(1, 3, 1), 2);
+        assert_eq!(step_selection(2, 3, 1), 2);
+        assert_eq!(step_selection(0, 3, -1), 0);
+        assert_eq!(step_selection(1, 3, -7), 0);
+        assert_eq!(step_selection(0, 0, 1), 0);
+        assert_eq!(step_selection(0, 0, -1), 0);
     }
 
     #[test]

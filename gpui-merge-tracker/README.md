@@ -961,8 +961,8 @@ fetch numbers for the web tracker.
 ### Keep the separator safe with a test
 
 The separator is easy to break by accident. A later change could replace it
-with a space, and a small data file would hide the problem. 12 unit tests
-call the pure search, sort, read and number functions directly. They need no window
+with a space, and a small data file would hide the problem. 13 unit tests
+call the pure search, sort, selection, read and number functions directly. They need no window
 and no display.
 
 The separator tests use a three-row data set; the index test adds seven rows.
@@ -1047,8 +1047,9 @@ separator query, and no match. It catches a candidate range that is too small,
 or a final check that was removed. A separate edge-case test forces the index
 on five rows and compares 23 queries, including short, separator, case, accent,
 Japanese and emoji text. A sort-order test covers score and merge-date order
-with an undated merge. Three more tests cover data loading and number
-formatting: `read_reports_missing_malformed_and_valid_data`, `format_number_adds_thousands_separators`, and `visible_for_no_data_is_empty`. All 12 tests
+with an undated merge, and an arrow-key test covers moving and clamping the
+selected row. Three more tests cover data loading and number
+formatting: `read_reports_missing_malformed_and_valid_data`, `format_number_adds_thousands_separators`, and `visible_for_no_data_is_empty`. All 13 tests
 run without a window.
 
 Run the tests with:
@@ -1078,10 +1079,12 @@ They do not open a window. Then start the app:
 cargo run
 ```
 
-You should see the author name, four totals, a search box, and every merge in a
-scrollable list. The cursor starts in the search box. Type part of a repository
-name, a title, or a pull request number, and the list filters as you type. Press
-Esc or click Clear to show every merge again.
+You should see the author name, four totals, a search box, a Sort button, and
+every merge in a scrollable list. The cursor starts in the search box. Type part
+of a repository name, a title, or a pull request number, and the list filters
+as you type. Press Esc or click Clear to show every merge again. Use the Up and
+Down arrow keys to move the highlighted result. The Sort button switches
+between score order and merge date order.
 
 Run `python3 contributions/refresh.py` from the repository root, then press
 **Reload data**. The totals and the list update, and your search text stays.

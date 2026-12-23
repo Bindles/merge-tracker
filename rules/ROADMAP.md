@@ -51,7 +51,7 @@ Group B hours: 5 of 5 done (all 4 cards done; no safe cards left)
 
 ## Group C
 
-Group C hours: 4 of 5 done
+Group C hours: 5 of 5 done (all 4 cards done; no safe cards left)
 
 - [x] C1 Dashboard snooze wakes by itself (1h)
   Make an open dashboard repaint when the nearest snooze expires, so a snoozed item returns without a reload or other action.
@@ -71,7 +71,7 @@ Group C hours: 4 of 5 done
   done when: a Rust test covers score and date order with a missing date, the docs test still matches the new test list, and both tracker and cargo tests pass.
   closes: gpui-merge-tracker/README.md line 1158 (Add a choice between score order and merge date order).
 
-- [ ] C4 GPUI arrow-key result selection (1h)
+- [x] C4 GPUI arrow-key result selection (1h)
   Let Up and Down move a highlighted selection through the current results and keep it inside the list.
   files: gpui-merge-tracker/src/main.rs, gpui-merge-tracker/README.md, HOW_IT_WORKS.md, README.md, contributions/test_tracker.py
   done when: a Rust test covers moving and clamping the selection, the selection highlight is wired to the keys, the docs test matches, and both tracker and cargo tests pass.

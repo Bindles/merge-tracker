@@ -1,17 +1,17 @@
-Now: merge-tracker Group C (4 of 5 hours done)
+Now: merge-tracker Group C complete (5 of 5 hours done; no safe cards left)
 
-## C4 GPUI arrow-key result selection
-
-- [ ] Read the GPUI key handler, list row rendering and gpui README line 1156.
-- [ ] Add a failing Rust test for moving and clamping the selected result index.
-- [ ] Add `selected` state, Up/Down key handling, row highlight and scroll-to-selection, then update the GPUI docs test count/name.
-- [ ] Run both tracker and cargo tests, tick C4 in rules/ROADMAP.md and mark Group C complete.
+- [x] Read the GPUI key handler, list row rendering and gpui README line 1156.
+- [x] Added a failing Rust test for moving and clamping the selected result index.
+- [x] Added `selected` state, Up/Down key handling, row highlight and scroll-to-selection in gpui-merge-tracker/src/main.rs.
+- [x] Updated contributions/test_tracker.py and the GPUI test docs to list 13 tests and the arrow-key test.
+- [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (13 passed, 0 failed).
+- [x] Ticked C4 in rules/ROADMAP.md; all Group C cards are done.
 
 ## Done: C3 GPUI merge-date order choice
 
 - [x] Read the GPUI merge struct, prepare, visible list and header in gpui-merge-tracker/src/main.rs, plus gpui README line 1158.
 - [x] Added a failing Rust test for score/date order including an undated merge.
-- [x] Added `merged_at`, a score/date sort toggle button and date ordering in contributions/gpui-merge-tracker/src/main.rs and updated the bench row literal.
+- [x] Added `merged_at`, a score/date sort toggle button and date ordering in gpui-merge-tracker/src/main.rs and updated the bench row literal.
 - [x] Updated contributions/test_tracker.py and the GPUI test docs to list 12 tests and the date-order test.
 - [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (12 passed, 0 failed).
 - [x] Ticked C3 in rules/ROADMAP.md and moved C4 steps into rules/TASKS.md.
