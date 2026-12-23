@@ -15,7 +15,7 @@ Hours: 0 of 5 done
   files: contributions/site/public/index.html, contributions/test_tracker.py
   done when: tests cover read, snooze, dismiss and a merge conflict; `python3 test_tracker.py` passes.
 
-- [ ] A3 GPUI search edge cases
+- [x] A3 GPUI search edge cases
   Test the trigram index against the prepared scan for short queries, separators, case and non-ASCII text.
   files: gpui-merge-tracker/src/main.rs
   done when: both paths return the same row positions for every case; `cd gpui-merge-tracker && cargo test` passes.

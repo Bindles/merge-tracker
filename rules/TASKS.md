@@ -1,14 +1,14 @@
-Now: A3 GPUI search edge cases
+Now: A4 Config errors and README
 
-- [ ] Read rules/RULES.md, HOW_IT_WORKS.md "The search contract", "The trigram index" and "The tests", and gpui-merge-tracker/src/main.rs tests.
-- [ ] Add a failing-first test in gpui-merge-tracker/src/main.rs that compares search_indices (index path) and search_indices_scan (scan path) exact row positions for short queries, separators, case and non-ASCII text.
-- [ ] Run `cd gpui-merge-tracker && cargo test`.
-- [ ] Update rules/ROADMAP.md (tick A3) and move card A4 steps into rules/TASKS.md.
+- [ ] Read rules/RULES.md, README.md "Quick start" and "Files", and contributions/refresh.py main() author checks.
+- [ ] Add a failing-first test in contributions/test_tracker.py for a missing author with no --user: clear error, exit code 2 and no API call.
+- [ ] Keep the missing-author error clear and update README.md if any command is wrong.
+- [ ] Run `cd contributions && python3 test_tracker.py` and `cd gpui-merge-tracker && cargo test`.
+- [ ] Tick A4 in rules/ROADMAP.md and finish the merge-tracker roadmap.
 
-## Done: A2 Shared notification state tests
+## Done: A3 GPUI search edge cases
 
-- [x] Read rules/RULES.md, README.md sync section and the notification state code in contributions/site/public/index.html.
-- [x] Added `test_notification_state_merge` in contributions/test_tracker.py; it runs normalizeState, touchItem, isRead, isSnoozed, isDismissed and mergeStates from index.html in Node.
-- [x] Tests cover read, snooze, dismiss, changes from two browsers kept together, and a same-item merge conflict where the newer updated_at wins both ways.
-- [x] Ran `cd contributions && python3 test_tracker.py` (all tracker tests passed, exit 0).
-- [x] Ticked A2 in rules/ROADMAP.md and moved card A3 steps into rules/TASKS.md.
+- [x] Read rules/RULES.md, HOW_IT_WORKS.md search contract, trigram index and test notes, and gpui-merge-tracker/src/main.rs tests.
+- [x] Added `the_index_matches_the_scan_for_edge_case_queries` in gpui-merge-tracker/src/main.rs: it forces the index on 5 rows and compares exact row positions from both paths for 23 queries (short, separators, case, accents, Japanese and emoji), plus checks specific matches.
+- [x] Ran `cd gpui-merge-tracker && cargo test` (8 passed, 0 failed).
+- [x] Ticked A3 in rules/ROADMAP.md and moved card A4 steps into rules/TASKS.md.

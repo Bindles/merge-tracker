@@ -890,4 +890,67 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn the_index_matches_the_scan_for_edge_case_queries() {
+        let data = prepare_with_index_min(
+            Data {
+                author: "test".to_string(),
+                generated_at: "2026-12-14T00:00:00Z".to_string(),
+                totals: Totals {
+                    merges: 5,
+                    closed: 0,
+                    lines: 0,
+                    files: 0,
+                    score: 0.0,
+                },
+                merges: vec![
+                    row("owner/project3", 42, "Fix a bug", 5.0),
+                    row("owner/café", 5, "Fix Café bug", 4.0),
+                    row("team/日本", 9, "日本語のタイトル", 3.0),
+                    row("owner/rocket", 11, "🚀 launch Über", 2.0),
+                    row("owner/other", 2312, "Docs only", 1.0),
+                ],
+                search_index: None,
+            },
+            1,
+        );
+        assert!(data.search_index.is_some());
+        let queries = [
+            "",
+            "   ",
+            "f",
+            "fi",
+            "FIX",
+            "Fix Docs",
+            "project3",
+            "project3 fix",
+            "only #2312",
+            "\u{1f}",
+            "fix\u{1f}docs",
+            "é",
+            "é b",
+            "café",
+            "CAFÉ",
+            "Café",
+            "über",
+            "ÜBER",
+            "änderung",
+            "日本語",
+            "本語",
+            "🚀",
+            "launch",
+        ];
+        for query in queries {
+            assert_eq!(
+                search_indices(&data, query),
+                search_indices_scan(&data, query),
+                "query {query:?}"
+            );
+        }
+        assert_eq!(found(&data, "CAFÉ"), vec![("owner/café".to_string(), 5)]);
+        assert_eq!(found(&data, "本語"), vec![("team/日本".to_string(), 9)]);
+        assert_eq!(found(&data, "🚀"), vec![("owner/rocket".to_string(), 11)]);
+        assert_eq!(found(&data, "project3 fix"), Vec::new());
+    }
 }
