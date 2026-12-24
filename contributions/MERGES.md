@@ -1,6 +1,6 @@
 # Merge map — Bindles
 
-Generated 2026-12-24T03:57:17Z from the GitHub API. 179 merged pull requests in 21 repos, 56002 lines in total. 90 pull requests closed without a merge. 1 of them were reverted later and score 0.
+Generated 2026-12-24T04:03:56Z from the GitHub API. 179 merged pull requests in 21 repos, 56002 lines in total. 90 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
@@ -224,8 +224,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2506](https://github.com/erkamyaman/rust-anything/pull/2506) | fix(batch): sanitize non-alphanumeric export names for batch types | 2026-12-16 | +29 / -6 | 1 | 71.9 |
 | [#2446](https://github.com/erkamyaman/rust-anything/pull/2446) | fix(http): reject conflicting Content-Length request headers | 2026-12-16 | +32 / -3 | 1 | 71.9 |
 | [#2517](https://github.com/erkamyaman/rust-anything/pull/2517) | fix(ts-obligations): expand chained yargs alias groups to a fixed point | 2026-12-16 | +32 / -3 | 1 | 71.9 |
-| [#2302](https://github.com/erkamyaman/rust-anything/pull/2302) | fix(cli): name shadow in cases help and the MCP cases tool | 2026-12-13 | +23 / -5 | 5 | 71.8 |
 | [#2305](https://github.com/erkamyaman/rust-anything/pull/2305) | fix(csharp): copy int.MaxValue and long.MinValue defaults | 2026-12-13 | +42 / -2 | 2 | 71.8 |
+| [#2302](https://github.com/erkamyaman/rust-anything/pull/2302) | fix(cli): name shadow in cases help and the MCP cases tool | 2026-12-13 | +23 / -5 | 5 | 71.8 |
 | [#2514](https://github.com/erkamyaman/rust-anything/pull/2514) | fix(obligations): use cooked template text for shell expansion | 2026-12-16 | +33 / -1 | 1 | 71.7 |
 | [#2432](https://github.com/erkamyaman/rust-anything/pull/2432) | fix(python-obligations): read variables inside nested shell defaults | 2026-12-16 | +25 / -7 | 1 | 71.3 |
 | [#2508](https://github.com/erkamyaman/rust-anything/pull/2508) | fix(tolerance): recognize leading-dot floats in output lines | 2026-12-16 | +26 / -5 | 1 | 71.1 |
@@ -306,7 +306,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-10 merged. 50937 stars.
+10 merged. 50938 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -356,7 +356,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## zed-industries/gpui
 
-2 merged. 8641 stars.
+2 merged. 8642 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|

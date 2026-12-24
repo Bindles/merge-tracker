@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-24T03:57:17+00:00",
+  "generated_at": "2026-12-24T04:03:56+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -49,9 +49,9 @@
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 50937,
+      "stars": 50938,
       "language": "Go",
-      "forks": 18349
+      "forks": 18350
     },
     "Bindles/bufferx": {
       "stars": 0,
@@ -149,7 +149,7 @@
       "forks": 50
     },
     "zed-industries/gpui": {
-      "stars": 8641,
+      "stars": 8642,
       "language": "Rust",
       "forks": 525
     }
@@ -201,7 +201,7 @@
       "review_comments": 1,
       "pull_review_comments": 1,
       "merge_commit": "b2431c18ea98e10cb47f14b6d710770a74744ec1",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 21.8,
       "score": 79.4,
       "parts": {
@@ -231,7 +231,7 @@
       "review_comments": 9,
       "pull_review_comments": 1,
       "merge_commit": "f89da043d6b4d6d9dfa64e75f55f1115bea8d722",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 188.8,
       "score": 100.0,
       "parts": {
@@ -321,7 +321,7 @@
       "review_comments": 1,
       "pull_review_comments": 1,
       "merge_commit": "902cc3d9cde1aaa31899e7da341e4ff0a7edf8ee",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 11.0,
       "score": 80.4,
       "parts": {
@@ -411,7 +411,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "520ce4d725a433f306892c9d499ee2a8cc7be1dc",
-      "repo_stars": 8641,
+      "repo_stars": 8642,
       "hours_to_merge": 107.7,
       "score": 87.0,
       "parts": {
@@ -566,7 +566,7 @@
       "review_comments": 10,
       "pull_review_comments": 14,
       "merge_commit": "badf04d6325e4943b00e6b8182cbc90ecae20d9a",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 136.4,
       "score": 100.0,
       "parts": {
@@ -896,7 +896,7 @@
       "review_comments": 6,
       "pull_review_comments": 0,
       "merge_commit": "c9f562085eea523dd36fd19c42d157fb8fa19d6c",
-      "repo_stars": 8641,
+      "repo_stars": 8642,
       "hours_to_merge": 11.6,
       "score": 77.4,
       "parts": {
@@ -926,7 +926,7 @@
       "review_comments": 2,
       "pull_review_comments": 2,
       "merge_commit": "e08bdb61bd31a9639a95dd3d3431a838a835b195",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 23.6,
       "score": 91.1,
       "parts": {
@@ -956,7 +956,7 @@
       "review_comments": 1,
       "pull_review_comments": 6,
       "merge_commit": "8acde562f55fd9662b8658059f84c02efae09e56",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 19.9,
       "score": 90.9,
       "parts": {
@@ -986,7 +986,7 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "30cd47b03e28463bf19f50049e912504d9eb2f3e",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 23.4,
       "score": 91.5,
       "parts": {
@@ -4166,7 +4166,7 @@
       "review_comments": 4,
       "pull_review_comments": 0,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -4406,7 +4406,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -4436,7 +4436,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 50937,
+      "repo_stars": 50938,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
@@ -4752,36 +4752,6 @@
     },
     {
       "repo": "erkamyaman/rust-anything",
-      "number": 2302,
-      "title": "fix(cli): name shadow in cases help and the MCP cases tool",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2302",
-      "created_at": "2026-12-13T06:47:24Z",
-      "comments": 1,
-      "kind": "code",
-      "merged_at": "2026-12-13T18:48:55Z",
-      "additions": 23,
-      "deletions": 5,
-      "files": 5,
-      "commits": 1,
-      "review_comments": 1,
-      "pull_review_comments": 0,
-      "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
-      "repo_stars": 18193,
-      "hours_to_merge": 12.0,
-      "score": 71.8,
-      "parts": {
-        "impact": 0.53,
-        "reach": 0.99,
-        "scope": 0.7,
-        "talk": 0.4,
-        "kind": 1.0
-      },
-      "tier": "standout",
-      "reverted": false,
-      "reverted_by": null
-    },
-    {
-      "repo": "erkamyaman/rust-anything",
       "number": 2305,
       "title": "fix(csharp): copy int.MaxValue and long.MinValue defaults",
       "url": "https://github.com/erkamyaman/rust-anything/pull/2305",
@@ -4803,6 +4773,36 @@
         "impact": 0.59,
         "reach": 0.99,
         "scope": 0.43,
+        "talk": 0.4,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "erkamyaman/rust-anything",
+      "number": 2302,
+      "title": "fix(cli): name shadow in cases help and the MCP cases tool",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2302",
+      "created_at": "2026-12-13T06:47:24Z",
+      "comments": 1,
+      "kind": "code",
+      "merged_at": "2026-12-13T18:48:55Z",
+      "additions": 23,
+      "deletions": 5,
+      "files": 5,
+      "commits": 1,
+      "review_comments": 1,
+      "pull_review_comments": 0,
+      "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
+      "repo_stars": 18193,
+      "hours_to_merge": 12.0,
+      "score": 71.8,
+      "parts": {
+        "impact": 0.53,
+        "reach": 0.99,
+        "scope": 0.7,
         "talk": 0.4,
         "kind": 1.0
       },
