@@ -555,6 +555,7 @@ def test_pages_workflow():
     assert "needs.test.result == 'success'" in text
     assert "needs.refresh.result == 'skipped'" in text
     assert "actions/deploy-pages" in text
+    assert "name: Wait for the uploaded site" in text
     assert "contributions/site/public/badge.svg" in text
     assert "contributions/site/public/card.svg" in text
     assert "NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}" in text

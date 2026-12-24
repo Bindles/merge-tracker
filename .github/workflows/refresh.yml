@@ -86,5 +86,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: contributions/site/public
+      - name: Wait for the uploaded site
+        run: sleep 8
       - id: deployment
         uses: actions/deploy-pages@v5
