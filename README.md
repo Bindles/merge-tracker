@@ -101,6 +101,9 @@ count as comments; resolved or outdated threads do not. If a pull request has
 more than one item, the queue shows the first one to do: comment, then change
 request, then failing check, then stale. `totals.waiting` and
 `totals.waiting_complete` give the count and the check state.
+On the page, the queue has a repo menu (show one repo), chips for what is
+waiting (Waiting on you, Failing checks, Stale), a search box across PR number,
+title, and repo, and a Copy link button on each row.
 
 ## Notifications and needs attention
 

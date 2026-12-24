@@ -104,6 +104,15 @@ h1{font-size:34px;line-height:1.1;margin:0 0 10px;letter-spacing:-.02em;font-wei
 .wait-empty .wait-ico{margin:0}
 .wait-empty strong{display:block;color:var(--ink);font-size:14px}
 .wait-empty span{font-size:13px}
+.wait-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 24px 14px}
+.wait-tools select{font:inherit;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:230px}
+.wait-kinds{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wait-tools input{min-width:190px;flex:1 1 190px;margin-left:auto;font-size:13px;padding:7px 11px}
+.wait-acts{display:flex;align-items:center;gap:8px;flex:none}
+.wait-copy{font:inherit;font-size:12px;font-weight:600;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--dim);cursor:pointer;white-space:nowrap;line-height:1.3}
+.wait-copy:hover{border-color:var(--accent);color:var(--accent)}
+.wait-copy.done{color:var(--accent);border-color:var(--accent)}
+.wait-none{list-style:none;color:var(--dim);font-size:13px;padding:18px 0 10px;border-top:1px solid var(--line)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .stat b{display:block;font-size:24px;line-height:1.15;letter-spacing:-.01em;font-weight:650;font-variant-numeric:tabular-nums}
@@ -178,7 +187,7 @@ tbody a:hover{text-decoration:underline}
 footer{margin-top:36px;color:var(--dim);font-size:12.5px;line-height:1.7}
 footer code{background:var(--track);padding:1px 5px;border-radius:4px;font-size:12px}
 .err{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--err)}
-@media (max-width:760px){main{padding:32px 16px 64px}.topbar{margin-bottom:16px}.split{grid-template-columns:1fr}h1{font-size:28px}input{margin-left:0;min-width:0;flex:1}.snippet{flex-direction:column}.snippet pre{width:100%}.wait-top{padding:18px 18px 10px}.wait-list{padding:0 18px 6px}.wait-row{flex-wrap:wrap}.wait-link{padding-left:44px}.wait-empty{padding:4px 18px 20px}}
+@media (max-width:760px){main{padding:32px 16px 64px}.topbar{margin-bottom:16px}.split{grid-template-columns:1fr}h1{font-size:28px}input{margin-left:0;min-width:0;flex:1}.snippet{flex-direction:column}.snippet pre{width:100%}.wait-top{padding:18px 18px 10px}.wait-list{padding:0 18px 6px}.wait-row{flex-wrap:wrap}.wait-acts{padding-left:44px;width:100%}.wait-tools{padding:0 18px 12px}.wait-tools select{flex:1 1 100%;max-width:none}.wait-tools input{min-width:0;margin-left:0}.wait-empty{padding:4px 18px 20px}}
 </style>
 </head>
 <body>
@@ -756,6 +765,13 @@ function fallbackCopy(text, done) {
   try { document.execCommand("copy"); done(); } catch (e) {}
   ta.remove();
 }
+function copyText(text, done) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
 
 fetch("data.json", {cache: "no-store"})
   .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
@@ -895,6 +911,8 @@ function draw() {
       </div>
     </div>`;
 
+  wireWaiting();
+
   const base = new URL(".", location.href).href;
   document.getElementById("share-badge").textContent =
     "[![Merged work](" + base + "badge.svg)](" + base + ")";
@@ -907,11 +925,7 @@ function draw() {
       btn.textContent = "Copied";
       setTimeout(() => { btn.textContent = old; }, 1400);
     };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-    } else {
-      fallbackCopy(text, done);
-    }
+    copyText(text, done);
   }));
 
   document.getElementById("built").textContent =
@@ -1015,42 +1029,129 @@ function ago(iso, ref) {
   return Math.round(hrs / 24) + "d ago";
 }
 
+const WAIT_GROUP = {comment: "you", changes_requested: "you", check_failed: "check", stale: "stale"};
+let waitRepo = "", waitKind = "", waitQuery = "";
+
+function waitRow(w, ref) {
+  const ico = WAIT_ICON[w.kind] || WAIT_ICON.stale;
+  const when = ago(w.created_at, ref);
+  const url = esc(w.url || "#");
+  const pr = "https://github.com/" + (w.repo || "") + "/pull/" + w.number;
+  return '<li class="wait-row">' +
+    '<span class="wait-ico" aria-hidden="true">' + ico + '</span>' +
+    '<div class="wait-main">' +
+      '<div class="wait-head"><span class="wait-repo">' + esc(w.repo || "") + '</span>' +
+      '<a class="wait-title" href="' + url + '" target="_blank" rel="noreferrer">#' + esc(w.number) + " " + esc(w.title || "") + '</a></div>' +
+      '<p class="wait-do">' + esc(w.action || "") + '</p>' +
+      '<p class="wait-meta"><span class="wait-who">Waiting on ' + esc(w.waiting_on || "") + '</span>' +
+        (w.detail ? '<span class="wait-detail">' + esc(w.detail) + "</span>" : "") +
+        (w.detail_url ? '<a class="wait-src" href="' + esc(w.detail_url) + '" target="_blank" rel="noreferrer">Check log ↗</a>' : "") +
+        (when ? '<span class="wait-age">' + esc(when) + "</span>" : "") + '</p>' +
+    '</div>' +
+    '<span class="wait-acts">' +
+      '<button class="wait-copy" type="button" data-copy-pr="' + esc(pr) + '" aria-label="Copy PR link for ' + esc((w.repo || "") + " #" + w.number) + '" title="Copy PR link">Copy link</button>' +
+      '<a class="wait-link" href="' + url + '" target="_blank" rel="noreferrer">Open <span aria-hidden="true">↗</span></a>' +
+    '</span>' +
+  '</li>';
+}
+
+function waitFiltered(items) {
+  const words = waitQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return items.filter(w => {
+    if (waitRepo && w.repo !== waitRepo) return false;
+    if (waitKind && (WAIT_GROUP[w.kind] || "other") !== waitKind) return false;
+    if (!words.length) return true;
+    const hay = ((w.repo || "") + " #" + w.number + " " + w.number + " " + (w.title || "")).toLowerCase();
+    return words.every(word => hay.includes(word));
+  });
+}
+
+function paintWaiting() {
+  const d = DATA;
+  if (!d) return;
+  const items = Array.isArray(d.waiting) ? d.waiting : [];
+  const list = document.getElementById("wait-list");
+  if (!list) return;
+  const ref = Date.parse(d.generated_at) || Date.now();
+  const shown = waitFiltered(items);
+  list.innerHTML = shown.length
+    ? shown.map(w => waitRow(w, ref)).join("")
+    : '<li class="wait-none">No pull request matches these filters.</li>';
+  const pill = document.getElementById("wait-count");
+  if (pill) pill.textContent = shown.length === items.length
+    ? String(items.length) : shown.length + " of " + items.length;
+  document.querySelectorAll("#wait-kinds button").forEach(b =>
+    b.classList.toggle("on", (b.dataset.waitKind || "") === waitKind));
+}
+
+function wireWaiting() {
+  const box = document.getElementById("waiting");
+  if (!box) return;
+  box.addEventListener("input", e => {
+    if (e.target.id === "wait-q") { waitQuery = e.target.value; paintWaiting(); }
+  });
+  box.addEventListener("change", e => {
+    if (e.target.id === "wait-repo") { waitRepo = e.target.value; paintWaiting(); }
+  });
+  box.addEventListener("click", e => {
+    const chip = e.target.closest("button[data-wait-kind]");
+    if (chip) { waitKind = chip.dataset.waitKind || ""; paintWaiting(); return; }
+    const copy = e.target.closest("button[data-copy-pr]");
+    if (!copy) return;
+    const label = copy.textContent;
+    copyText(copy.dataset.copyPr, () => {
+      copy.textContent = "Copied ✓";
+      copy.classList.add("done");
+      setTimeout(() => { copy.textContent = label; copy.classList.remove("done"); }, 1400);
+    });
+  });
+}
+
 function waitingHtml(d) {
   const items = Array.isArray(d.waiting) ? d.waiting : [];
   const t = d.totals || {};
   const incomplete = t.waiting_complete === false;
   const ref = Date.parse(d.generated_at) || Date.now();
-  const rows = items.map(w => {
-    const ico = WAIT_ICON[w.kind] || WAIT_ICON.stale;
-    const when = ago(w.created_at, ref);
-    const url = esc(w.url || "#");
-    return '<li class="wait-row">' +
-      '<span class="wait-ico" aria-hidden="true">' + ico + '</span>' +
-      '<div class="wait-main">' +
-        '<div class="wait-head"><span class="wait-repo">' + esc(w.repo || "") + '</span>' +
-        '<a class="wait-title" href="' + url + '" target="_blank" rel="noreferrer">#' + esc(w.number) + " " + esc(w.title || "") + '</a></div>' +
-        '<p class="wait-do">' + esc(w.action || "") + '</p>' +
-        '<p class="wait-meta"><span class="wait-who">Waiting on ' + esc(w.waiting_on || "") + '</span>' +
-          (w.detail ? '<span class="wait-detail">' + esc(w.detail) + "</span>" : "") +
-          (w.detail_url ? '<a class="wait-src" href="' + esc(w.detail_url) + '" target="_blank" rel="noreferrer">Check log ↗</a>' : "") +
-          (when ? '<span class="wait-age">' + esc(when) + "</span>" : "") + '</p>' +
-      '</div>' +
-      '<a class="wait-link" href="' + url + '" target="_blank" rel="noreferrer">Open <span aria-hidden="true">↗</span></a>' +
-    '</li>';
-  }).join("");
+  const groups = {you: 0, check: 0, stale: 0, other: 0};
+  const repoCounts = {};
+  items.forEach(w => {
+    groups[WAIT_GROUP[w.kind] || "other"] += 1;
+    const r = w.repo || "";
+    repoCounts[r] = (repoCounts[r] || 0) + 1;
+  });
+  const chipDef = [
+    {key: "", label: "All", n: items.length},
+    {key: "you", label: "Waiting on you", n: groups.you},
+    {key: "check", label: "Failing checks", n: groups.check},
+    {key: "stale", label: "Stale", n: groups.stale}
+  ];
+  if (groups.other) chipDef.push({key: "other", label: "Other", n: groups.other});
+  const repoNames = Object.keys(repoCounts).sort((a, b) =>
+    repoCounts[b] - repoCounts[a] || a.localeCompare(b));
+  let tools = "";
   let body;
   if (items.length) {
-    body = '<ul class="wait-list">' + rows + '</ul>';
+    tools = '<div class="wait-tools">' +
+      '<select id="wait-repo" aria-label="Filter by repository"><option value="">All repos</option>' +
+        repoNames.map(r => '<option value="' + esc(r) + '">' + esc(r) + " (" + repoCounts[r] + ")</option>").join("") +
+      '</select>' +
+      '<span class="wait-kinds" id="wait-kinds" role="group" aria-label="Show by what is waiting">' +
+        chipDef.map(c => '<button type="button" data-wait-kind="' + c.key + '"' +
+          ((c.key || "") === waitKind ? ' class="on"' : "") + ">" + c.label + " (" + c.n + ")</button>").join("") +
+      '</span>' +
+      '<input id="wait-q" type="search" placeholder="Search PR number, title, or repo" aria-label="Search waiting pull requests">' +
+    '</div>';
+    body = '<ul class="wait-list" id="wait-list">' + items.map(w => waitRow(w, ref)).join("") + '</ul>';
   } else if (incomplete) {
     body = '<div class="wait-empty"><span class="wait-ico" aria-hidden="true">' + WAIT_ICON.check_failed + '</span><div><strong>The waiting check did not finish.</strong><span>Run the refresh again to see what needs you.</span></div></div>';
   } else {
     body = '<div class="wait-empty"><span class="wait-ico" aria-hidden="true">' + WAIT_ICON.ok + '</span><div><strong>Nothing is waiting on you.</strong><span>Every comment is answered, every check is green, and no pull request is stale.</span></div></div>';
   }
   const note = items.length ? '<p class="wait-note">Newest first. Answered comments and merged pull requests are hidden.</p>' : "";
-  const pill = items.length ? '<span class="count-pill">' + items.length + '</span>' : "";
+  const pill = items.length ? '<span class="count-pill" id="wait-count">' + items.length + '</span>' : "";
   return '<section class="card wait" id="waiting" aria-labelledby="waiting-title">' +
     '<div class="wait-top"><div><h2 id="waiting-title">Waiting on you</h2>' + note + '</div>' + pill + '</div>' +
-    body + '</section>';
+    tools + body + '</section>';
 }
 
 const stat = (v, label) => '<div class="stat"><b>' + v + "</b><span>" + label + "</span></div>";

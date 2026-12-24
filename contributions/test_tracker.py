@@ -1613,6 +1613,21 @@ def test_site_theme_and_notifications():
     print("site: light and dark mode, waiting queue, notifications, and GitHub share card")
 
 
+def test_site_queue_controls():
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
+    assert 'id="wait-repo"' in html and 'id="wait-kinds"' in html and 'id="wait-q"' in html
+    assert "All repos" in html and 'data-wait-kind="' in html
+    assert "Waiting on you" in html and "Failing checks" in html and "Stale" in html
+    assert "function waitRow(w, ref)" in html and "function waitFiltered(items)" in html
+    assert "function paintWaiting()" in html and "function wireWaiting()" in html
+    assert 'id="wait-list"' in html and 'data-copy-pr="' in html
+    assert "function copyText(text, done)" in html and "Copied ✓" in html
+    assert "Search PR number, title, or repo" in html
+    assert "No pull request matches these filters." in html
+    assert "wireWaiting();" in html
+    print("site: queue repo filter, waiting filter, search, and copy link")
+
+
 ORIGINAL_FUNCTIONS = {name: getattr(refresh, name) for name in
                       ("api", "collect_merged", "collect_closed", "collect_closed_details")}
 
@@ -1673,4 +1688,5 @@ if __name__ == "__main__":
     test_build_doc_closed_reasons()
     test_write_md_closed_reasons()
     test_site_theme_and_notifications()
+    test_site_queue_controls()
     print("all tracker tests passed")
