@@ -1,6 +1,6 @@
 # Merge map — Bindles
 
-Generated 2026-12-24T04:03:56Z from the GitHub API. 179 merged pull requests in 21 repos, 56002 lines in total. 90 pull requests closed without a merge. 1 of them were reverted later and score 0.
+Generated 2026-12-24T04:09:25Z from the GitHub API. 179 merged pull requests in 21 repos, 56002 lines in total. 90 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
@@ -306,7 +306,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-10 merged. 50938 stars.
+10 merged. 50941 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
