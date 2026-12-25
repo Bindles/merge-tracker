@@ -52,6 +52,13 @@ The repository has two apps:
   reports more merged pull requests than the page was built with.
 - **Light and dark mode**: the page follows the system theme on first load; the
   header button switches it and remembers the choice in the browser.
+- **Reload and copy summary**: the header has **Reload**, which reads
+  `data.json` again and shows **Reloading…** and a short status line (if the
+  file cannot be read the page keeps the old rows and says why), and **Copy
+  summary**, which copies one plain-text line of totals for a chat or issue.
+- **Remembered view**: the page keeps the last queue repo, kind chips, search
+  text, merge sort, and closed filters in the browser's `localStorage`
+  (`merge-tracker-view`), so a reload or a later visit shows the same view.
 - **Incomplete warning**: if a check did not finish, a line near the top says
   which part is incomplete.
 
@@ -128,7 +135,7 @@ variables → Actions** only if you use them:
 | Secret | Use |
 | --- | --- |
 | `NOTIFY_WEBHOOK_URL` | Webhook URL for `webhook` mode. Slack and Discord URLs are detected. |
-| `NOTIFY_EMAIL_TO` | Recipient address for `digest` mode. |
+| `NOTIFY_EMAIL_TO` | Recipient address, or a comma-separated list, for `digest` mode. |
 | `NOTIFY_EMAIL_FROM` | Sender address; defaults to `NOTIFY_SMTP_USER`. |
 | `NOTIFY_SMTP_HOST` | SMTP server host for `digest` mode. |
 | `NOTIFY_SMTP_PORT` | SMTP port; defaults to `587`. Port `465` uses SSL. |
@@ -253,16 +260,19 @@ python3 bench.py             # speed test for search and detail fetches
 The tracker tests cover the fake GitHub reads, scoring, reverts, closed
 reasons, the waiting queue, notifications, config errors, the workflow file,
 and the site's HTML controls. The browser test opens the real page and checks
-the queue repo menu, kind chips, search, Clear filters, the closed list
+the queue repo menu, kind chips, search, Clear filters, remembered filters
+after a reload, the Reload button states, Copy summary, the closed list
 filters, the theme button, the notification panel, and the missing-data error
-state. The benchmark compares the serial and parallel search paths. The speed
-tests use no network.
+state with its Try again button. The `test` job in the GitHub Actions workflow
+runs both `test_tracker.py` and `browser_test.py`; Ubuntu runners include
+Chrome, and the browser test takes a few seconds. The benchmark compares the
+serial and parallel search paths. The speed tests use no network.
 
 For the desktop app:
 
 ```sh
 cd gpui-merge-tracker
-cargo test                   # 7 search tests, no window
+cargo test                   # 9 tests, no window
 cargo run --release -- --bench
 ```
 
@@ -322,8 +332,9 @@ path changes only the inputs.
 | `contributions/cache/` (ignored) | a record of API responses; the refresh never reads it |
 | `contributions/repos/` (ignored) | bare clones used for the revert check |
 | `contributions/test_tracker.py` | tracker and site tests with a fake API; no network |
-| `contributions/browser_test.py` | headless browser test for the dashboard controls |
+| `contributions/browser_test.py` | headless browser test for the dashboard controls; runs in CI |
 | `contributions/bench.py` | speed test for search pages and detail fetches |
+| `LICENSE` | MIT license |
 | `TODO.md` | remaining ideas and known gaps |
 | `.github/workflows/refresh.yml` | tests, daily refresh, push-to-main Pages deploy, manual run |
 | `gpui-merge-tracker/` | the Rust + GPUI desktop app and tutorial |
@@ -351,16 +362,17 @@ path changes only the inputs.
   pull requests. Reverted merges and data checks stay on the dashboard.
 - The live count check is one public GitHub search per page load. Shared IPs
   can hit its 10-per-minute limit; the check fails silently then.
-- The desktop app is a small tutorial app. It shows the merged list and a fast
-  search; it does not show the closed list, the waiting queue, or
-  notifications. It reads `data.json` but ignores the extra fields it does not
-  use.
-- The repository has no license file yet. Add one before sharing it as a
-  template.
-- The browser test is not in the GitHub Actions workflow, because it needs a
-  browser in the runner. Run it locally after site changes.
+- The desktop app is a small tutorial app. It shows the merged list with a
+  fast search, arrow-key selection, Enter to open a pull request, a score or
+  newest-first sort, Copy summary, and a reverted tag; it does not show the
+  closed list, the waiting queue, or notifications. It reads `data.json` but
+  ignores the extra fields it does not use.
 
 See [TODO.md](TODO.md) for the next ideas.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## Desktop app
 

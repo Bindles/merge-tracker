@@ -1,6 +1,6 @@
 # Merge map — Bindles
 
-Generated 2026-12-25T01:20:10Z from the GitHub API. 183 merged pull requests in 21 repos, 56221 lines in total. 92 pull requests closed without a merge. 1 of them were reverted later and score 0.
+Generated 2026-12-25T01:31:28Z from the GitHub API. 183 merged pull requests in 21 repos, 56221 lines in total. 92 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
@@ -158,7 +158,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-85 merged. 18287 stars.
+85 merged. 18288 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -302,7 +302,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-10 merged. 51695 stars.
+10 merged. 51703 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -341,7 +341,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rails/rails
 
-7 merged. 59209 stars.
+7 merged. 59210 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -355,7 +355,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## zed-industries/gpui
 
-2 merged. 8748 stars.
+2 merged. 8750 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|

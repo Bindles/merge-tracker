@@ -265,9 +265,10 @@ startup or GPU frame time.
 
 ### Tests protect the separator and the index
 
-`src/main.rs` has seven unit tests that need no window. They check the prepared
-separator, empty text, `#2312` and `2312`, a cross-field query, a query that
-contains the unit separator, and the index against the scan:
+`src/main.rs` has nine unit tests that need no window. Seven check the search
+rules: the prepared separator, empty text, `#2312` and `2312`, a cross-field
+query, a query that contains the unit separator, and the index against the
+scan. Two more check the clipboard summary text and the newest-first date sort:
 
 | Test | What it proves |
 | --- | --- |
@@ -278,6 +279,8 @@ contains the unit separator, and the index against the scan:
 | `separator_in_query_finds_nothing` | a separator query cannot use the join |
 | `the_index_returns_the_same_rows_as_the_scan` | the index returns exactly the rows the scan returns |
 | `prepare_adds_an_index_only_at_the_row_threshold` | the index is built at the threshold, not below it |
+| `summary_text_lists_the_totals` | the summary has the author, counts, lines, files, and score |
+| `date_sort_puts_newest_first_still_using_the_search` | date order puts newest first and keeps the search |
 
 The index test builds ten rows and forces `SearchIndex::build`, so it uses the
 real candidate path, not only the fallback. It compares 17 queries, including

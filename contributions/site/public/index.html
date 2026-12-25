@@ -30,6 +30,8 @@ main{max-width:1080px;margin:0 auto;padding:48px 24px 88px}
 .tool:hover{border-color:var(--accent);color:var(--accent)}
 .tool svg{width:16px;height:16px;display:block}
 .tool.small{padding:5px 10px;font-size:11.5px;border-radius:8px}
+.tool:disabled{opacity:.55;cursor:default}
+.tool.done{color:var(--accent);border-color:var(--accent)}
 .tool:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bell{position:relative;padding:8px 10px}
 .badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--badge);color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
@@ -200,6 +202,12 @@ footer code{background:var(--track);padding:1px 5px;border-radius:4px;font-size:
       <h1>Merged work</h1>
     </div>
     <div class="tools">
+      <button id="reload" class="tool" type="button" aria-label="Reload the dashboard data" title="Read data.json again">
+        <span aria-hidden="true">↻</span><span id="reload-text">Reload</span>
+      </button>
+      <button id="copy-summary" class="tool" type="button" aria-label="Copy a short summary" title="Copy a short summary">
+        <span aria-hidden="true">⧉</span><span id="copy-summary-text">Copy summary</span>
+      </button>
       <button id="theme" class="tool" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
         <span id="theme-icon" aria-hidden="true">☾</span><span id="theme-text">Dark</span>
       </button>
@@ -239,6 +247,7 @@ footer code{background:var(--track);padding:1px 5px;border-radius:4px;font-size:
   <p class="alertbar" id="alertbar" hidden><span id="alert-text"></span><button id="show-notif" class="tool small" type="button">Show notifications</button></p>
   <p class="stale" id="live" hidden></p>
   <p class="stale" id="partial" hidden></p>
+  <p class="stale" id="reload-msg" role="status" hidden></p>
 
   <div id="app"></div>
 
@@ -255,7 +264,7 @@ footer code{background:var(--track);padding:1px 5px;border-radius:4px;font-size:
 const fmt = n => (n == null ? "?" : n.toLocaleString());
 const day = iso => new Date(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short"});
 let DATA = null;
-let pick = null, query = "", sort = {k: "score", dir: -1}, closedPick = "";
+let pick = null, query = "", sort = {k: "score", dir: -1}, closedPick = "", closedQuery = "";
 
 const THEME_KEY = "merge-tracker-theme";
 const READ_KEY = "merge-tracker-read";
@@ -499,6 +508,31 @@ function applySyncConfig(d) {
   else setSyncStatus("Saved on this device");
 }
 loadLocalState();
+
+const VIEW_KEY = "merge-tracker-view";
+function saveView() {
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify({
+      waitRepo, waitKind, waitQuery, pick, query, sort, closedPick, closedQuery
+    }));
+  } catch (e) {}
+}
+function loadView() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || "null");
+    if (!v || typeof v !== "object") return;
+    if (typeof v.waitRepo === "string") waitRepo = v.waitRepo;
+    if (typeof v.waitKind === "string") waitKind = v.waitKind;
+    if (typeof v.waitQuery === "string") waitQuery = v.waitQuery;
+    if (typeof v.pick === "string" && v.pick) pick = v.pick;
+    if (typeof v.query === "string") query = v.query;
+    if (v.sort && typeof v.sort.k === "string" && (v.sort.dir === 1 || v.sort.dir === -1)) {
+      sort = {k: v.sort.k, dir: v.sort.dir};
+    }
+    if (typeof v.closedPick === "string") closedPick = v.closedPick;
+    if (typeof v.closedQuery === "string") closedQuery = v.closedQuery;
+  } catch (e) {}
+}
 
 function paintTheme() {
   const dark = document.documentElement.dataset.theme === "dark";
@@ -775,18 +809,78 @@ function copyText(text, done) {
   }
 }
 
-fetch("data.json", {cache: "no-store"})
-  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-  .then(d => { DATA = d; draw(); })
-  .catch(e => {
-    document.getElementById("app").innerHTML =
-      '<p class="err">Could not read data.json: ' + esc(e.message) + ". Run contributions/refresh.py, then reload this page.</p>";
-    document.getElementById("lede").textContent = "The dashboard data could not be loaded.";
+function summaryText() {
+  const d = DATA, t = d.totals || {};
+  const waiting = (d.waiting || []).length;
+  return d.author + ": " + fmt(t.merges) + " merged pull requests in " + fmt(t.repos) +
+    " repos, " + fmt(t.lines) + " lines changed, " + fmt(t.reverted || 0) + " reverted. " +
+    fmt(t.closed) + " closed without a merge. " + waiting + " waiting on you.";
+}
+
+function showLoadError(e, hadData) {
+  const detail = "Could not read data.json: " + e.message + ". Check your connection and try again.";
+  if (hadData) {
+    const el = document.getElementById("reload-msg");
+    el.textContent = "Could not reload the dashboard. " + detail;
+    el.hidden = false;
+    return;
+  }
+  document.getElementById("app").innerHTML =
+    '<p class="err">Could not load the dashboard data. ' + esc(detail) +
+    ' <button id="retry-load" class="tool small" type="button">Try again</button></p>';
+  document.getElementById("lede").textContent = "The dashboard data could not be loaded.";
+  const retry = document.getElementById("retry-load");
+  if (retry) retry.addEventListener("click", () => loadData(false));
+}
+
+async function loadData(manual) {
+  const btn = document.getElementById("reload");
+  const label = document.getElementById("reload-text");
+  const msg = document.getElementById("reload-msg");
+  if (manual) {
+    btn.disabled = true;
+    label.textContent = "Reloading…";
+    msg.hidden = true;
+  }
+  try {
+    const res = await fetch("data.json", {cache: "no-store"});
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    DATA = await res.json();
+    draw();
+    if (manual) {
+      msg.textContent = "Dashboard data reloaded.";
+      msg.hidden = false;
+    }
+  } catch (e) {
+    showLoadError(e, !!DATA);
+  } finally {
+    if (manual) {
+      btn.disabled = false;
+      label.textContent = "Reload";
+    }
+  }
+}
+document.getElementById("reload").addEventListener("click", () => loadData(true));
+document.getElementById("copy-summary").addEventListener("click", () => {
+  if (!DATA) return;
+  const btn = document.getElementById("copy-summary");
+  const label = document.getElementById("copy-summary-text");
+  const old = label.textContent;
+  copyText(summaryText(), () => {
+    label.textContent = "Copied ✓";
+    btn.classList.add("done");
+    setTimeout(() => { label.textContent = old; btn.classList.remove("done"); }, 1400);
   });
+});
+loadData(false);
 
 function draw() {
+  loadView();
   const d = DATA, rows = d.merges, t = d.totals;
   const repos = [...new Set(rows.map(r => r.repo))];
+  if (pick && !repos.includes(pick)) pick = null;
+  document.getElementById("partial").hidden = true;
+  document.getElementById("live").hidden = true;
   document.title = d.author + " — merged work";
   document.querySelector("h1").textContent = d.author;
   BADGE_OPEN_PRS = !!(d.notification_settings && d.notification_settings.badge_open_prs);
@@ -914,6 +1008,15 @@ function draw() {
     </div>`;
 
   wireWaiting();
+  const waitRepoEl = document.getElementById("wait-repo");
+  if (waitRepoEl) {
+    if (![...waitRepoEl.options].some(o => o.value === waitRepo)) waitRepo = "";
+    waitRepoEl.value = waitRepo;
+  } else waitRepo = "";
+  const waitQEl = document.getElementById("wait-q");
+  if (waitQEl) waitQEl.value = waitQuery; else waitQuery = "";
+  if (!["", "you", "check", "stale", "other"].includes(waitKind)) waitKind = "";
+  paintWaiting();
 
   const base = new URL(".", location.href).href;
   document.getElementById("share-badge").textContent =
@@ -944,8 +1047,9 @@ function draw() {
     return shortCounts[short] > 1 ? r : short;
   };
   document.getElementById("chips").innerHTML =
-    '<button data-r="" class="on">All</button>' +
-    repos.map(r => '<button data-r="' + esc(r) + '">' + esc(chipLabel(r)) + "</button>").join("");
+    '<button data-r=""' + (pick ? "" : ' class="on"') + '>All</button>' +
+    repos.map(r => '<button data-r="' + esc(r) + '"' + (pick === r ? ' class="on"' : "") + '>' +
+      esc(chipLabel(r)) + "</button>").join("");
 
   document.getElementById("chips").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
@@ -953,15 +1057,19 @@ function draw() {
     pick = b.dataset.r || null;
     document.querySelectorAll("#chips button").forEach(x => x.classList.toggle("on", x === b));
     table(rows);
+    saveView();
   });
+  document.getElementById("q").value = query;
   document.getElementById("q").addEventListener("input", e => {
     query = e.target.value.toLowerCase();
     table(rows);
+    saveView();
   });
   document.querySelectorAll("#mtable thead th").forEach(th => th.addEventListener("click", () => {
     const k = th.dataset.k;
     sort = {k, dir: sort.k === k ? -sort.dir : (k === "title" || k === "repo" ? 1 : -1)};
     table(rows);
+    saveView();
   }));
 
   table(rows);
@@ -989,6 +1097,7 @@ function draw() {
   CLOSED_ORDER.forEach(k => {
     if (reasonCounts[k]) chipsDef.push({key: k, label: CLOSED_LABELS[k], n: reasonCounts[k]});
   });
+  if (!chipsDef.some(c => c.key === closedPick)) closedPick = "";
   document.getElementById("closed-chips").innerHTML = chipsDef.map(c =>
     '<button type="button" data-reason="' + c.key + '"' +
     (closedPick === c.key ? ' class="on"' : "") + ">" + c.label + " (" + c.n + ")</button>").join("");
@@ -1018,15 +1127,21 @@ function draw() {
         '<p class="nextstep"><strong>Next step:</strong> ' + esc(r.next_step || "") + "</p></div>";
     }).join("") : '<p class="notif-empty">No closed pull request matches.</p>';
   };
-  paintClosed("");
+  document.getElementById("qc").value = closedQuery;
+  paintClosed(closedQuery.toLowerCase());
   document.getElementById("closed-chips").addEventListener("click", e => {
     const b = e.target.closest("button[data-reason]");
     if (!b) return;
     closedPick = b.dataset.reason || "";
     document.querySelectorAll("#closed-chips button").forEach(x => x.classList.toggle("on", x === b));
-    paintClosed(document.getElementById("qc").value.toLowerCase());
+    paintClosed(closedQuery.toLowerCase());
+    saveView();
   });
-  document.getElementById("qc").addEventListener("input", e => paintClosed(e.target.value.toLowerCase()));
+  document.getElementById("qc").addEventListener("input", e => {
+    closedQuery = e.target.value;
+    paintClosed(closedQuery.toLowerCase());
+    saveView();
+  });
   liveCount(t.merges);
 }
 
@@ -1104,20 +1219,21 @@ function clearWaitFilters() {
   if (repo) repo.value = "";
   if (q) q.value = "";
   paintWaiting();
+  saveView();
 }
 
 function wireWaiting() {
   const box = document.getElementById("waiting");
   if (!box) return;
   box.addEventListener("input", e => {
-    if (e.target.id === "wait-q") { waitQuery = e.target.value; paintWaiting(); }
+    if (e.target.id === "wait-q") { waitQuery = e.target.value; paintWaiting(); saveView(); }
   });
   box.addEventListener("change", e => {
-    if (e.target.id === "wait-repo") { waitRepo = e.target.value; paintWaiting(); }
+    if (e.target.id === "wait-repo") { waitRepo = e.target.value; paintWaiting(); saveView(); }
   });
   box.addEventListener("click", e => {
     const chip = e.target.closest("button[data-wait-kind]");
-    if (chip) { waitKind = chip.dataset.waitKind || ""; paintWaiting(); return; }
+    if (chip) { waitKind = chip.dataset.waitKind || ""; paintWaiting(); saveView(); return; }
     if (e.target.closest("button[data-clear-wait]")) { clearWaitFilters(); return; }
     const copy = e.target.closest("button[data-copy-pr]");
     if (!copy) return;
@@ -1171,7 +1287,9 @@ function waitingHtml(d) {
   } else {
     body = '<div class="wait-empty"><span class="wait-ico" aria-hidden="true">' + WAIT_ICON.ok + '</span><div><strong>Nothing is waiting on you.</strong><span>Every comment is answered, every check is green, and no pull request is stale.</span></div></div>';
   }
-  const note = items.length ? '<p class="wait-note">Newest first. Answered comments and merged pull requests are hidden.</p>' : "";
+  const old = ref - (Date.parse(d.generated_at) || ref) > 864e5;
+  const note = items.length ? '<p class="wait-note">Newest first. Answered comments and merged pull requests are hidden.' +
+    (old ? ' This data is more than a day old.' : '') + '</p>' : "";
   const pill = items.length ? '<span class="count-pill" id="wait-count" role="status" aria-live="polite">' + items.length + '</span>' : "";
   return '<section class="card wait" id="waiting" aria-labelledby="waiting-title">' +
     '<div class="wait-top"><div><h2 id="waiting-title">Waiting on you</h2>' + note + '</div>' + pill + '</div>' +

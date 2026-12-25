@@ -54,6 +54,10 @@ struct Merge {
     number: u64,
     title: String,
     score: f64,
+    #[serde(default)]
+    merged_at: String,
+    #[serde(default)]
+    reverted: bool,
     /// Lower-case search text, with one separator between each field. It is
     /// built once, not on every key press.
     #[serde(skip)]
@@ -189,12 +193,50 @@ fn trigram(window: &[u8]) -> u32 {
 ///
 /// `visible` holds indexes into `data.merges`, so a search does not copy the
 /// merge rows. Both values use `Rc`, so a redraw clones only a pointer.
+/// The search text and sort choice that the app remembers between runs.
+#[derive(serde::Serialize, serde::Deserialize, Default)]
+struct SavedView {
+    #[serde(default)]
+    query: String,
+    #[serde(default)]
+    by_date: bool,
+}
+
+fn state_path() -> Option<std::path::PathBuf> {
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .map(std::path::PathBuf::from)
+        .or_else(|| {
+            std::env::var_os("HOME").map(|home| std::path::PathBuf::from(home).join(".config"))
+        })
+        .or_else(|| std::env::var_os("APPDATA").map(std::path::PathBuf::from))?;
+    Some(base.join("merge-tracker").join("gpui-state.json"))
+}
+
+fn load_view() -> SavedView {
+    state_path()
+        .and_then(|path| std::fs::read_to_string(path).ok())
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default()
+}
+
+fn save_view(view: &SavedView) {
+    if let Some(path) = state_path() {
+        if let Some(dir) = path.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(path, serde_json::to_string(view).unwrap_or_default());
+    }
+}
+
 struct Tracker {
     path: String,
     data: Option<Rc<Data>>,
     error: Option<String>,
     query: String,
     visible: Rc<Vec<usize>>,
+    selected: Option<usize>,
+    by_date: bool,
+    notice: Option<String>,
     search_focus: FocusHandle,
     list_scroll: UniformListScrollHandle,
 }
@@ -203,13 +245,17 @@ impl Tracker {
     fn new(path: String, cx: &mut Context<Self>) -> Self {
         let (data, error) = Self::read(&path);
         let data = data.map(prepare).map(Rc::new);
-        let visible = visible_for(&data, "");
+        let saved = load_view();
+        let visible = visible_sorted(&data, &saved.query, saved.by_date);
         Self {
             path,
             data,
             error,
-            query: String::new(),
+            query: saved.query,
             visible,
+            selected: None,
+            by_date: saved.by_date,
+            notice: None,
             search_focus: cx.focus_handle(),
             list_scroll: UniformListScrollHandle::new(),
         }
@@ -228,10 +274,20 @@ impl Tracker {
     fn reload(&mut self, cx: &mut Context<Self>) {
         let (data, error) = Self::read(&self.path);
         let data = data.map(prepare).map(Rc::new);
-        let visible = visible_for(&data, &self.query);
+        let visible = visible_sorted(&data, &self.query, self.by_date);
         self.data = data;
         self.visible = visible;
+        self.selected = None;
         self.error = error;
+        self.notice = Some(if self.error.is_none() {
+            format!(
+                "Reloaded {} merges from {}.",
+                self.data.as_ref().map(|data| data.merges.len()).unwrap_or(0),
+                self.path
+            )
+        } else {
+            "Reload failed. Check the file and try Reload data again.".to_string()
+        });
         cx.notify();
     }
 
@@ -239,8 +295,89 @@ impl Tracker {
     /// redraws only when the text really changed.
     fn set_query(&mut self, query: String, cx: &mut Context<Self>) {
         self.query = query;
-        self.visible = visible_for(&self.data, &self.query);
+        self.visible = visible_sorted(&self.data, &self.query, self.by_date);
+        self.selected = None;
         self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
+        save_view(&SavedView {
+            query: self.query.clone(),
+            by_date: self.by_date,
+        });
+        cx.notify();
+    }
+
+    /// Move the selected row with the Up and Down keys.
+    fn move_selection(&mut self, step: isize, cx: &mut Context<Self>) {
+        let count = self.visible.len();
+        if count == 0 {
+            self.selected = None;
+            cx.notify();
+            return;
+        }
+        let next = match self.selected {
+            None if step > 0 => 0,
+            None => count - 1,
+            Some(index) => (index as isize + step).clamp(0, count as isize - 1) as usize,
+        };
+        self.selected = Some(next);
+        self.list_scroll
+            .scroll_to_item(next, ScrollStrategy::Center);
+        cx.notify();
+    }
+
+    /// Open the selected row's pull request in the default browser.
+    fn open_selected(&mut self, cx: &mut Context<Self>) {
+        let Some(index) = self.selected else {
+            return;
+        };
+        let Some(data) = self.data.as_ref() else {
+            return;
+        };
+        let Some(&row) = self.visible.get(index) else {
+            return;
+        };
+        let merge = &data.merges[row];
+        let url = format!("https://github.com/{}/pull/{}", merge.repo, merge.number);
+        let spawned = if cfg!(target_os = "macos") {
+            std::process::Command::new("open").arg(&url).spawn()
+        } else if cfg!(target_os = "windows") {
+            std::process::Command::new("cmd")
+                .args(["/C", "start", "", &url])
+                .spawn()
+        } else {
+            std::process::Command::new("xdg-open").arg(&url).spawn()
+        };
+        self.notice = Some(if spawned.is_ok() {
+            format!("Opened {}#{} in the browser.", merge.repo, merge.number)
+        } else {
+            "Could not open a browser. Select the row again and check xdg-open.".to_string()
+        });
+        cx.notify();
+    }
+
+    /// Switch between score order and newest merge first.
+    fn toggle_sort(&mut self, cx: &mut Context<Self>) {
+        self.by_date = !self.by_date;
+        self.visible = visible_sorted(&self.data, &self.query, self.by_date);
+        self.selected = None;
+        self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
+        save_view(&SavedView {
+            query: self.query.clone(),
+            by_date: self.by_date,
+        });
+        self.notice = Some(if self.by_date {
+            "Sorted by newest merge first.".to_string()
+        } else {
+            "Sorted by score, highest first.".to_string()
+        });
+        cx.notify();
+    }
+
+    /// Copy a short plain-text summary to the clipboard.
+    fn copy_summary(&mut self, cx: &mut Context<Self>) {
+        if let Some(data) = self.data.as_ref() {
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string(summary_text(data)));
+            self.notice = Some("Summary copied to the clipboard.".to_string());
+        }
         cx.notify();
     }
 
@@ -248,6 +385,18 @@ impl Tracker {
     /// key produces, so it already includes Shift and the keyboard layout.
     fn edit_query(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
         let key = &event.keystroke;
+        if key.key == "down" {
+            self.move_selection(1, cx);
+            return;
+        }
+        if key.key == "up" {
+            self.move_selection(-1, cx);
+            return;
+        }
+        if key.key == "enter" {
+            self.open_selected(cx);
+            return;
+        }
         let mut query = self.query.clone();
         if key.key == "escape" {
             query.clear();
@@ -360,9 +509,15 @@ impl Tracker {
             format!("{count} of {total}")
         };
 
+        let selected_row = self.selected;
         let rows = uniform_list("all-merges", count, move |range, _, _| {
             range
-                .map(|index| merge_row(&rows_data.merges[visible[index]]))
+                .map(|index| {
+                    merge_row(
+                        &rows_data.merges[visible[index]],
+                        selected_row == Some(index),
+                    )
+                })
                 .collect::<Vec<_>>()
         })
         .track_scroll(&self.list_scroll)
@@ -419,7 +574,45 @@ impl Tracker {
                                 built,
                             ))),
                     )
-                    .child(reload),
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_3()
+                            .child(
+                                div()
+                                    .id("sort")
+                                    .cursor_pointer()
+                                    .px_3()
+                                    .py_2()
+                                    .rounded_md()
+                                    .border_1()
+                                    .border_color(rgb(LINE))
+                                    .bg(gpui::white())
+                                    .text_sm()
+                                    .child(if self.by_date {
+                                        "Sort: newest first"
+                                    } else {
+                                        "Sort: score"
+                                    })
+                                    .on_click(cx.listener(|this, _, _, cx| this.toggle_sort(cx))),
+                            )
+                            .child(
+                                div()
+                                    .id("copy-summary")
+                                    .cursor_pointer()
+                                    .px_3()
+                                    .py_2()
+                                    .rounded_md()
+                                    .border_1()
+                                    .border_color(rgb(LINE))
+                                    .bg(gpui::white())
+                                    .text_sm()
+                                    .child("Copy summary")
+                                    .on_click(cx.listener(|this, _, _, cx| this.copy_summary(cx))),
+                            )
+                            .child(reload),
+                    ),
             )
             .child(div().flex().gap_4().children([
                 stat(format_number(data.totals.merges), "merged"),
@@ -460,7 +653,10 @@ impl Tracker {
                 div()
                     .text_sm()
                     .text_color(rgb(DIM))
-                    .child("Read from data.json. Run the tracker again, then press Reload."),
+                    .child(match &self.notice {
+                        Some(text) => text.clone(),
+                        None => "Read from data.json. Press Reload after a new build. Up and Down pick a row; Enter opens it.".to_string(),
+                    }),
             )
     }
 }
@@ -566,18 +762,28 @@ fn scan_prepared(data: &Data, needle: &str) -> Vec<usize> {
 }
 
 /// The one place that builds the visible indexes for a data set and query.
-fn visible_for(data: &Option<Rc<Data>>, query: &str) -> Rc<Vec<usize>> {
-    Rc::new(
-        data.as_ref()
-            .map(|data| search_indices(data, query))
-            .unwrap_or_default(),
-    )
+/// Search results stay in score order, or newest merge first when `by_date` is set.
+fn visible_sorted(data: &Option<Rc<Data>>, query: &str, by_date: bool) -> Rc<Vec<usize>> {
+    let mut indexes = match data.as_ref() {
+        Some(data) => search_indices(data, query),
+        None => Vec::new(),
+    };
+    if by_date {
+        if let Some(data) = data.as_ref() {
+            indexes.sort_by(|a, b| {
+                let left = &data.merges[*a];
+                let right = &data.merges[*b];
+                right.merged_at.cmp(&left.merged_at)
+            });
+        }
+    }
+    Rc::new(indexes)
 }
 
 /// Each row has a fixed height, because `uniform_list` measures the first row
 /// and uses that height for every row.
-fn merge_row(merge: &Merge) -> Div {
-    div()
+fn merge_row(merge: &Merge, selected: bool) -> Div {
+    let row = div()
         .flex()
         .items_center()
         .gap_4()
@@ -595,6 +801,13 @@ fn merge_row(merge: &Merge) -> Div {
         .child(div().flex_1().truncate().child(merge.title.clone()))
         .child(
             div()
+                .w(px(64.))
+                .text_xs()
+                .text_color(rgb(DIM))
+                .child(if merge.reverted { "reverted" } else { "" }),
+        )
+        .child(
+            div()
                 .text_sm()
                 .text_color(rgb(DIM))
                 .child(format!("#{}", merge.number)),
@@ -605,7 +818,25 @@ fn merge_row(merge: &Merge) -> Div {
                 .text_right()
                 .font_weight(gpui::FontWeight::BOLD)
                 .child(format!("{:.1}", merge.score)),
-        )
+        );
+    if selected {
+        row.bg(rgb(0xeef4ff))
+    } else {
+        row
+    }
+}
+
+/// A one-line summary for the clipboard.
+fn summary_text(data: &Data) -> String {
+    format!(
+        "{}: {} merged pull requests, {} closed without a merge, {} lines changed, {} files touched, score {:.0}.",
+        data.author,
+        format_number(data.totals.merges),
+        format_number(data.totals.closed),
+        format_number(data.totals.lines),
+        format_number(data.totals.files),
+        data.totals.score,
+    )
 }
 
 fn stat(value: String, label: &'static str) -> Div {
@@ -733,6 +964,8 @@ mod tests {
             number,
             title: title.to_string(),
             score,
+            merged_at: String::new(),
+            reverted: false,
             search: String::new(),
         }
     }
@@ -889,5 +1122,43 @@ mod tests {
                 "query {query:?}"
             );
         }
+    }
+
+    #[test]
+    fn summary_text_lists_the_totals() {
+        let text = summary_text(&demo_data());
+        assert!(text.starts_with("test: 3 merged pull requests"));
+        assert!(text.contains("0 closed without a merge"));
+        assert!(text.contains("0 lines changed"));
+        assert!(text.contains("0 files touched"));
+        assert!(text.contains("score 0."));
+    }
+
+    #[test]
+    fn date_sort_puts_newest_first_still_using_the_search() {
+        let mut data = demo_data();
+        data.merges[0].merged_at = "2026-12-01T00:00:00Z".to_string();
+        data.merges[1].merged_at = "2026-12-03T00:00:00Z".to_string();
+        data.merges[2].merged_at = "2026-12-02T00:00:00Z".to_string();
+        let data = Some(Rc::new(data));
+        let dates = |query: &str| -> Vec<String> {
+            visible_sorted(&data, query, true)
+                .iter()
+                .map(|index| data.as_ref().unwrap().merges[*index].merged_at.clone())
+                .collect()
+        };
+        assert_eq!(
+            dates(""),
+            vec![
+                "2026-12-03T00:00:00Z",
+                "2026-12-02T00:00:00Z",
+                "2026-12-01T00:00:00Z"
+            ]
+        );
+        assert_eq!(dates("docs").len(), 2);
+        assert_eq!(
+            visible_sorted(&data, "", false).len(),
+            visible_sorted(&data, "", true).len()
+        );
     }
 }

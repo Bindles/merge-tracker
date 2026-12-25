@@ -1753,7 +1753,7 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
 
 
 SITE_MERGE_FIELDS = ("repo", "number", "title", "url", "merged_at", "additions", "deletions",
-                     "files", "score", "tier")
+                     "files", "score", "tier", "reverted")
 SITE_CLOSED_FIELDS = ("repo", "number", "title", "url", "closed_at", "close_reason", "revive",
                       "reason_label", "reason_detail", "reason_quote", "reason_url", "next_step")
 SITE_WAITING_FIELDS = ("id", "kind", "repo", "number", "title", "url", "waiting_on", "action",
@@ -2076,7 +2076,8 @@ def send_webhook(doc, items, text):
 def send_email_digest(subject, body):
     """Send one plain-text digest email through the SMTP settings in the env."""
     host = os.environ.get("NOTIFY_SMTP_HOST", "").strip()
-    to = os.environ.get("NOTIFY_EMAIL_TO", "").strip()
+    to = [address.strip() for address in os.environ.get("NOTIFY_EMAIL_TO", "").split(",")
+          if address.strip()]
     user = os.environ.get("NOTIFY_SMTP_USER", "").strip()
     sender = os.environ.get("NOTIFY_EMAIL_FROM", "").strip() or user
     if not host or not to or not sender:
@@ -2091,7 +2092,7 @@ def send_email_digest(subject, body):
     message = EmailMessage()
     message["Subject"] = subject
     message["From"] = sender
-    message["To"] = to
+    message["To"] = ", ".join(to)
     message.set_content(body)
     if port == 465:
         with smtplib.SMTP_SSL(host, port, timeout=30) as server:

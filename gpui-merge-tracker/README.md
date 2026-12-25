@@ -2,7 +2,8 @@
 
 This is a small native desktop app. It reads the merge tracker's `data.json`
 and shows the author, four totals (merged, closed, lines changed, score), a
-search box, and every merge in a scrollable list, sorted by score. It is the
+search box, and every merge in a scrollable list, sorted by score or newest
+first. It is the
 second app in this repository; the first is the web dashboard in
 [`../contributions/`](../contributions/).
 
@@ -67,8 +68,8 @@ cp contributions/site/public/data.json gpui-merge-tracker/data.json
 The file is a snapshot. Run the tracker again and press **Reload data** in the
 app to see the new numbers. The tracker now writes `data.json` as compact JSON
 with only the fields the web page reads. It still holds the author, the build
-time, the totals, and each merge's repo, number, title, and score, so the app
-reads it without changes.
+time, the totals, and each merge's repo, number, title, score, merge date, and
+reverted flag, so the app reads it without changes.
 
 ## Step 1: create the project
 
@@ -489,7 +490,8 @@ How the parts work:
   the box is empty, and after your text when it is not. It has a fixed height,
   so it does not change the height of the search box.
 - `set_query` puts the list back at the top and redraws the window. It runs
-  only when the text changed, so arrow keys do not move the list.
+  only when the text changed, so a key that leaves the text alone does not
+  redraw the list.
 - The Clear button clears the text, moves the list to the top, and keeps the
   focus in the box.
 - `.role` and `.aria_label` give the box a name for screen readers.
@@ -1157,21 +1159,23 @@ little room for rows.
 
 ## What the app does now, and what is open
 
-What works: reading `data.json` (or a path you pass), the four totals,
-score-order list, case-insensitive search across repo, title, and `#number`,
-Esc to clear, Clear button, Reload data, the empty and error cards, and the
-trigram index for files with 10,000 or more merges. The 7 tests run without a
-window: `cargo test`. The benchmark runs without a window:
+What works: reading `data.json` (or a path you pass), the four totals, a
+score-order list or newest merge first via the **Sort** button,
+case-insensitive search across repo, title, and `#number`, Esc to clear, Clear
+button, Up and Down to pick a row and Enter to open that pull request in your
+browser, **Copy summary** for a one-line clipboard summary, Reload data with a
+status line under the list, a `reverted` tag on reverted merges, remembered
+search text and sort choice (saved to `~/.config/merge-tracker/gpui-state.json`,
+under `$XDG_CONFIG_HOME` when set), the empty and error cards, and the trigram
+index for files with 10,000 or more merges. The 9 tests run without a window:
+`cargo test`. The benchmark runs without a window:
 `cargo run --release -- --bench`.
 
 Open ideas, not built yet (also in [`../TODO.md`](../TODO.md)):
 
-- Arrow keys to move through the search results.
-- Open a merge in the browser on click or Enter.
-- A choice between score order and merge date order.
 - A closed-without-merge list and a waiting queue.
-- A marker on reverted merges; today they show score 0.0 and the tier is not
-  shown.
+- Click a row to open it; today Enter opens the selected row, which keeps the
+  search box focused.
 
 When you change the app, keep the loop: change state, call `cx.notify()`, and
 let `render` describe the result. That is the whole pattern.

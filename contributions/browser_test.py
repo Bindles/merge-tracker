@@ -43,12 +43,74 @@ function matches(w, words) {
   const text = ((w.repo || "") + " #" + w.number + " " + w.number + " " + (w.title || "")).toLowerCase();
   return words.every(word => text.includes(String(word).toLowerCase()));
 }
-function send() { fetch("/result", {method: "POST", body: JSON.stringify({case: "page", failures: failures})}); }
+const phase = sessionStorage.getItem("mt-test-phase") || "1";
+function send(name) {
+  return fetch("/result", {method: "POST", body: JSON.stringify({case: name || "page", failures: failures})});
+}
 window.addEventListener("load", () => {
   until(() => document.querySelectorAll("#tb tr").length > 1 && document.getElementById("waiting"),
-        () => { try { run(); } catch (e) { failures.push("exception: " + e.message); } send(); }, 8000);
+        () => {
+          if (phase === "2") {
+            try { restored(); } catch (e) { failures.push("exception: " + e.message); }
+            send("restored");
+            return;
+          }
+          run().then(() => send("page")).then(() => {
+            sessionStorage.setItem("mt-test-phase", "2");
+            location.reload();
+          }).catch(e => { failures.push("exception: " + e.message); send("page"); });
+        }, 8000);
 });
-function run() {
+function restored() {
+  const exp = JSON.parse(sessionStorage.getItem("mt-test-expect") || "{}");
+  const q = document.getElementById("wait-q");
+  check("queue search is remembered after reload", !!q && q.value === exp.word, q ? q.value : "no input");
+  const repo = document.getElementById("wait-repo");
+  check("queue repo filter is remembered after reload", !!repo && repo.value === exp.repo, repo ? repo.value : "no menu");
+  const qc = document.getElementById("qc");
+  check("closed search is remembered after reload", !!qc && qc.value === "policy", qc ? qc.value : "no input");
+  if (q) { q.value = ""; q.dispatchEvent(new Event("input", {bubbles: true})); }
+  if (repo) { repo.value = ""; repo.dispatchEvent(new Event("change", {bubbles: true})); }
+  if (qc) { qc.value = ""; qc.dispatchEvent(new Event("input", {bubbles: true})); }
+  document.querySelectorAll('#closed-chips button[data-reason=""]').forEach(b => b.click());
+  sessionStorage.removeItem("mt-test-phase");
+  sessionStorage.removeItem("mt-test-expect");
+}
+async function checkControls(items) {
+  const copied = [];
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {writeText: text => { copied.push(text); return Promise.resolve(); }}
+  });
+  document.getElementById("copy-summary").click();
+  await new Promise(r => setTimeout(r, 30));
+  check("copy summary copies the totals", copied.length === 1 &&
+    copied[0].includes(DATA.author) && copied[0].includes("merged pull requests") &&
+    copied[0].includes("waiting on you"), copied[0] || "");
+  check("copy summary shows a done label",
+    document.getElementById("copy-summary-text").textContent.includes("Copied"));
+
+  const reload = document.getElementById("reload");
+  const reloadLabel = document.getElementById("reload-text");
+  const msg = document.getElementById("reload-msg");
+  check("reload button starts ready", !!reload && !reload.disabled && reloadLabel.textContent === "Reload");
+  reload.click();
+  check("reload button shows a busy state", reload.disabled && reloadLabel.textContent === "Reloading…", reloadLabel.textContent);
+  for (let i = 0; i < 40 && reload.disabled; i++) await new Promise(r => setTimeout(r, 25));
+  check("reload button returns to ready", !reload.disabled && reloadLabel.textContent === "Reload");
+  check("reload shows a status message", !msg.hidden && msg.textContent.includes("reloaded"), msg.textContent);
+  check("reload redraws the rows", document.querySelectorAll("#tb tr").length > 1);
+
+  const word = items.length ? (items[0].repo.split("/")[1] || items[0].repo) : "";
+  sessionStorage.setItem("mt-test-expect", JSON.stringify({word: word, repo: items.length ? items[0].repo : ""}));
+  const q = document.getElementById("wait-q");
+  if (q && items.length) { q.value = word; q.dispatchEvent(new Event("input", {bubbles: true})); }
+  const repo = document.getElementById("wait-repo");
+  if (repo && items.length) { repo.value = items[0].repo; repo.dispatchEvent(new Event("change", {bubbles: true})); }
+  const qc = document.getElementById("qc");
+  if (qc) { qc.value = "policy"; qc.dispatchEvent(new Event("input", {bubbles: true})); }
+}
+async function run() {
   const items = Array.isArray(DATA.waiting) ? DATA.waiting : [];
   const closed = Array.isArray(DATA.closed) ? DATA.closed : [];
   check("author heading", document.querySelector("h1").textContent === DATA.author);
@@ -156,6 +218,7 @@ function run() {
     firstTab.click();
     check("notification tab becomes active", firstTab.classList.contains("on"));
   }
+  await checkControls(items);
 }
 </script>
 """
@@ -171,6 +234,8 @@ window.addEventListener("load", () => {
     if (!(document.getElementById("lede").textContent || "").includes("could not be loaded")) {
       failures.push("error lede missing");
     }
+    if (!text.includes("Check your connection")) failures.push("offline hint missing: " + text);
+    if (!text.includes("Try again")) failures.push("Try again button missing");
     fetch("/result", {method: "POST", body: JSON.stringify({case: "error", failures: failures})});
   }, 500);
 });
@@ -207,7 +272,7 @@ def main():
     if missing:
         print("browser test failed: missing site files: " + ", ".join(missing))
         return 1
-    results, ready = {}, threading.Event()
+    results = {}
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
@@ -219,7 +284,14 @@ def main():
             results[data["case"]] = data.get("failures") or []
             self.send_response(204)
             self.end_headers()
-            ready.set()
+
+    def wait_for(cases, timeout=40):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            if cases <= set(results):
+                return True
+            time.sleep(0.1)
+        return False
 
     with tempfile.TemporaryDirectory(prefix="mt-browser-") as tmp:
         tmp = Path(tmp)
@@ -229,8 +301,8 @@ def main():
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         port = httpd.server_address[1]
         try:
-            for path in ("index.html", "missing/index.html"):
-                ready.clear()
+            for path, cases in (("index.html", {"page", "restored"}),
+                                ("missing/index.html", {"error"})):
                 profile = tempfile.mkdtemp(prefix="mt-chrome-")
                 proc = subprocess.Popen(
                     [browser, "--headless=new", "--no-sandbox", "--disable-gpu",
@@ -238,7 +310,7 @@ def main():
                      "--window-size=1280,900", f"http://127.0.0.1:{port}/{path}"],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 try:
-                    ready.wait(timeout=40)
+                    wait_for(cases)
                 finally:
                     proc.terminate()
                     try:
@@ -250,7 +322,7 @@ def main():
             httpd.shutdown()
 
     failures = []
-    for case in ("page", "error"):
+    for case in ("page", "restored", "error"):
         if case not in results:
             failures.append(f"{case}: the page did not finish the test")
         else:
@@ -260,7 +332,8 @@ def main():
         for failure in failures:
             print("  " + failure)
         return 1
-    print("browser test passed: queue filters, Clear filters, closed filters, theme, notifications, error state")
+    print("browser test passed: queue filters, Clear filters, remembered filters, reload, "
+          "copy summary, closed filters, theme, notifications, error state")
     return 0
 
 

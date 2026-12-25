@@ -548,6 +548,8 @@ def test_pages_workflow():
     assert "contributions/site/public/**" in text
     assert "python3 contributions/test_tracker.py" in text
     assert "name: Run the tracker tests" in text
+    assert "name: Run the dashboard browser test" in text
+    assert "python3 contributions/browser_test.py" in text
     assert "needs: test" in text and "if: github.event_name != 'push'" in text
     assert "python3 contributions/refresh.py --refresh" in text
     assert "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}" in text
@@ -640,7 +642,8 @@ def test_write_files_writes_both_copies():
             assert full["totals"]["merges"] == 1 and site["totals"]["merges"] == 1
             assert "parts" in full["merges"][0] and "parts" not in site["merges"][0]
             assert set(site["merges"][0]) == {"repo", "number", "title", "url", "merged_at",
-                                              "additions", "deletions", "files", "score", "tier"}
+                                              "additions", "deletions", "files", "score", "tier",
+                                              "reverted"}
             assert "closed_by" in full["closed"][0] and "closed_by" not in site["closed"][0]
             assert "repos" not in site and "reference_points" not in site and "stale" not in site
             assert site["author"] == full["author"] and site["weights"] == full["weights"]
@@ -1660,6 +1663,9 @@ def test_email_digest_smtp():
         assert message["Subject"] == "Digest subject"
         assert message["From"] == "alice@example.com" and message["To"] == "alice@example.com"
         assert "Digest body" in message.get_content()
+        os.environ["NOTIFY_EMAIL_TO"] = "alice@example.com, bob@example.com"
+        refresh.send_email_digest("Digest subject", "Digest body")
+        assert len(sent) == 2 and sent[1][1]["To"] == "alice@example.com, bob@example.com"
         os.environ.pop("NOTIFY_SMTP_HOST", None)
         try:
             refresh.send_email_digest("x", "y")
@@ -1729,7 +1735,11 @@ def test_site_queue_controls():
     assert "function clearWaitFilters()" in html and 'data-clear-wait' in html
     assert "Clear filters" in html and ".wait-clear" in html
     assert "paintWaiting();\n}" in html
-    assert "esc(e.message)" in html and "Could not read data.json" in html
+    assert "esc(detail)" in html and "Could not read data.json" in html and "Try again" in html
+    assert 'id="reload"' in html and 'id="copy-summary"' in html and "function loadData(" in html
+    assert "merge-tracker-view" in html and "function saveView()" in html and "function loadView()" in html
+    assert "function summaryText()" in html and "Dashboard data reloaded." in html
+    assert "This data is more than a day old." in html
     assert "const chipLabel = r =>" in html and "shortCounts[short] > 1" in html
     assert "wireWaiting();" in html
     print("site: queue repo filter, waiting filter, search, and copy link")
