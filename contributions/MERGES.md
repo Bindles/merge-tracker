@@ -1,23 +1,35 @@
 # Merge map — Bindles
 
-Generated 2026-12-25T10:41:45Z from the GitHub API. 183 merged pull requests in 21 repos, 56221 lines in total. 93 pull requests closed without a merge. 1 of them were reverted later and score 0.
+Generated 2026-12-25T22:36:52Z from the GitHub API. 185 merged pull requests in 21 repos, 56419 lines in total. 93 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Waiting on you
 
-5 item(s) need you today. Newest first.
+13 item(s) need you today. Newest first.
 
+- **rails/rails#60864** Return original encrypted case only when it matches the stored value — Fix failing check: rails-new-docker (waiting on CI) [Open](https://github.com/rails/rails/pull/60864)
+- **jpechaves/steam_api#276** refactor: share path dig and hide internal constants — Reply to @jpechaves (waiting on @jpechaves) [Open](https://github.com/jpechaves/steam_api/pull/276#issuecomment-8077766592)
+- **jpechaves/steam_api#278** refactor: make Field, Param and Requestor Data value objects — Reply to @jpechaves (waiting on @jpechaves) [Open](https://github.com/jpechaves/steam_api/pull/278#discussion_r5057399756)
+- **jpechaves/steam_api#277** fix(models): align achievement names and expose missing storefront fields — Reply to @jpechaves (waiting on @jpechaves) [Open](https://github.com/jpechaves/steam_api/pull/277#discussion_r5057399559)
+- **jpechaves/steam_api#275** Make Steam API base URLs configurable — Reply to @jpechaves (waiting on @jpechaves) [Open](https://github.com/jpechaves/steam_api/pull/275#discussion_r5057399272)
 - **erkamyaman/rust-anything#2901** feat(gate): leave out path dependencies a test proves — Fix 2 failing checks (waiting on CI) [Open](https://github.com/erkamyaman/rust-anything/pull/2901)
 - **Bindles/buffdeck#1** agentview steps 8-12: chat outbox, batch, HTTP, stats, outbox delivery — Fix 2 failing checks (waiting on CI) [Open](https://github.com/Bindles/buffdeck/pull/1)
 - **opf/openproject#28134** Validate entity role type in Members::BaseContract — Fix failing check: ai-involvement-check (waiting on CI) [Open](https://github.com/opf/openproject/pull/28134)
 - **rails/importmap-rails#339** Respect additional importmap paths in CLI commands — Fix failing check: Tests (waiting on CI) [Open](https://github.com/rails/importmap-rails/pull/339)
+- **jekyll/jekyll#10080** fix(new): stop using deprecated Gemfile platform names — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/jekyll/jekyll/pull/10080)
+- **tokio-rs/bytes#879** Implement From<Cow<'static, str>> for Bytes — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/tokio-rs/bytes/pull/879)
+- **dtolnay/semver#357** Document Comparator invariants — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/dtolnay/semver/pull/357)
 - **helix-editor/helix#16566** feat: add opt-in conceal mode — Update or close this draft (waiting on Maintainer review) [Open](https://github.com/helix-editor/helix/pull/16566)
 
 ## Needs attention
 
-100 item(s) need a look.
+102 item(s) need a look.
 
+- **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#276: "Thanks, the refactor works: the tests pass, and paths and errors behave the same as before. 273 and #274 are merged now, so this needs a rebase, including a..." [Open](https://github.com/jpechaves/steam_api/pull/276#issuecomment-8077766592)
+- **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#278: "Data brings its own prettyprint and tos, which skip the custom inspect. pp client.playerlevel used to print one line and now prints 21, with the client's set..." [Open](https://github.com/jpechaves/steam_api/pull/278#discussion_r5057399756)
+- **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#277: "The numbers are list positions, so they don't identify a category. I ran this branch on three archived Steam responses: | Response | Steam sent | This branch..." [Open](https://github.com/jpechaves/steam_api/pull/277#discussion_r5057399559)
+- **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#275: "This breaks subclasses that override baseendpoint or storefrontendpoint, which is how a custom host is set today. With def baseendpoint = "https://mine.examp..." [Open](https://github.com/jpechaves/steam_api/pull/275#discussion_r5057399272)
 - **Merge was reverted** — rails/rails#60817 was reverted by commit 0a0505ee. Check if it needs a fix. [Open](https://github.com/rails/rails/commit/0a0505eec6ea0768f7523aadf55070f57b871023)
 - **Open pull request** — jpechaves/steam_api#278 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/278)
 - **Open pull request** — jpechaves/steam_api#277 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/277)
@@ -54,8 +66,6 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 - **Open pull request** — MaxBittker/rs-sdk#142 is open and waits for review (opened 2026-12-23). [Open](https://github.com/MaxBittker/rs-sdk/pull/142)
 - **Open pull request** — MaxBittker/rs-sdk#141 is open and waits for review (opened 2026-12-23). [Open](https://github.com/MaxBittker/rs-sdk/pull/141)
 - **Open pull request** — erkamyaman/rust-anything#2901 is open and waits for review (opened 2026-12-23). [Open](https://github.com/erkamyaman/rust-anything/pull/2901)
-- **Open pull request** — jpechaves/steam_api#274 is open and waits for review (opened 2026-12-23). [Open](https://github.com/jpechaves/steam_api/pull/274)
-- **Open pull request** — jpechaves/steam_api#273 is open and waits for review (opened 2026-12-23). [Open](https://github.com/jpechaves/steam_api/pull/273)
 - **Open pull request** — rails/rails#60877 is open and waits for review (opened 2026-12-23). [Open](https://github.com/rails/rails/pull/60877)
 - **Open pull request** — rails/rails#60876 is open and waits for review (opened 2026-12-23). [Open](https://github.com/rails/rails/pull/60876)
 - **Open pull request** — sinatra/sinatra#2221 is open and waits for review (opened 2026-12-23). [Open](https://github.com/sinatra/sinatra/pull/2221)
@@ -123,8 +133,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 |---|---:|---:|---:|---:|---:|
 | `erkamyaman/rust-anything` | 85 | 9856 | 94.6 | 74.9 | 12 |
 | `Bindles/bufferx` | 45 | 37981 | 65.0 | 62.2 | 0 |
+| `jpechaves/steam_api` | 17 | 1505 | 64.6 | 53.6 | 0 |
 | `BaaRai/ARTEX` | 10 | 4032 | 100.0 | 87.0 | 4 |
-| `jpechaves/steam_api` | 15 | 1307 | 64.6 | 52.8 | 0 |
 | `rails/rails` | 7 | 706 | 78.7 | 63.2 | 2 |
 | `zed-industries/gpui` | 2 | 571 | 87.0 | 82.2 | 22 |
 | `laravel/rust` | 3 | 14 | 52.4 | 45.8 | 19 |
@@ -145,7 +155,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-85 merged. 18328 stars.
+85 merged. 18376 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -184,8 +194,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2306](https://github.com/erkamyaman/rust-anything/pull/2306) | fix(kotlin): give unsigned types their own bridge reason | 2026-12-13 | +70 / -16 | 2 | 75.9 |
 | [#2509](https://github.com/erkamyaman/rust-anything/pull/2509) | fix(setup): write through symlinks with missing targets | 2026-12-16 | +61 / -2 | 1 | 75.5 |
 | [#2479](https://github.com/erkamyaman/rust-anything/pull/2479) | fix(sourcemap): treat URL schemes case-insensitively | 2026-12-16 | +55 / -6 | 1 | 75.3 |
+| [#2309](https://github.com/erkamyaman/rust-anything/pull/2309) | docs: record the audited batch and the wire marker exception | 2026-12-13 | +207 / -1 | 3 | 75.1 |
 | [#2444](https://github.com/erkamyaman/rust-anything/pull/2444) | fix(mcp): validate app_record stderr and error_bodies before recording | 2026-12-16 | +56 / -2 | 1 | 75.0 |
-| [#2309](https://github.com/erkamyaman/rust-anything/pull/2309) | docs: record the audited batch and the wire marker exception | 2026-12-13 | +207 / -1 | 3 | 75.0 |
 | [#2455](https://github.com/erkamyaman/rust-anything/pull/2455) | fix(csharp-codegen): unescape method names in driver targets | 2026-12-16 | +54 / -1 | 1 | 74.7 |
 | [#2453](https://github.com/erkamyaman/rust-anything/pull/2453) | fix(process): stop waiting on stdin when a descendant holds it | 2026-12-16 | +53 / -0 | 1 | 74.4 |
 | [#2425](https://github.com/erkamyaman/rust-anything/pull/2425) | fix(java): ignore comments and whitespace in import specifiers | 2026-12-16 | +45 / -7 | 1 | 74.3 |
@@ -220,11 +230,11 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2499](https://github.com/erkamyaman/rust-anything/pull/2499) | fix(batch): keep escaped quotes in Ruby parameter defaults | 2026-12-16 | +18 / -7 | 1 | 69.9 |
 | [#2478](https://github.com/erkamyaman/rust-anything/pull/2478) | fix(mutation): skip qualified test attributes | 2026-12-16 | +18 / -1 | 2 | 69.8 |
 | [#2496](https://github.com/erkamyaman/rust-anything/pull/2496) | fix(anneal): pass request and receipt paths relative to the crate | 2026-12-16 | +21 / -2 | 1 | 69.4 |
-| [#2301](https://github.com/erkamyaman/rust-anything/pull/2301) | docs: name all four statuses and every manual switch | 2026-12-13 | +77 / -6 | 3 | 69.3 |
+| [#2301](https://github.com/erkamyaman/rust-anything/pull/2301) | docs: name all four statuses and every manual switch | 2026-12-13 | +77 / -6 | 3 | 69.4 |
 | [#2303](https://github.com/erkamyaman/rust-anything/pull/2303) | fix(swift): accept single-line raw string defaults | 2026-12-13 | +33 / -4 | 1 | 69.2 |
 | [#2485](https://github.com/erkamyaman/rust-anything/pull/2485) | fix(python-harness): decode dataclass init=False and derived fields | 2026-12-16 | +21 / -1 | 1 | 69.1 |
 | [#2452](https://github.com/erkamyaman/rust-anything/pull/2452) | fix(python-codegen): keep string defaults that use the other quote | 2026-12-16 | +19 / -3 | 1 | 69.1 |
-| [#1542](https://github.com/erkamyaman/rust-anything/pull/1542) | docs(shadow): name the switch each language reads (#1465) | 2026-12-05 | +45 / -7 | 6 | 68.6 |
+| [#1542](https://github.com/erkamyaman/rust-anything/pull/1542) | docs(shadow): name the switch each language reads (#1465) | 2026-12-05 | +45 / -7 | 6 | 68.7 |
 | [#2515](https://github.com/erkamyaman/rust-anything/pull/2515) | fix(doctor): report missing skill files as outdated | 2026-12-16 | +16 / -4 | 1 | 68.5 |
 | [#2501](https://github.com/erkamyaman/rust-anything/pull/2501) | fix(package): reject version ranges when pinning the original CLI | 2026-12-16 | +14 / -4 | 1 | 67.9 |
 | [#2495](https://github.com/erkamyaman/rust-anything/pull/2495) | fix(fuzz): require tuple values to match the declared length | 2026-12-16 | +14 / -3 | 1 | 67.6 |
@@ -233,7 +243,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2518](https://github.com/erkamyaman/rust-anything/pull/2518) | fix(ts-exports): ignore declare fields when blocking classes | 2026-12-16 | +13 / -1 | 1 | 66.4 |
 | [#2900](https://github.com/erkamyaman/rust-anything/pull/2900) | docs(upstream): record the everystate screening for #2838 | 2026-12-23 | +17 / -1 | 2 | 62.0 |
 | [#2504](https://github.com/erkamyaman/rust-anything/pull/2504) | fix(risks): detect TS regex literals after arrows and array openers | 2026-12-16 | +3 / -1 | 1 | 59.6 |
-| [#2423](https://github.com/erkamyaman/rust-anything/pull/2423) | test: register gate_junit suite in contributor guide and test areas | 2026-12-16 | +3 / -1 | 2 | 56.0 |
+| [#2423](https://github.com/erkamyaman/rust-anything/pull/2423) | test: register gate_junit suite in contributor guide and test areas | 2026-12-16 | +3 / -1 | 2 | 56.1 |
 
 ## Bindles/bufferx
 
@@ -287,9 +297,33 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#46](https://github.com/Bindles/bufferx/pull/46) | T032: fit Drive lanes at 1040x720 | 2026-12-17 | +91 / -42 | 8 | 54.2 |
 | [#3](https://github.com/Bindles/bufferx/pull/3) | T142: survey Freebuff upstream repo and record build steps | 2026-12-15 | +74 / -35 | 8 | 53.0 |
 
+## jpechaves/steam_api
+
+17 merged. 4 stars.
+
+| PR | Title | Merged | +/- | Files | Score |
+|---:|---|---|---:|---:|---:|
+| [#205](https://github.com/jpechaves/steam_api/pull/205) | fix(bin): harden CLI parsing and setup pinning | 2026-12-16 | +315 / -32 | 9 | 64.6 |
+| [#211](https://github.com/jpechaves/steam_api/pull/211) | docs(model): expose Model.fields and keep the manual in sync | 2026-12-17 | +367 / -11 | 6 | 64.2 |
+| [#273](https://github.com/jpechaves/steam_api/pull/273) | Validate param min/max, reject empty steamids and empty filters | 2026-12-25 | +120 / -33 | 10 | 63.9 |
+| [#206](https://github.com/jpechaves/steam_api/pull/206) | fix(errors): map 504 and 451 and retry gateway timeouts | 2026-12-17 | +43 / -18 | 9 | 60.9 |
+| [#196](https://github.com/jpechaves/steam_api/pull/196) | Add frozen_string_literal to every lib file | 2026-12-14 | +72 / -0 | 35 | 59.8 |
+| [#204](https://github.com/jpechaves/steam_api/pull/204) | fix(release): fail when a git capture command fails | 2026-12-17 | +94 / -7 | 3 | 59.2 |
+| [#208](https://github.com/jpechaves/steam_api/pull/208) | fix(models): harden store search and DLC unwrap against malformed payloads | 2026-12-17 | +55 / -3 | 4 | 56.6 |
+| [#274](https://github.com/jpechaves/steam_api/pull/274) | Return deeply frozen strings and lists from models and endpoints | 2026-12-25 | +38 / -7 | 8 | 55.5 |
+| [#207](https://github.com/jpechaves/steam_api/pull/207) | fix(response): accept bodies parsed by Faraday JSON middleware | 2026-12-17 | +38 / -2 | 5 | 55.1 |
+| [#199](https://github.com/jpechaves/steam_api/pull/199) | Skip git updates during a release dry run | 2026-12-14 | +37 / -7 | 3 | 54.1 |
+| [#197](https://github.com/jpechaves/steam_api/pull/197) | Fix gemspec description, duplicate metadata and push host | 2026-12-15 | +13 / -4 | 4 | 52.1 |
+| [#198](https://github.com/jpechaves/steam_api/pull/198) | Reject untracked files before releasing the gem | 2026-12-10 | +44 / -6 | 2 | 51.9 |
+| [#203](https://github.com/jpechaves/steam_api/pull/203) | fix(errors): keep ApiError messages encoding-safe and bounded | 2026-12-16 | +27 / -4 | 3 | 46.1 |
+| [#202](https://github.com/jpechaves/steam_api/pull/202) | fix(config): redact the API token in Configuration#to_h | 2026-12-16 | +27 / -1 | 3 | 45.5 |
+| [#210](https://github.com/jpechaves/steam_api/pull/210) | chore: add repo hygiene config and Rake tasks | 2026-12-16 | +39 / -4 | 8 | 45.3 |
+| [#272](https://github.com/jpechaves/steam_api/pull/272) | Bound Model#pretty_print to match Model#inspect | 2026-12-23 | +23 / -0 | 3 | 44.3 |
+| [#209](https://github.com/jpechaves/steam_api/pull/209) | docs: repair contributor orientation and CoC contact | 2026-12-16 | +9 / -5 | 2 | 32.8 |
+
 ## BaaRai/ARTEX
 
-10 merged. 52020 stars.
+10 merged. 52757 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -304,31 +338,9 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#1496](https://github.com/BaaRai/ARTEX/pull/1496) | fix(scope): promote legacy host cidr row on operator approval | 2026-12-14 | +85 / -0 | 2 | 76.1 |
 | [#1493](https://github.com/BaaRai/ARTEX/pull/1493) | sandbox: do not report a call's own context ending as a runner outage | 2026-12-14 | +27 / -5 | 3 | 71.2 |
 
-## jpechaves/steam_api
-
-15 merged. 4 stars.
-
-| PR | Title | Merged | +/- | Files | Score |
-|---:|---|---|---:|---:|---:|
-| [#205](https://github.com/jpechaves/steam_api/pull/205) | fix(bin): harden CLI parsing and setup pinning | 2026-12-16 | +315 / -32 | 9 | 64.6 |
-| [#211](https://github.com/jpechaves/steam_api/pull/211) | docs(model): expose Model.fields and keep the manual in sync | 2026-12-17 | +367 / -11 | 6 | 64.2 |
-| [#206](https://github.com/jpechaves/steam_api/pull/206) | fix(errors): map 504 and 451 and retry gateway timeouts | 2026-12-17 | +43 / -18 | 9 | 60.9 |
-| [#196](https://github.com/jpechaves/steam_api/pull/196) | Add frozen_string_literal to every lib file | 2026-12-14 | +72 / -0 | 35 | 59.8 |
-| [#204](https://github.com/jpechaves/steam_api/pull/204) | fix(release): fail when a git capture command fails | 2026-12-17 | +94 / -7 | 3 | 59.2 |
-| [#208](https://github.com/jpechaves/steam_api/pull/208) | fix(models): harden store search and DLC unwrap against malformed payloads | 2026-12-17 | +55 / -3 | 4 | 56.6 |
-| [#207](https://github.com/jpechaves/steam_api/pull/207) | fix(response): accept bodies parsed by Faraday JSON middleware | 2026-12-17 | +38 / -2 | 5 | 55.1 |
-| [#199](https://github.com/jpechaves/steam_api/pull/199) | Skip git updates during a release dry run | 2026-12-14 | +37 / -7 | 3 | 54.1 |
-| [#197](https://github.com/jpechaves/steam_api/pull/197) | Fix gemspec description, duplicate metadata and push host | 2026-12-15 | +13 / -4 | 4 | 52.1 |
-| [#198](https://github.com/jpechaves/steam_api/pull/198) | Reject untracked files before releasing the gem | 2026-12-10 | +44 / -6 | 2 | 51.9 |
-| [#203](https://github.com/jpechaves/steam_api/pull/203) | fix(errors): keep ApiError messages encoding-safe and bounded | 2026-12-16 | +27 / -4 | 3 | 46.1 |
-| [#202](https://github.com/jpechaves/steam_api/pull/202) | fix(config): redact the API token in Configuration#to_h | 2026-12-16 | +27 / -1 | 3 | 45.5 |
-| [#210](https://github.com/jpechaves/steam_api/pull/210) | chore: add repo hygiene config and Rake tasks | 2026-12-16 | +39 / -4 | 8 | 45.3 |
-| [#272](https://github.com/jpechaves/steam_api/pull/272) | Bound Model#pretty_print to match Model#inspect | 2026-12-23 | +23 / -0 | 3 | 44.3 |
-| [#209](https://github.com/jpechaves/steam_api/pull/209) | docs: repair contributor orientation and CoC contact | 2026-12-16 | +9 / -5 | 2 | 32.8 |
-
 ## rails/rails
 
-7 merged. 59221 stars.
+7 merged. 59223 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -342,7 +354,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## zed-industries/gpui
 
-2 merged. 8794 stars.
+2 merged. 8854 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -351,12 +363,12 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3892 stars.
+3 merged. 3904 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
 | [#205](https://github.com/laravel/rust/pull/205) | Keep job tests in a file Cargo runs | 2026-12-12 | +10 / -1 | 1 | 52.4 |
-| [#208](https://github.com/laravel/rust/pull/208) | Call the sibling handler in the writing skill's action example | 2026-12-12 | +1 / -1 | 1 | 43.7 |
+| [#208](https://github.com/laravel/rust/pull/208) | Call the sibling handler in the writing skill's action example | 2026-12-12 | +1 / -1 | 1 | 43.8 |
 | [#206](https://github.com/laravel/rust/pull/206) | Drop the unused prelude import from the writing skill's action example | 2026-12-12 | +0 / -1 | 1 | 41.2 |
 
 ## crossterm-rs/crossterm
@@ -379,7 +391,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## gitbutlerapp/gitbutler
 
-1 merged. 22145 stars.
+1 merged. 22151 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -395,7 +407,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## sharkdp/bat
 
-1 merged. 61875 stars.
+1 merged. 61890 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -419,7 +431,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rust-itertools/itertools
 
-1 merged. 3197 stars.
+1 merged. 3198 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
