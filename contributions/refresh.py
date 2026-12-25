@@ -16,22 +16,28 @@ it. A reverted merge scores 0, so the total only counts work that is still
 there.
 
 Usage
-  python3 refresh.py              # cached, fetches only new things
-  python3 refresh.py --refresh    # ignore the cache
+  python3 refresh.py              # fetch fresh from GitHub and rebuild
+  python3 refresh.py --refresh    # same (kept for old scripts)
   python3 refresh.py --jobs 16    # parallel requests (default 8)
   python3 refresh.py --user you   # track another GitHub login
   python3 refresh.py --config path/to/config.json
   GITHUB_TOKEN=... python3 refresh.py
+
+Every run fetches fresh from GitHub. The local cache is only a record now, so
+an old cache can never leave stale data or stale marks on the page. A merged
+or closed pull request never stays in the open list: the open list comes from
+one fresh GraphQL query, sent at the start of every run.
 
 Set the author in config.json, pass --user, or pass --config to read another
 file. A config file holds the author, the score weights, the
 per-pull-request kind overrides, closed pull request reason overrides, and
 notification settings.
 
-Without a token GitHub allows 60 requests an hour. Requests run in parallel,
-so a cold run costs about one round trip per batch. A total failure stops the
-run. A partial read keeps the last good rows, marks the lists incomplete, and
-exits non-zero so the gap stays visible.
+GITHUB_TOKEN is required for the open pull request check: the Waiting on you
+queue, review decisions, comments, and failing checks. Without a token that
+check fails and no file is changed. Requests run in parallel. A total failure
+stops the run. A partial read keeps the last good rows, marks the lists
+incomplete, and exits non-zero so the gap stays visible.
 """
 
 import argparse
@@ -42,6 +48,7 @@ import os
 import re
 import smtplib
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -106,6 +113,41 @@ SYNC = {
 ATTENTION_ORDER = {"comment": 0, "review_requested": 1, "reverted": 2, "open_pr": 3,
                    "incomplete": 4}
 NOTIFICATION_TYPES = ("comment", "review_requested", "open_pr", "reverted", "incomplete")
+
+# Waiting on you queue: one row per open pull request, newest first.
+WAITING_ORDER = {"comment": 0, "changes_requested": 1, "check_failed": 2, "stale": 3}
+STALE_DAYS = 7
+GRAPHQL_URL = "https://api.github.com/graphql"
+OPEN_PRS_QUERY = """
+query($login: String!, $cursor: String) {
+  user(login: $login) {
+    pullRequests(states: OPEN, first: 100, after: $cursor,
+                 orderBy: {field: UPDATED_AT, direction: DESC}) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        number title url state isDraft createdAt updatedAt
+        repository { nameWithOwner }
+        headRefOid
+        reviewDecision
+        comments(last: 50) { totalCount nodes { author { __typename login } body createdAt url } }
+        reviews(last: 30) { totalCount nodes { author { __typename login } state submittedAt body } }
+        commits(last: 1) { nodes { commit { committedDate } } }
+        reviewThreads(first: 50) { totalCount nodes { isResolved isOutdated
+          comments(first: 20) { nodes { author { __typename login } body createdAt url } } } }
+        statusCheckRollup { state contexts(first: 100) { nodes {
+          __typename
+          ... on CheckRun { name status conclusion detailsUrl completedAt }
+          ... on StatusContext { context state targetUrl }
+        } } }
+      }
+    }
+  }
+}
+"""
+BOT_NOISE = ("no actionable", "all committers have signed", "all contributors have signed",
+             "review complete", "reviews paused", "codex review summary", "0 issues found",
+             "analysis chain", "verified in ")
 
 # Why a closed pull request did not merge, and what to do next.
 CLOSED_REASONS = {
@@ -198,7 +240,7 @@ class ConfigError(ValueError):
 def load_config(path, required=False):
     """Read config.json. A missing default is fine; a broken or explicit missing file is not."""
     try:
-        raw = json.loads(path.read_text())
+        raw = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         if required:
             raise ConfigError(f"Could not read {path}: file not found.")
@@ -382,12 +424,12 @@ class Merged(Result):
     notes: list = field(default_factory=list)
 
 
-def api(url, refresh=False):
-    """GET one URL as JSON, cached on disk."""
+def api(url, refresh=True):
+    """GET one URL as JSON. Fresh by default; the cache file is only a record."""
     key = hashlib.sha1(url.encode()).hexdigest() + ".json"
     path = CACHE / key
     if path.exists() and not refresh:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     if _remaining[0] == 0:
         raise RuntimeError("rate limit reached")
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "merge-tracker"}
@@ -407,7 +449,7 @@ def api(url, refresh=False):
         time.sleep(0.1)
     CACHE.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data))
+    tmp.write_text(json.dumps(data), encoding="utf-8")
     os.replace(tmp, path)  # atomic, so a killed run cannot leave half a file
     return data
 
@@ -543,7 +585,7 @@ DETAIL_FIELDS = ("additions", "deletions", "files", "commits", "review_comments"
                  "pull_review_comments", "merge_commit")
 
 
-def collect_merged(refresh=False, warn=None, jobs=None, previous=None):
+def collect_merged(refresh=True, warn=None, jobs=None, previous=None):
     """Every merged PR by AUTHOR, newest first, with details and scores.
 
     previous maps (repo, number) to the last good row. It fills the details of
@@ -614,7 +656,7 @@ def collect_merged(refresh=False, warn=None, jobs=None, previous=None):
     return Merged(rows=rows, total=found.total, pages=found.pages, repos=repos, notes=notes)
 
 
-def collect_closed(refresh=False, warn=None):
+def collect_closed(refresh=True, warn=None):
     """Every closed, unmerged PR by AUTHOR, newest close first."""
     found = search(f"author:{AUTHOR}+is:pr+is:unmerged+is:closed", refresh, warn)
     rows = []
@@ -643,7 +685,8 @@ def get_all(url, refresh=False):
 def is_bot_user(user):
     login = ((user or {}).get("login") or "").lower()
     return ((user or {}).get("type") == "Bot" or login.endswith("[bot]")
-            or login in {"coderabbitai", "github-actions", "dependabot", "stale", "codecov"})
+            or login in {"coderabbitai", "github-actions", "dependabot", "stale", "codecov",
+                         "claassistant"})
 
 
 def is_bot_comment(comment):
@@ -806,7 +849,7 @@ def classify_closed(row, comments=None, reviews=None, events=None, author=None):
     return closed_reason("unclear", closer, False, detail, "", pr_url, pr_url)
 
 
-def collect_closed_details(rows, refresh=False, warn=None, jobs=None, previous=None):
+def collect_closed_details(rows, refresh=True, warn=None, jobs=None, previous=None):
     """Add a reason and next step to each closed pull request.
 
     Returns (complete, threads). threads maps (repo, number) to the issue
@@ -921,112 +964,382 @@ def asks_question(body):
     return bool(QUESTION_OPENER.match(text))
 
 
-def comment_attention(repo, number, pr_url, author, comments):
-    """One attention item when a comment needs the author's reply.
+def _stamp(value):
+    return parse_time(value) if value else None
 
-    Your own issue and review comments clear earlier comments. Short thanks or
-    LGTM replies are ignored unless they mention you or ask a question. A
-    waiting comment that mentions you or asks a question stays flagged even if
-    a later short thanks follows.
+
+def _stamp_or_epoch(value):
+    return _stamp(value) or datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def _login(node):
+    return (((node or {}).get("author") or {}).get("login") or "").strip()
+
+
+def _is_bot_author(author):
+    author = author or {}
+    return (author.get("__typename") == "Bot"
+            or is_bot_user({"login": author.get("login") or "",
+                            "type": "Bot" if author.get("__typename") == "Bot" else "User"}))
+
+
+def bot_needs_reply(author, body):
+    """True when a bot comment asks the author for something.
+
+    Bot summaries, progress notes, and auto-replies are ignored unless they
+    mention the author, ask a question, or ask for a signature.
     """
-    def login_of(comment):
-        return ((comment.get("user") or {}).get("login") or "")
+    text = clean_text(body, limit=0)
+    low = text.lower()
+    if not low or any(noise in low for noise in BOT_NOISE):
+        return False
+    if mentions_author(text, author) or asks_question(body):
+        return True
+    return any(phrase in low for phrase in ("please sign", "haven't signed",
+                                            "have not signed", "action required"))
 
-    def is_bot(comment):
-        user = comment.get("user") or {}
-        login = user.get("login") or ""
-        return not login or user.get("type") == "Bot" or login.lower().endswith("[bot]")
 
-    ordered = sorted((c for c in comments if c.get("created_at")),
-                     key=lambda c: c["created_at"])
-    mine = [c for c in ordered if login_of(c).lower() == author.lower()]
-    last_mine = mine[-1]["created_at"] if mine else ""
-    waiting = [c for c in ordered
-               if not is_bot(c) and login_of(c).lower() != author.lower()
-               and c["created_at"] > last_mine]
-    if not waiting:
+def short_check(name, limit=44):
+    """A check name short enough for one queue row."""
+    text = " ".join(str(name or "").split())
+    if "(" in text:
+        head = text.split("(", 1)[0].strip()
+        if head:
+            text = head
+    if len(text) > limit:
+        text = text[:limit - 1].rstrip() + "…"
+    return text or "check"
+
+
+def comment_signal(comment, author, pr_url):
+    """One waiting signal from a comment, or None when it needs no answer."""
+    who = comment.get("author") or {}
+    login = (who.get("login") or "").strip()
+    when = comment.get("createdAt")
+    body = comment.get("body") or ""
+    if not login or login.lower() == author.lower() or not when:
         return None
-    important = [c for c in waiting
-                 if mentions_author(c.get("body"), author) or asks_question(c.get("body"))]
-    if important:
-        last = important[-1]
-    else:
-        last = waiting[-1]
-        if short_ack(last.get("body")):
+    if _is_bot_author(who):
+        if not bot_needs_reply(author, body):
             return None
-
-    body = " ".join((last.get("body") or "").split())
-    excerpt = body[:137] + "..." if len(body) > 140 else body
-    login = login_of(last)
-    detail = f"@{login} commented on {repo}#{number}"
-    detail += f': "{excerpt}"' if excerpt else "."
+    elif short_ack(body) or not plain_comment(body):
+        return None
     return {
-        "id": f"comment:{repo}#{number}:{last.get('id', last['created_at'])}",
         "kind": "comment",
-        "title": "Comment needs a review",
-        "detail": detail,
-        "repo": repo,
-        "number": number,
-        "author": login,
-        "created_at": last["created_at"],
-        "url": last.get("html_url") or pr_url,
+        "when": when,
+        "login": login,
+        "body": body,
+        "excerpt": clean_text(body, limit=160),
+        "url": comment.get("url") or pr_url,
     }
 
 
-def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None, closed_comments=None):
-    """Open pull requests, review requests, and comments that wait for a reply.
+def failing_checks(pr, updated_at, pr_url):
+    """Failed check runs and commit statuses on the pull request's head commit."""
+    rollup = pr.get("statusCheckRollup") or {}
+    found = {}
+    for check in ((rollup.get("contexts") or {}).get("nodes") or []):
+        if not isinstance(check, dict):
+            continue
+        if check.get("__typename") == "StatusContext":
+            if (check.get("state") or "").upper() not in ("FAILURE", "ERROR"):
+                continue
+            name = short_check(check.get("context"))
+            when = updated_at
+            link = check.get("targetUrl") or pr_url
+        else:
+            if (check.get("conclusion") or "").upper() not in (
+                    "FAILURE", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"):
+                continue
+            name = short_check(check.get("name"))
+            when = check.get("completedAt") or updated_at
+            link = check.get("detailsUrl") or pr_url
+        key = name.lower()
+        if key not in found or _stamp_or_epoch(when) > _stamp_or_epoch(found[key]["when"]):
+            found[key] = {"name": name, "when": when, "url": link}
+    return sorted(found.values(), key=lambda item: _stamp_or_epoch(item["when"]), reverse=True)
 
-    Returns (items, complete). A failed lookup warns, marks complete False, and
-    does not stop the core data refresh. Bots and the author's own comments are
-    ignored.
+
+def waiting_for_pr(pr, author, now):
+    """Build the queue row, comment alert, open alert, and stale mark for one PR.
+
+    Returns (waiting, comment_alert, open_alert, stale). Only open pull requests
+    count, so a merged or closed pull request can never stay in the queue. An
+    answer by the author after a comment, review, or change request clears it.
+    A stale open pull request shows when it has no newer item that needs action.
     """
-    warn = warn or (lambda message: None)
-    jobs = max(1, jobs or JOBS)
-    items, seen, complete = [], set(), True
+    if not isinstance(pr, dict):
+        return None, None, None, None
+    repo = ((pr.get("repository") or {}).get("nameWithOwner") or "").strip()
+    number = pr.get("number")
+    state = (pr.get("state") or "OPEN").upper()
+    if not repo or number is None or state != "OPEN" or pr.get("merged"):
+        return None, None, None, None
+    title = pr.get("title") or ""
+    url = pr.get("url") or f"https://github.com/{repo}/pull/{number}"
+    created_at = pr.get("createdAt") or ""
+    updated_at = pr.get("updatedAt") or created_at
+    comments = ((pr.get("comments") or {}).get("nodes") or [])
+    reviews = ((pr.get("reviews") or {}).get("nodes") or [])
+    threads = ((pr.get("reviewThreads") or {}).get("nodes") or [])
 
-    def add(item):
-        if item["id"] not in seen:
-            seen.add(item["id"])
-            items.append(item)
+    mine = []
+    for commit in ((pr.get("commits") or {}).get("nodes") or []):
+        stamp = (commit.get("commit") or {}).get("committedDate")
+        if stamp:
+            mine.append(_stamp_or_epoch(stamp))
+    for comment in comments:
+        if _login(comment).lower() == author.lower() and comment.get("createdAt"):
+            mine.append(_stamp_or_epoch(comment.get("createdAt")))
+    for review in reviews:
+        if _login(review).lower() == author.lower() and review.get("submittedAt"):
+            mine.append(_stamp_or_epoch(review.get("submittedAt")))
+    for thread in threads:
+        for comment in ((thread.get("comments") or {}).get("nodes") or []):
+            if _login(comment).lower() == author.lower() and comment.get("createdAt"):
+                mine.append(_stamp_or_epoch(comment.get("createdAt")))
+    last_mine = max(mine) if mine else _stamp_or_epoch("")
 
-    def search_rows(query, label):
-        nonlocal complete
-        found = search(query, refresh, warn)
-        if found.total is None:
-            complete = False
-            return []
-        if len(found.rows) < min(found.total, MAX_SEARCH_RESULTS):
-            warn(f"{label}: read {len(found.rows)} of {found.total}")
-            complete = False
-        if found.total > MAX_SEARCH_RESULTS:
-            warn(f"{label}: GitHub returns only the first {MAX_SEARCH_RESULTS} results")
-            complete = False
-        return found.rows
+    signals = []
+    for comment in comments:
+        signal = comment_signal(comment, author, url)
+        if signal and _stamp_or_epoch(signal["when"]) > last_mine:
+            signals.append(signal)
+    for thread in threads:
+        if not isinstance(thread, dict) or thread.get("isResolved") or thread.get("isOutdated"):
+            continue
+        latest = None
+        for comment in ((thread.get("comments") or {}).get("nodes") or []):
+            signal = comment_signal(comment, author, url)
+            if not signal or _stamp_or_epoch(signal["when"]) <= last_mine:
+                continue
+            if latest is None or _stamp_or_epoch(signal["when"]) > _stamp_or_epoch(latest["when"]):
+                latest = signal
+        if latest:
+            signals.append(latest)
 
-    open_rows = search_rows(f"author:{AUTHOR}+is:pr+is:open", "open pull requests")
-    for item in open_rows:
-        row = base_row(item)
-        opened = (row.get("created_at") or "")[:10]
-        detail = f"{row['repo']}#{row['number']} is open and waits for review"
-        detail += f" (opened {opened})." if opened else "."
-        add({
-            "id": f"open:{row['repo']}#{row['number']}",
-            "kind": "open_pr",
-            "title": "Open pull request",
-            "detail": detail,
-            "repo": row["repo"],
-            "number": row["number"],
-            "created_at": row["created_at"],
-            "url": row["url"],
+    decisions = {}
+    for review in reviews:
+        login = _login(review)
+        decision = (review.get("state") or "").upper()
+        when = review.get("submittedAt")
+        if (not login or login.lower() == author.lower() or not when
+                or decision not in ("CHANGES_REQUESTED", "APPROVED", "DISMISSED")):
+            continue
+        old = decisions.get(login.lower())
+        if old is None or _stamp_or_epoch(when) > _stamp_or_epoch(old["when"]):
+            decisions[login.lower()] = {"login": login, "decision": decision,
+                                        "when": when, "body": review.get("body") or ""}
+    for item in decisions.values():
+        if item["decision"] == "CHANGES_REQUESTED" and _stamp_or_epoch(item["when"]) > last_mine:
+            signals.append({"kind": "changes_requested", "when": item["when"],
+                            "login": item["login"], "body": item["body"],
+                            "excerpt": clean_text(item["body"], limit=160)
+                                       or "Changes requested.",
+                            "url": url})
+
+    failed = failing_checks(pr, updated_at, url)
+    if failed:
+        names = [check["name"] for check in failed]
+        action = (f"Fix failing check: {names[0]}" if len(names) == 1
+                  else f"Fix {len(names)} failing checks")
+        shown = ", ".join(names[:3]) + (f" +{len(names) - 3} more" if len(names) > 3 else "")
+        signals.append({"kind": "check_failed", "when": failed[0]["when"],
+                        "login": "", "body": "", "excerpt": shown,
+                        "url": url, "detail_url": failed[0]["url"],
+                        "action": action, "waiting_on": "CI"})
+
+    updated = _stamp(updated_at)
+    days = round(max(0.0, (now - updated).total_seconds() / 86400), 1) if updated else 0.0
+    is_stale = days >= STALE_DAYS
+    if not signals and is_stale:
+        draft = bool(pr.get("isDraft"))
+        signals.append({
+            "kind": "stale", "when": updated_at, "login": "", "body": "",
+            "excerpt": (f"Draft, no activity for {int(round(days))} days." if draft
+                        else f"No activity for {int(round(days))} days."),
+            "url": url,
+            "action": ("Update or close this draft" if draft
+                       else "Nudge reviewer or update the PR"),
+            "waiting_on": "Maintainer review",
         })
 
-    for item in search_rows(f"review-requested:{AUTHOR}+is:pr+is:open", "review requests"):
+    comment_alert = None
+    comment_signals = [signal for signal in signals if signal["kind"] == "comment"]
+    if comment_signals:
+        top_comment = max(comment_signals, key=lambda signal: _stamp_or_epoch(signal["when"]))
+        excerpt = top_comment["excerpt"]
+        detail = f"@{top_comment['login']} commented on {repo}#{number}"
+        detail += f': "{excerpt}"' if excerpt else "."
+        comment_alert = {
+            "id": (f"comment:{repo}#{number}:{top_comment['login']}:"
+                   f"{top_comment['when']}"),
+            "kind": "comment",
+            "title": "Comment needs a review",
+            "detail": detail,
+            "repo": repo,
+            "number": number,
+            "author": top_comment["login"],
+            "created_at": top_comment["when"],
+            "url": top_comment["url"],
+        }
+
+    waiting = None
+    if signals:
+        top = sorted(signals, key=lambda signal: (
+            WAITING_ORDER.get(signal["kind"], 9),
+            -_stamp_or_epoch(signal["when"]).timestamp()))[0]
+        kind = top["kind"]
+        if kind == "comment":
+            action = f"Reply to @{top['login']}"
+            waiting_on = f"@{top['login']}"
+        elif kind == "changes_requested":
+            action = f"Address changes from @{top['login']}"
+            waiting_on = f"@{top['login']}"
+        else:
+            action = top["action"]
+            waiting_on = top["waiting_on"]
+        waiting = {
+            "id": f"wait:{repo}#{number}",
+            "kind": kind,
+            "repo": repo,
+            "number": number,
+            "title": title,
+            "url": top["url"] or url,
+            "waiting_on": waiting_on,
+            "action": action,
+            "detail": top["excerpt"],
+            "created_at": top["when"],
+            "updated_at": updated_at,
+            "stale": is_stale,
+        }
+        if top.get("detail_url"):
+            waiting["detail_url"] = top["detail_url"]
+        if is_stale:
+            waiting["days_inactive"] = days
+
+    opened = created_at[:10]
+    open_alert = {
+        "id": f"open:{repo}#{number}",
+        "kind": "open_pr",
+        "title": "Open pull request",
+        "detail": f"{repo}#{number} is open and waits for review"
+                  + (f" (opened {opened})." if opened else "."),
+        "repo": repo,
+        "number": number,
+        "created_at": created_at,
+        "updated_at": updated_at,
+        "url": url,
+    }
+    stale_item = None
+    if is_stale:
+        who = (waiting or {}).get("waiting_on", "Maintainer review")
+        open_alert.update({"stale": True, "days_inactive": days, "waiting_on": who})
+        stale_item = {
+            "kind": "pr", "repo": repo, "number": number, "title": title, "url": url,
+            "days_inactive": days, "waiting_on": who,
+            "reason": f"no activity for {int(round(days))} days",
+        }
+    return waiting, comment_alert, open_alert, stale_item
+
+
+def graphql(query, variables=None, attempts=3):
+    """POST one GraphQL query. Retry a short server error."""
+    if not TOKEN:
+        raise RuntimeError("GITHUB_TOKEN is not set")
+    body = json.dumps({"query": query, "variables": variables or {}}).encode("utf-8")
+    headers = {"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json",
+               "Accept": "application/json", "User-Agent": "merge-tracker"}
+    last = None
+    for attempt in range(attempts):
+        request = urllib.request.Request(GRAPHQL_URL, data=body, method="POST", headers=headers)
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                data = json.load(response)
+        except urllib.error.HTTPError as error:
+            detail = error.read().decode("utf-8", errors="ignore")
+            if error.code in (502, 503, 504) and attempt + 1 < attempts:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            if error.code in (403, 429) and "rate limit" in detail.lower():
+                raise RuntimeError("rate limit reached") from error
+            raise RuntimeError(f"GitHub GraphQL error {error.code}: {detail[:160]}") from error
+        except (urllib.error.URLError, TimeoutError) as error:
+            last = error
+            if attempt + 1 < attempts:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise RuntimeError(f"GitHub GraphQL error: {error}") from error
+        errors = data.get("errors") or []
+        if errors:
+            messages = [str(item.get("message") if isinstance(item, dict) else item)
+                        for item in errors]
+            raise RuntimeError("GitHub GraphQL error: " + "; ".join(messages[:3]))
+        return data.get("data") or {}
+    raise RuntimeError(f"GitHub GraphQL error: {last}")
+
+
+def fetch_open_prs(warn=None):
+    """Every open pull request by AUTHOR, fresh from GitHub. Returns (nodes, total, complete)."""
+    warn = warn or (lambda message: None)
+    if not TOKEN:
+        warn("open pull requests: set GITHUB_TOKEN to check reviews, comments, and checks")
+        return [], 0, False
+    nodes, total, cursor, pages = [], None, None, 0
+    try:
+        while True:
+            data = graphql(OPEN_PRS_QUERY, {"login": AUTHOR, "cursor": cursor})
+            user = data.get("user")
+            if not user:
+                raise RuntimeError(f"GitHub user not found: {AUTHOR}")
+            found = user.get("pullRequests") or {}
+            total = found.get("totalCount")
+            nodes += [node for node in (found.get("nodes") or []) if isinstance(node, dict)]
+            pages += 1
+            page = found.get("pageInfo") or {}
+            if not page.get("hasNextPage") or not page.get("endCursor") or pages >= 10:
+                break
+            cursor = page.get("endCursor")
+    except Exception as error:
+        warn(f"open pull requests: {error}")
+        return [], 0, False
+    seen, unique = set(), []
+    for node in nodes:
+        repo = (node.get("repository") or {}).get("nameWithOwner") or ""
+        if not repo or node.get("number") is None:
+            continue
+        if (node.get("state") or "OPEN").upper() != "OPEN" or node.get("merged"):
+            continue
+        key = (repo.lower(), node.get("number"))
+        if key not in seen:
+            seen.add(key)
+            unique.append(node)
+    complete = total is not None and len(unique) == total
+    if not complete:
+        warn(f"open pull requests: read {len(unique)} of {total if total is not None else '?'}")
+    return unique, total if total is not None else 0, complete
+
+
+def collect_review_requests(refresh=True, warn=None):
+    """Pull requests that ask for AUTHOR's review. Returns (items, complete)."""
+    warn = warn or (lambda message: None)
+    found = search(f"review-requested:{AUTHOR}+is:pr+is:open", refresh, warn)
+    if found.total is None:
+        return [], False
+    complete = len(found.rows) >= min(found.total, MAX_SEARCH_RESULTS)
+    if not complete:
+        warn(f"review requests: read {len(found.rows)} of {found.total}")
+    if found.total > MAX_SEARCH_RESULTS:
+        warn(f"review requests: GitHub returns only the first {MAX_SEARCH_RESULTS} results")
+        complete = False
+    items = []
+    for item in found.rows:
         row = base_row(item)
         opener = ((item.get("user") or {}).get("login") or "")
         detail = f"{row['repo']}#{row['number']} asks for your review."
         if opener:
             detail += f" Opened by @{opener}."
-        add({
+        items.append({
             "id": f"review:{row['repo']}#{row['number']}",
             "kind": "review_requested",
             "title": "Review requested",
@@ -1036,81 +1349,48 @@ def collect_attention(rows, closed_rows, refresh=False, warn=None, jobs=None, cl
             "created_at": row["created_at"],
             "url": row["url"],
         })
-
-    targets = {}
-
-    def add_target(row, status, check_reviews):
-        key = (row["repo"], row["number"])
-        review_count = row.get("pull_review_comments")
-        if review_count is None:
-            review_count = row.get("review_comments") or 0
-        target = targets.setdefault(key, {
-            "repo": row["repo"], "number": row["number"], "status": status,
-            "comments": row.get("comments") or 0,
-            "review_comments": review_count,
-            "url": row["url"], "check_reviews": False,
-        })
-        target["review_comments"] = max(target.get("review_comments") or 0, review_count)
-        if check_reviews:
-            target["check_reviews"] = True
-
-    for row in rows:
-        add_target(row, "merged", True)
-    for row in closed_rows:
-        add_target(row, "closed", True)
-    for item in open_rows:
-        add_target(base_row(item), "open", True)
-
-    checks = []
-    for target in targets.values():
-        if (target["comments"] > 0 or target["status"] == "open"
-                or (target["check_reviews"] and target["review_comments"] > 0)):
-            checks.append(target)
-
-    def check(target):
-        repo, number = target["repo"], target["number"]
-        comments, failures = [], []
-        reused = (target["status"] == "closed" and closed_comments is not None
-                  and (repo, number) in closed_comments)
-        if reused:
-            comments += closed_comments[(repo, number)]
-        elif target["comments"] > 0:
-            try:
-                comments += get_all(
-                    f"https://api.github.com/repos/{repo}/issues/{number}/comments", refresh)
-            except Exception as e:
-                failures.append(f"{repo}#{number} comments: {e}")
-        if target["check_reviews"]:
-            try:
-                comments += get_all(
-                    f"https://api.github.com/repos/{repo}/pulls/{number}/comments", refresh)
-            except Exception as e:
-                failures.append(f"{repo}#{number} review comments: {e}")
-        return comment_attention(repo, number, target["url"], AUTHOR, comments), failures
-
-    failures_all = []
-    if checks:
-        with ThreadPoolExecutor(max_workers=min(jobs, len(checks))) as pool:
-            for item, failures in pool.map(check, checks):
-                if item:
-                    add(item)
-                failures_all.extend(failures)
-    if failures_all:
-        complete = False
-        for failure in failures_all[:5]:
-            warn(f"attention: {failure}")
-        if len(failures_all) > 5:
-            warn(f"attention: {len(failures_all) - 5} more lookups failed")
     return items, complete
+
+
+def collect_open(refresh=True, warn=None):
+    """Open pull request checks: the Waiting on you queue and open PR alerts.
+
+    Returns (waiting, attention, stale, complete). One GraphQL query covers all
+    open pull requests, so the queue is fast and current. Attention keeps the
+    comment, review request, and open pull request kinds for the bell and
+    notifications, limited to open pull requests that are not merged.
+    """
+    warn = warn or (lambda message: None)
+    nodes, _, complete = fetch_open_prs(warn)
+    if not complete:
+        return [], [], [], False
+    now = datetime.now(timezone.utc)
+    waiting, comments, opens, stale = [], [], [], []
+    for pr in nodes:
+        row, comment, open_item, stale_item = waiting_for_pr(pr, AUTHOR, now)
+        if row:
+            waiting.append(row)
+        if comment:
+            comments.append(comment)
+        if open_item:
+            opens.append(open_item)
+        if stale_item:
+            stale.append(stale_item)
+    review_items, review_complete = collect_review_requests(refresh, warn)
+    waiting.sort(key=lambda item: (item.get("created_at") or "", item.get("repo") or ""),
+                 reverse=True)
+    stale.sort(key=lambda item: item.get("days_inactive") or 0, reverse=True)
+    attention = comments + review_items + opens
+    return waiting, attention, stale, review_complete
 
 
 def fetch_clone(dest):
     """Fetch the clone's default branch into its local branch."""
     branch = subprocess.run(["git", "-C", str(dest), "symbolic-ref", "--short", "HEAD"],
-                            check=True, capture_output=True, text=True).stdout.strip()
+                            check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
     subprocess.run(["git", "-C", str(dest), "fetch", "--quiet", "--prune", "origin",
                     f"+refs/heads/{branch}:refs/heads/{branch}"],
-                   check=True, capture_output=True, text=True, timeout=300)
+                   check=True, capture_output=True, text=True, encoding="utf-8", timeout=300)
 
 
 def ensure_clone(repo, warn):
@@ -1127,7 +1407,7 @@ def ensure_clone(repo, warn):
     try:
         subprocess.run(["git", "clone", "--quiet", "--bare", "--filter=blob:none",
                         "--single-branch", f"https://github.com/{repo}.git", str(dest)],
-                       check=True, capture_output=True, text=True, timeout=300)
+                       check=True, capture_output=True, text=True, encoding="utf-8", timeout=300)
     except Exception as e:
         warn(f"{repo}: clone failed: {e}")
         return None, False
@@ -1137,10 +1417,10 @@ def ensure_clone(repo, warn):
 def revert_commits(repo_dir):
     """Commits on the default branch whose message mentions a revert."""
     branch = subprocess.run(["git", "-C", str(repo_dir), "symbolic-ref", "--short", "HEAD"],
-                            check=True, capture_output=True, text=True).stdout.strip()
+                            check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
     out = subprocess.run(["git", "-C", str(repo_dir), "log", "--format=%H%x1f%cI%x1f%B%x1e",
                           "--regexp-ignore-case", "--grep=Revert", "--grep=Reapply", branch],
-                         check=True, capture_output=True, text=True).stdout
+                         check=True, capture_output=True, text=True, encoding="utf-8").stdout
     for record in out.split("\x1e"):
         parts = record.strip().split("\x1f")
         if len(parts) >= 3:
@@ -1247,7 +1527,7 @@ def ranked(groups):
 def previous():
     """The last good database, or {} when there is none yet."""
     try:
-        return json.loads((HERE / "merges.json").read_text())
+        return json.loads((HERE / "merges.json").read_text(encoding="utf-8"))
     except Exception:
         return {}
 
@@ -1275,7 +1555,8 @@ def notification_muted(item):
 
 
 def build_doc(merged, closed, reverts_complete=True, attention=None,
-              attention_complete=True, closed_reasons_complete=True):
+              attention_complete=True, closed_reasons_complete=True,
+              waiting=None, waiting_complete=True, stale=None):
     rows = merged.rows
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     totals = {
@@ -1364,12 +1645,29 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
             "detail": "Some closed pull request details did not load. Run the refresh again.",
             "created_at": generated,
         })
+    if not waiting_complete:
+        add({
+            "id": "incomplete:waiting",
+            "kind": "incomplete",
+            "title": "Waiting-on-you check incomplete",
+            "detail": "The open pull request review, comment, or check read did not "
+                      "finish. Run the refresh again.",
+            "created_at": generated,
+        })
     attention_items = [item for item in attention_items if not notification_muted(item)]
     attention_items.sort(key=lambda item: item.get("created_at") or "", reverse=True)
     attention_items.sort(key=lambda item: ATTENTION_ORDER.get(item.get("kind"), 9))
     totals["attention"] = len(attention_items)
     totals["attention_complete"] = attention_complete
-    return {
+    waiting_items = [dict(item) for item in (waiting or [])]
+    waiting_items.sort(key=lambda item: (item.get("created_at") or "", item.get("repo") or ""),
+                       reverse=True)
+    totals["waiting"] = len(waiting_items)
+    totals["waiting_complete"] = waiting_complete
+    stale_items = [dict(item) for item in (stale or [])]
+    if stale_items:
+        totals["stale"] = len(stale_items)
+    doc = {
         "author": AUTHOR,
         "generated_at": generated,
         "weights": WEIGHTS,
@@ -1378,20 +1676,24 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
         "repos": merged.repos,
         "merges": rows,
         "closed": closed.rows,
+        "waiting": waiting_items,
         "attention": attention_items,
         "notification_settings": {
             "badge_open_prs": bool(NOTIFICATIONS.get("badge_open_prs", False)),
         },
         "sync": dict(SYNC),
     }
+    if stale_items:
+        doc["stale"] = stale_items
+    return doc
 
 
 def write_files(doc):
     text = json.dumps(doc, indent=2) + "\n"
-    (HERE / "merges.json").write_text(text)
+    (HERE / "merges.json").write_text(text, encoding="utf-8", newline="\n")
     site = HERE / "site" / "public"
     site.mkdir(parents=True, exist_ok=True)
-    (site / "data.json").write_text(text)
+    (site / "data.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def write_md(doc):
@@ -1423,6 +1725,18 @@ def write_md(doc):
         gaps.append("some closed pull request reasons were not read")
     if gaps:
         out += ["**Incomplete:** " + "; ".join(gaps) + ".", ""]
+
+    waiting = doc.get("waiting") or []
+    if waiting:
+        out += ["## Waiting on you", "",
+                f"{len(waiting)} item(s) need you today. Newest first.", ""]
+        for item in waiting:
+            line = (f"- **{item.get('repo')}#{item.get('number')}** {item.get('title', '')} — "
+                    f"{item.get('action', '')} (waiting on {item.get('waiting_on', '')})")
+            if item.get("url"):
+                line += f" [Open]({item['url']})"
+            out.append(line)
+        out.append("")
 
     attention = doc.get("attention") or []
     if attention:
@@ -1491,7 +1805,7 @@ def write_md(doc):
             out.append(f"| [#{r['number']}]({r['url']}) | {r['title'].replace('|', '/')} "
                        f"| [{mark['sha'][:8]}]({mark['url']}) | {(mark['date'] or '')[:10]} |")
 
-    (HERE / "MERGES.md").write_text("\n".join(out) + "\n")
+    (HERE / "MERGES.md").write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_badges(doc):
@@ -1543,8 +1857,8 @@ def write_badges(doc):
 '''
     site = HERE / "site" / "public"
     site.mkdir(parents=True, exist_ok=True)
-    (site / "badge.svg").write_text(badge)
-    (site / "card.svg").write_text(card)
+    (site / "badge.svg").write_text(badge, encoding="utf-8", newline="\n")
+    (site / "card.svg").write_text(card, encoding="utf-8", newline="\n")
 
 
 NOTIFY_STATE_FILE = "notify_state.json"
@@ -1554,7 +1868,7 @@ def load_notify_state():
     """Read saved notification state, or start a fresh one."""
     path = HERE / NOTIFY_STATE_FILE
     try:
-        raw = json.loads(path.read_text())
+        raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"initialized": False, "last_digest": "", "sent": []}
     if not isinstance(raw, dict):
@@ -1575,7 +1889,8 @@ def save_notify_state(state):
         "last_digest": state.get("last_digest") or "",
         "sent": sent[-2000:],
     }
-    (HERE / NOTIFY_STATE_FILE).write_text(json.dumps(payload, indent=2) + "\n")
+    (HERE / NOTIFY_STATE_FILE).write_text(json.dumps(payload, indent=2) + "\n",
+                                         encoding="utf-8", newline="\n")
 
 
 def notification_items(doc):
@@ -1761,8 +2076,14 @@ def send_notifications(doc, now=None, warn=None):
 
 def main():
     global AUTHOR
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     parser = argparse.ArgumentParser(description="Refresh the merge tracker.")
-    parser.add_argument("--refresh", action="store_true", help="ignore the cache")
+    parser.add_argument("--refresh", action="store_true",
+                        help="fetch fresh from GitHub (always on; kept for compatibility)")
     parser.add_argument("--jobs", type=int, default=JOBS,
                         help=f"parallel requests (default {JOBS})")
     parser.add_argument("--config", type=Path,
@@ -1796,14 +2117,14 @@ def main():
 
     started = time.time()
     past = previous()
-    merged = collect_merged(args.refresh, warn=print, jobs=args.jobs,
+    merged = collect_merged(True, warn=print, jobs=args.jobs,
                             previous=previous_rows(past))
     # A failed read must not replace the last good files with an empty set.
     if not merged.rows or merged.total is None:
         print("Nothing was read, so no output file was changed.")
         return 1
 
-    closed = collect_closed(args.refresh, warn=print)
+    closed = collect_closed(True, warn=print)
     old_closed, old_closed_total = previous_closed(past)
     if closed.total is None or len(closed.rows) < closed.total:
         if not old_closed:
@@ -1812,8 +2133,8 @@ def main():
         print(f"The closed list is short or missing; kept the last {len(old_closed)} rows.")
         closed = Result(old_closed, old_closed_total, closed.pages)
     old_closed_rows = {(r["repo"], r["number"]): r for r in old_closed}
-    closed_reasons_complete, closed_comments = collect_closed_details(
-        closed.rows, refresh=args.refresh, warn=print, jobs=args.jobs,
+    closed_reasons_complete, _ = collect_closed_details(
+        closed.rows, refresh=True, warn=print, jobs=args.jobs,
         previous=old_closed_rows)
 
     marks, reverts_complete = collect_reverts(merged.rows, warn=print, jobs=args.jobs)
@@ -1827,12 +2148,14 @@ def main():
         marks = {**old, **marks}
     apply_reverts(merged.rows, marks)
 
-    attention, attention_complete = collect_attention(
-        merged.rows, closed.rows, refresh=args.refresh, warn=print, jobs=args.jobs,
-        closed_comments=closed_comments)
+    waiting, attention, stale, open_complete = collect_open(True, warn=print)
+    if not open_complete:
+        print("The open pull request check did not finish, so no output file was changed.")
+        return 1
     doc = build_doc(merged, closed, reverts_complete, attention=attention,
-                    attention_complete=attention_complete,
-                    closed_reasons_complete=closed_reasons_complete)
+                    attention_complete=True,
+                    closed_reasons_complete=closed_reasons_complete,
+                    waiting=waiting, waiting_complete=True, stale=stale)
     write_files(doc)
     write_md(doc)
     write_badges(doc)
@@ -1845,7 +2168,8 @@ def main():
           f"{len(closed.rows)} closed without a merge (said {closed.total}), "
           f"{doc['totals']['reverted']} reverted later, {len(merged.repos)} repos, "
           f"{doc['totals']['lines']} lines, {doc['totals']['files']} files, "
-          f"{len(doc['attention'])} need attention, took {time.time() - started:.1f}s")
+          f"{len(doc['waiting'])} waiting on you, {len(doc['attention'])} notifications, "
+          f"took {time.time() - started:.1f}s")
     for repo, rs in ranked(by_repo(merged.rows)):
         print(f"  {repo:32s} {len(rs):2d} merges  total {round(sum(r['score'] for r in rs), 1):5}")
     if merged.notes:
@@ -1860,9 +2184,6 @@ def main():
               f"all details: {doc['totals']['details_complete']}, "
               f"closed: {len(closed.rows)} of {closed.total}, "
               f"reverts: {doc['totals']['reverts_complete']}")
-    if not attention_complete:
-        print("WARNING: one or more notification checks did not finish; "
-              "the attention list may be short.")
     if not closed_reasons_complete:
         print("WARNING: one or more closed pull request reason lookups did not finish; "
               "some reasons may be missing.")

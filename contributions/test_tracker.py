@@ -6,6 +6,7 @@ and never touch the cache or the real data.
 """
 
 import importlib.util
+import inspect
 import json
 import os
 import subprocess
@@ -225,12 +226,13 @@ def test_build_doc():
     assert totals["reverts_complete"] is True
     assert refresh.build_doc(merged, closed, False)["totals"]["reverts_complete"] is False
     assert set(doc) == {"author", "generated_at", "weights", "reference_points",
-                        "totals", "repos", "merges", "closed", "attention",
+                        "totals", "repos", "merges", "closed", "waiting", "attention",
                         "notification_settings", "sync"}
     assert doc["notification_settings"] == {"badge_open_prs": False}
     assert doc["sync"] == {"repo": "", "branch": "notification-state",
                          "path": "notification-state.json"}
     assert totals["attention"] == 0 and totals["attention_complete"] is True
+    assert doc["waiting"] == [] and totals["waiting"] == 0 and totals["waiting_complete"] is True
     print("build_doc: totals and keys")
 
 
@@ -522,7 +524,7 @@ def test_user_login_validation():
 
 
 def test_site_author_comes_from_data():
-    html = (refresh.HERE / "site" / "public" / "index.html").read_text()
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     assert "document.title = d.author" in html
     assert 'document.querySelector("h1").textContent = d.author' in html
     assert "DATA.author" in html
@@ -549,13 +551,14 @@ def test_pages_workflow():
     assert "python3 contributions/test_tracker.py" in text
     assert "name: Run the tracker tests" in text
     assert "needs: test" in text and "if: github.event_name != 'push'" in text
-    assert "python3 contributions/refresh.py" in text
+    assert "python3 contributions/refresh.py --refresh" in text
     assert "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}" in text
     assert "actions/upload-pages-artifact" in text
     assert "needs: [test, refresh]" in text
     assert "needs.test.result == 'success'" in text
     assert "needs.refresh.result == 'skipped'" in text
     assert "actions/deploy-pages" in text
+    assert "name: Wait for the uploaded site" in text
     assert "contributions/site/public/badge.svg" in text
     assert "contributions/site/public/card.svg" in text
     assert "NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}" in text
@@ -663,215 +666,246 @@ def test_page_error():
     print("page error: keeps the pages that work and warns")
 
 
-def test_comment_attention():
-    comments = [
-        {"id": 1, "user": {"login": "alice", "type": "User"}, "body": "mine",
-         "created_at": "2026-12-01T00:00:00Z", "html_url": "c1"},
-        {"id": 2, "user": {"login": "bob", "type": "User"},
-         "body": "Can you check " + "this " * 40, "created_at": "2026-12-02T00:00:00Z",
-         "html_url": "c2"},
-        {"id": 3, "user": {"login": "dependabot[bot]", "type": "Bot"}, "body": "bump",
-         "created_at": "2026-12-03T00:00:00Z", "html_url": "c3"},
-    ]
-    item = refresh.comment_attention("o/r", 5, "pr-url", "alice", comments)
-    assert item["kind"] == "comment" and item["id"] == "comment:o/r#5:2"
-    assert item["url"] == "c2" and "@bob" in item["detail"] and item["detail"].endswith('..."')
-    assert len(item["detail"]) < 220
-
-    comments.append({"id": 4, "user": {"login": "alice", "type": "User"},
-                     "body": "Answered", "created_at": "2026-12-04T00:00:00Z",
-                     "html_url": "c4"})
-    assert refresh.comment_attention("o/r", 5, "pr-url", "alice", comments) is None
-    assert refresh.comment_attention("o/r", 5, "pr-url", "alice", comments[:1]) is None
-    assert refresh.comment_attention("o/r", 5, "pr-url", "alice", [comments[2]]) is None
-    print("comment attention: other people wait, bots and replies clear")
+def open_pr(**changes):
+    """One open pull request node shaped like the GraphQL answer."""
+    pr = {
+        "number": 7, "title": "open work", "url": "https://github.com/o/r/pull/7",
+        "state": "OPEN", "isDraft": False,
+        "createdAt": "2026-12-13T00:00:00Z", "updatedAt": "2026-12-20T00:00:00Z",
+        "repository": {"nameWithOwner": "o/r"},
+        "comments": {"nodes": []},
+        "reviews": {"nodes": []},
+        "commits": {"nodes": [{"commit": {"committedDate": "2026-12-14T00:00:00Z"}}]},
+        "reviewThreads": {"nodes": []},
+        "statusCheckRollup": {"state": "SUCCESS", "contexts": {"nodes": []}},
+    }
+    pr.update(changes)
+    return pr
 
 
-def test_comment_attention_smart():
-    def comment(cid, login, body, when, kind="issue"):
-        return {"id": cid, "user": {"login": login, "type": "User"}, "body": body,
-                "created_at": when, "html_url": "c" + str(cid), "kind": kind}
+NOW = datetime(2026, 12, 24, 4, 0, tzinfo=timezone.utc)
 
-    base = [comment(1, "alice", "Mine", "2026-12-01T00:00:00Z")]
-    for body in ("Thanks!", "Thank you for the review!", "LGTM", "LGTM, thanks!",
-                 "Thanks for the review, LGTM!", "Looks good to me!",
-                 "Thanks!\n\n> Can you check the old question?\n\nThanks!"):
-        got = refresh.comment_attention("o/r", 5, "pr", "alice",
-                                        base + [comment(2, "bob", body, "2026-12-02T00:00:00Z")])
+
+def person(login, typ="User"):
+    return {"login": login, "__typename": typ}
+
+
+def test_waiting_comments():
+    comment = {"author": person("bob"), "body": "Can you check this edge case?",
+               "createdAt": "2026-12-20T10:00:00Z",
+               "url": "https://github.com/o/r/pull/7#issuecomment-11"}
+    pr = open_pr(comments={"nodes": [comment]})
+    waiting, alert, open_alert, stale = refresh.waiting_for_pr(pr, "alice", NOW)
+    assert waiting["kind"] == "comment" and waiting["id"] == "wait:o/r#7"
+    assert waiting["action"] == "Reply to @bob" and waiting["waiting_on"] == "@bob"
+    assert "edge case" in waiting["detail"] and waiting["url"] == comment["url"]
+    assert waiting["stale"] is False
+    assert alert["kind"] == "comment" and "@bob" in alert["detail"]
+    assert alert["url"] == comment["url"]
+    assert open_alert["kind"] == "open_pr" and stale is None
+
+    answered = dict(comment, author=person("alice"), body="Fixed in the latest push.",
+                    createdAt="2026-12-20T12:00:00Z")
+    pr = open_pr(comments={"nodes": [comment, answered]})
+    assert refresh.waiting_for_pr(pr, "alice", NOW)[0] is None
+
+    thanks = {"author": person("bob"), "body": "Thanks!", "createdAt": "2026-12-20T10:00:00Z",
+              "url": "u"}
+    assert refresh.waiting_for_pr(open_pr(comments={"nodes": [thanks]}), "alice", NOW)[0] is None
+
+    mention = {"author": person("bob"), "body": "Thanks @alice!",
+               "createdAt": "2026-12-20T10:00:00Z", "url": "u"}
+    got = refresh.waiting_for_pr(open_pr(comments={"nodes": [mention]}), "alice", NOW)[0]
+    assert got and got["kind"] == "comment"
+
+    # Bot noise is ignored; a bot that asks for something counts.
+    for body in ("Review complete. [View report](https://app.example/x?view=reviews)",
+                 "No actionable comments were generated in the recent review.",
+                 "All committers have signed the CLA.",
+                 "**0 issues found across 1 file.**"):
+        noise = {"author": person("coderabbitai", "Bot"), "body": body,
+                 "createdAt": "2026-12-21T10:00:00Z", "url": "u"}
+        got = refresh.waiting_for_pr(open_pr(comments={"nodes": [noise]}), "alice", NOW)[0]
         assert got is None, (body, got)
+    asked = {"author": person("helperbot", "Bot"), "body": "Please sign the CLA.",
+             "createdAt": "2026-12-21T10:00:00Z", "url": "u"}
+    got = refresh.waiting_for_pr(open_pr(comments={"nodes": [asked]}), "alice", NOW)[0]
+    assert got and got["kind"] == "comment" and got["waiting_on"] == "@helperbot"
 
-    mentioned = refresh.comment_attention(
-        "o/r", 5, "pr", "alice",
-        base + [comment(2, "bob", "Thanks @alice!", "2026-12-02T00:00:00Z")])
-    assert mentioned and mentioned["id"] == "comment:o/r#5:2"
-    asked = refresh.comment_attention(
-        "o/r", 5, "pr", "alice",
-        base + [comment(2, "bob", "Thanks, can you check the edge case?", "2026-12-02T00:00:00Z")])
-    assert asked and asked["id"] == "comment:o/r#5:2" and "edge case" in asked["detail"]
-    no_mark = refresh.comment_attention(
-        "o/r", 5, "pr", "alice",
-        base + [comment(2, "bob", "Any update on this", "2026-12-02T00:00:00Z")])
-    assert no_mark and no_mark["id"] == "comment:o/r#5:2"
-
-    # A question stays flagged when a short thanks follows it.
-    comments = [base[0],
-                comment(2, "bob", "Can you rename this?", "2026-12-02T00:00:00Z"),
-                comment(3, "bob", "Thanks!", "2026-12-03T00:00:00Z")]
-    got = refresh.comment_attention("o/r", 5, "pr", "alice", comments)
-    assert got and got["id"] == "comment:o/r#5:2"
-
-    # My review comment counts as a reply.
-    comments.append(comment(4, "alice", "Done in the latest commit.",
-                            "2026-12-04T00:00:00Z", kind="review"))
-    assert refresh.comment_attention("o/r", 5, "pr", "alice", comments) is None
-    normal = refresh.comment_attention(
-        "o/r", 5, "pr", "alice",
-        base + [comment(2, "bob", "Please rename this.", "2026-12-02T00:00:00Z")])
-    assert normal and normal["id"] == "comment:o/r#5:2"
-    print("comment attention: short thanks/LGTM ignored; mentions, questions, and review replies work")
+    # Merged or closed pull requests never enter the queue.
+    for changes in ({"state": "MERGED"}, {"state": "CLOSED"}, {"merged": True}):
+        pr = open_pr(comments={"nodes": [comment]}, **changes)
+        assert refresh.waiting_for_pr(pr, "alice", NOW) == (None, None, None, None)
+    print("waiting: comments wait until answered; bot noise skipped; merged and closed hidden")
 
 
-def test_collect_attention():
-    saved_author, saved_api = refresh.AUTHOR, refresh.api
+def test_waiting_threads_and_reviews():
+    thread = {"isResolved": False, "isOutdated": False, "comments": {"nodes": [
+        {"author": person("bob"), "body": "Please rename this.",
+         "createdAt": "2026-12-20T10:00:00Z", "url": "r31"},
+        {"author": person("alice"), "body": "Done in the latest commit.",
+         "createdAt": "2026-12-20T11:00:00Z", "url": "r32"}]}}
+    assert refresh.waiting_for_pr(open_pr(reviewThreads={"nodes": [thread]}), "alice", NOW)[0] is None
+
+    thread["comments"]["nodes"] = thread["comments"]["nodes"][:1]
+    got = refresh.waiting_for_pr(open_pr(reviewThreads={"nodes": [thread]}), "alice", NOW)[0]
+    assert got["kind"] == "comment" and "rename" in got["detail"]
+    resolved = dict(thread, isResolved=True)
+    assert refresh.waiting_for_pr(open_pr(reviewThreads={"nodes": [resolved]}), "alice", NOW)[0] is None
+    outdated = dict(thread, isOutdated=True)
+    assert refresh.waiting_for_pr(open_pr(reviewThreads={"nodes": [outdated]}), "alice", NOW)[0] is None
+
+    review = {"author": person("carol"), "state": "CHANGES_REQUESTED",
+              "submittedAt": "2026-12-20T09:00:00Z", "body": "Please split this function."}
+    got = refresh.waiting_for_pr(open_pr(reviews={"nodes": [review]}), "alice", NOW)[0]
+    assert got["kind"] == "changes_requested"
+    assert got["action"] == "Address changes from @carol" and got["waiting_on"] == "@carol"
+    assert "split this function" in got["detail"]
+
+    approved = {"author": person("carol"), "state": "APPROVED",
+                "submittedAt": "2026-12-21T09:00:00Z", "body": ""}
+    assert refresh.waiting_for_pr(open_pr(reviews={"nodes": [review, approved]}), "alice", NOW)[0] is None
+
+    pushed = open_pr(reviews={"nodes": [review]},
+                     commits={"nodes": [{"commit": {"committedDate": "2026-12-21T00:00:00Z"}}]})
+    assert refresh.waiting_for_pr(pushed, "alice", NOW)[0] is None
+    print("waiting: unresolved threads and change requests wait; answers and approvals clear them")
+
+
+def test_waiting_checks_and_stale():
+    checks = {"state": "FAILURE", "contexts": {"nodes": [
+        {"__typename": "CheckRun", "name": "go (1.22)", "status": "COMPLETED",
+         "conclusion": "FAILURE", "completedAt": "2026-12-23T10:00:00Z", "detailsUrl": "u-go"},
+        {"__typename": "StatusContext", "context": "buildkite/rails", "state": "FAILURE",
+         "targetUrl": "u-bk"},
+        {"__typename": "CheckRun", "name": "lint", "status": "COMPLETED",
+         "conclusion": "SUCCESS", "completedAt": "2026-12-23T11:00:00Z"},
+    ]}}
+    got = refresh.waiting_for_pr(open_pr(statusCheckRollup=checks), "alice", NOW)[0]
+    assert got["kind"] == "check_failed" and got["action"] == "Fix 2 failing checks"
+    assert got["waiting_on"] == "CI" and "go" in got["detail"] and "buildkite/rails" in got["detail"]
+    assert got["url"] == "https://github.com/o/r/pull/7" and got["detail_url"] == "u-go"
+
+    one = {"state": "FAILURE", "contexts": {"nodes": [
+        {"__typename": "StatusContext", "context": "buildkite/rails", "state": "FAILURE",
+         "targetUrl": "u-bk"}]}}
+    got = refresh.waiting_for_pr(open_pr(statusCheckRollup=one), "alice", NOW)[0]
+    assert got["action"] == "Fix failing check: buildkite/rails"
+
+    # A failing check and an unanswered comment: the comment is the one thing to do.
+    comment = {"author": person("bob"), "body": "Can you check this?",
+               "createdAt": "2026-12-20T10:00:00Z", "url": "c"}
+    got = refresh.waiting_for_pr(open_pr(statusCheckRollup=one, comments={"nodes": [comment]}),
+                                 "alice", NOW)[0]
+    assert got["kind"] == "comment"
+
+    old = open_pr(updatedAt="2026-12-10T00:00:00Z")
+    got, _, _, stale = refresh.waiting_for_pr(old, "alice", NOW)
+    assert got["kind"] == "stale" and got["action"] == "Nudge reviewer or update the PR"
+    assert got["waiting_on"] == "Maintainer review" and "14 days" in got["detail"]
+    assert got["stale"] is True and got["days_inactive"] == 14.2
+    assert stale["kind"] == "pr" and stale["number"] == 7
+    draft = open_pr(updatedAt="2026-12-10T00:00:00Z", isDraft=True)
+    assert refresh.waiting_for_pr(draft, "alice", NOW)[0]["action"] == "Update or close this draft"
+    fresh = open_pr(updatedAt="2026-12-23T00:00:00Z")
+    assert refresh.waiting_for_pr(fresh, "alice", NOW)[0] is None
+    print("waiting: failing checks, status contexts, stale and draft pull requests")
+
+
+def test_collect_open():
+    saved = (refresh.AUTHOR, refresh.api, refresh.graphql, refresh.TOKEN)
     refresh.AUTHOR = "alice"
+    refresh.TOKEN = "t"
+    nodes = [
+        open_pr(number=7, comments={"nodes": [
+            {"author": person("bob"), "body": "Can you check this?",
+             "createdAt": "2026-12-20T10:00:00Z", "url": "u7"}]}),
+        open_pr(number=8, title="old work", url="https://github.com/o/r/pull/8",
+                createdAt="2026-12-01T00:00:00Z", updatedAt="2026-12-10T00:00:00Z"),
+    ]
+    calls = []
 
-    def fake(url, refresh_flag=False):
-        if "search/issues" in url:
-            if "review-requested:alice" in url:
-                return {"total_count": 1, "items": [
-                    {"repository_url": "https://api.github.com/repos/o/r", "number": 9,
-                     "title": "review me", "html_url": "https://github.com/o/r/pull/9",
-                     "created_at": "2026-12-14T00:00:00Z", "comments": 0,
-                     "user": {"login": "carol"}}]}
-            if "is:open" in url:
-                return {"total_count": 1, "items": [
-                    {"repository_url": "https://api.github.com/repos/o/r", "number": 7,
-                     "title": "open work", "html_url": "https://github.com/o/r/pull/7",
-                     "created_at": "2026-12-13T00:00:00Z", "comments": 0}]}
-            return {"total_count": 0, "items": []}
-        if "/issues/1/comments" in url:
-            return [{"id": 11, "user": {"login": "bob", "type": "User"},
-                     "body": "Can you check this edge case?",
-                     "created_at": "2026-12-15T10:00:00Z",
-                     "html_url": "https://github.com/o/r/pull/1#issuecomment-11"}]
-        if "/pulls/1/comments" in url:
-            return []
-        if "/issues/3/comments" in url:
-            return [{"id": 31, "user": {"login": "alice", "type": "User"},
-                     "body": "Fixed.", "created_at": "2026-12-15T10:00:00Z",
-                     "html_url": "u"}]
-        if "/pulls/3/comments" in url:
-            return []
-        if "/pulls/7/comments" in url:
-            return []
-        raise AssertionError("unexpected URL " + url)
+    def fake_graphql(query, variables=None):
+        calls.append(variables)
+        return {"user": {"pullRequests": {"totalCount": 2, "pageInfo": {"hasNextPage": False},
+                                          "nodes": nodes}}}
 
-    refresh.api = fake
+    def fake_api(url, refresh_flag=True):
+        assert "review-requested:alice" in url, url
+        return {"total_count": 1, "items": [
+            {"repository_url": "https://api.github.com/repos/o/r", "number": 9,
+             "title": "review me", "html_url": "https://github.com/o/r/pull/9",
+             "created_at": "2026-12-14T00:00:00Z", "comments": 0, "user": {"login": "carol"}}]}
+
+    refresh.graphql, refresh.api = fake_graphql, fake_api
     try:
-        merged = [
-            {"repo": "o/r", "number": 1, "title": "one",
-             "url": "https://github.com/o/r/pull/1", "comments": 1, "review_comments": 1},
-            {"repo": "o/r", "number": 2, "title": "two", "url": "u2",
-             "comments": 0, "review_comments": 0},
-        ]
-        closed = [{"repo": "o/r", "number": 3, "title": "three", "url": "u3",
-                   "comments": 1}]
-        items, complete = refresh.collect_attention(merged, closed, jobs=2)
+        waiting, attention, stale, complete = refresh.collect_open(True)
     finally:
-        refresh.api, refresh.AUTHOR = saved_api, saved_author
-    assert complete is True
-    by_kind = {item["kind"]: item for item in items}
-    assert set(by_kind) == {"comment", "review_requested", "open_pr"}, items
-    assert "#1" in by_kind["comment"]["detail"] and "bob" in by_kind["comment"]["detail"]
-    assert by_kind["comment"]["url"].endswith("#issuecomment-11")
-    assert by_kind["open_pr"]["number"] == 7
-    assert by_kind["review_requested"]["number"] == 9
-    assert not any(item.get("number") == 3 for item in items)
-    print("attention: unanswered comments, review requests, and open pull requests")
+        refresh.AUTHOR, refresh.api, refresh.graphql, refresh.TOKEN = saved
+    assert complete is True and len(calls) == 1
+    assert [item["number"] for item in waiting] == [7, 8]
+    assert waiting[0]["kind"] == "comment" and waiting[1]["kind"] == "stale"
+    kinds = [item["kind"] for item in attention]
+    assert kinds.count("open_pr") == 2 and "comment" in kinds and "review_requested" in kinds
+    assert len(stale) == 1 and stale[0]["number"] == 8
+    print("collect_open: one GraphQL call builds the queue and open alerts")
 
 
-def test_collect_attention_review_comments():
-    saved_author, saved_api = refresh.AUTHOR, refresh.api
+def test_collect_open_failure():
+    saved = (refresh.AUTHOR, refresh.api, refresh.graphql, refresh.TOKEN)
     refresh.AUTHOR = "alice"
-    called = []
+    refresh.TOKEN = "t"
 
-    def fake(url, refresh_flag=False):
-        called.append(url)
-        if "search/issues" in url:
-            return {"total_count": 0, "items": []}
-        if "/issues/1/comments" in url:
-            return [{"id": 11, "user": {"login": "bob", "type": "User"},
-                     "body": "Can you check this?", "created_at": "2026-12-15T10:00:00Z",
-                     "html_url": "i11"}]
-        if "/pulls/1/comments" in url:
-            return [{"id": 12, "user": {"login": "alice", "type": "User"},
-                     "body": "Fixed in the latest push.",
-                     "created_at": "2026-12-15T11:00:00Z", "html_url": "r12"}]
-        if "/pulls/2/comments" in url:
-            return [{"id": 21, "user": {"login": "bob", "type": "User"},
-                     "body": "LGTM!", "created_at": "2026-12-15T10:00:00Z",
-                     "html_url": "r21"}]
-        if "/pulls/3/comments" in url:
-            return [{"id": 31, "user": {"login": "bob", "type": "User"},
-                     "body": "Can you rename this?", "created_at": "2026-12-15T10:00:00Z",
-                     "html_url": "r31"}]
-        if "/pulls/4/comments" in url:
-            return [{"id": 41, "user": {"login": "alice", "type": "User"},
-                     "body": "Done in a review comment.",
-                     "created_at": "2026-12-15T11:00:00Z", "html_url": "r41"}]
-        if "/issues/" in url or "/pulls/" in url:
-            return []
-        raise AssertionError("unexpected URL " + url)
-
-    refresh.api = fake
-    try:
-        merged = [
-            {"repo": "o/r", "number": 1, "url": "u1", "comments": 1,
-             "pull_review_comments": 0},
-            {"repo": "o/r", "number": 2, "url": "u2", "comments": 0,
-             "pull_review_comments": 1},
-            {"repo": "o/r", "number": 3, "url": "u3", "comments": 0,
-             "pull_review_comments": 1},
-        ]
-        closed = [{"repo": "o/r", "number": 4, "url": "u4", "comments": 1}]
-        closed_comments = {("o/r", 4): [
-            {"id": 40, "user": {"login": "bob", "type": "User"},
-             "body": "Can you check this?", "created_at": "2026-12-15T10:00:00Z",
-             "html_url": "i40"}]}
-        items, complete = refresh.collect_attention(
-            merged, closed, jobs=2, closed_comments=closed_comments)
-    finally:
-        refresh.api, refresh.AUTHOR = saved_api, saved_author
-    assert complete is True
-    comments = [item for item in items if item["kind"] == "comment"]
-    assert [item["number"] for item in comments] == [3], comments
-    assert comments[0]["id"] == "comment:o/r#3:31" and "rename" in comments[0]["detail"]
-    assert not any("/issues/4/comments" in url for url in called), called
-    print("attention: review comments count as replies and review questions are flagged")
-
-
-def test_attention_failure_is_incomplete():
-    saved_author, saved_api = refresh.AUTHOR, refresh.api
-    refresh.AUTHOR = "alice"
-
-    def broken(url, refresh_flag=False):
-        if "search/issues" in url:
-            return {"total_count": 0, "items": []}
-        if "/issues/1/comments" in url:
-            raise RuntimeError("boom")
-        return []
+    def broken(query, variables=None):
+        raise RuntimeError("GitHub GraphQL error 502")
 
     warnings = []
-    refresh.api = broken
+    refresh.graphql = broken
     try:
-        items, complete = refresh.collect_attention(
-            [{"repo": "o/r", "number": 1, "url": "u", "comments": 1}], [],
-            warn=warnings.append, jobs=1)
+        result = refresh.collect_open(True, warn=warnings.append)
+        refresh.TOKEN = ""
+        no_token = refresh.collect_open(True, warn=warnings.append)
     finally:
-        refresh.api, refresh.AUTHOR = saved_api, saved_author
-    assert items == [] and complete is False
-    assert any("attention:" in warning and "boom" in warning for warning in warnings)
-    print("attention failure: warns and marks the check incomplete")
+        refresh.AUTHOR, refresh.api, refresh.graphql, refresh.TOKEN = saved
+    assert result == ([], [], [], False)
+    assert no_token == ([], [], [], False)
+    assert any("502" in warning for warning in warnings), warnings
+    assert any("GITHUB_TOKEN" in warning for warning in warnings), warnings
+    print("collect_open: a failed GraphQL read or missing token marks the check incomplete")
+
+
+def test_main_aborts_when_open_check_fails():
+    with tempfile.TemporaryDirectory() as tmp:
+        saved = (refresh.HERE, refresh.AUTHOR, refresh.collect_merged, refresh.collect_closed,
+                 refresh.collect_closed_details, refresh.collect_reverts, refresh.collect_open,
+                 sys.argv)
+        refresh.HERE = Path(tmp)
+        (Path(tmp) / "config.json").write_text('{"author": "alice"}')
+        (Path(tmp) / "merges.json").write_text('{"keep": true}')
+        before = (Path(tmp) / "merges.json").read_text()
+
+        def rows(*args, **kwargs):
+            return refresh.Merged(
+                rows=[{"repo": "o/r", "number": 1, "title": "t", "url": "u",
+                       "merged_at": "2026-12-01T00:00:00Z", "additions": 1, "deletions": 1,
+                       "files": 1, "score": 1.0, "tier": "tiny", "reverted": False}],
+                total=1, pages=1, repos={"o/r": {"stars": 1}})
+
+        refresh.collect_merged = rows
+        refresh.collect_closed = lambda *a, **k: refresh.Result([], 0, 0)
+        refresh.collect_closed_details = lambda *a, **k: (True, {})
+        refresh.collect_reverts = lambda *a, **k: ({}, True)
+        refresh.collect_open = lambda *a, **k: ([], [], [], False)
+        try:
+            sys.argv = ["refresh.py"]
+            code = refresh.main()
+        finally:
+            (refresh.HERE, refresh.AUTHOR, refresh.collect_merged, refresh.collect_closed,
+             refresh.collect_closed_details, refresh.collect_reverts, refresh.collect_open,
+             sys.argv) = saved
+        assert code == 1
+        assert (Path(tmp) / "merges.json").read_text() == before
+    print("main: stops and writes nothing when the waiting check fails")
 
 
 def test_build_doc_attention():
@@ -1223,31 +1257,34 @@ def test_closed_reason_overrides():
     print("closed overrides: reason, label, revive, next step, and totals updated")
 
 
-def test_attention_reuses_closed_comments():
-    saved_author, saved_api = refresh.AUTHOR, refresh.api
+def test_build_doc_waiting():
+    saved_author = refresh.AUTHOR
     refresh.AUTHOR = "alice"
-
-    def fake(url, refresh_flag=False):
-        if "/pulls/1/comments" in url:
-            return []
-        if "search/issues" in url:
-            return {"total_count": 0, "items": []}
-        raise AssertionError("should not fetch comments again: " + url)
-
-    refresh.api = fake
     try:
-        closed = [{"repo": "o/r", "number": 1, "title": "t", "url": "pr",
-                   "comments": 1, "closed_at": "2026-12-15T00:00:00Z"}]
-        comments = [{"id": 5, "user": {"login": "bob", "type": "User"},
-                     "body": "Any update on this?", "created_at": "2026-12-15T10:00:00Z",
-                     "html_url": "c5"}]
-        items, complete = refresh.collect_attention(
-            [], closed, jobs=1, closed_comments={("o/r", 1): comments})
+        rows = [{"repo": "o/r", "number": 1, "additions": 10, "deletions": 2, "files": 1,
+                 "score": 30.0, "reverted": False}]
+        merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
+        waiting = [
+            {"id": "wait:o/r#2", "kind": "stale", "repo": "o/r", "number": 2, "title": "old",
+             "url": "u2", "waiting_on": "Maintainer review", "action": "Nudge reviewer",
+             "detail": "No activity for 10 days.", "created_at": "2026-12-10T00:00:00Z",
+             "stale": True},
+            {"id": "wait:o/r#3", "kind": "comment", "repo": "o/r", "number": 3, "title": "new",
+             "url": "u3", "waiting_on": "@bob", "action": "Reply to @bob",
+             "detail": "Question?", "created_at": "2026-12-20T00:00:00Z", "stale": False},
+        ]
+        doc = refresh.build_doc(merged, refresh.Result([], 0, 0), attention=[], waiting=waiting,
+                                waiting_complete=True,
+                                stale=[{"kind": "pr", "repo": "o/r", "number": 2}])
+        assert doc["totals"]["waiting"] == 2 and doc["totals"]["waiting_complete"] is True
+        assert [item["number"] for item in doc["waiting"]] == [3, 2]
+        assert doc["stale"] == [{"kind": "pr", "repo": "o/r", "number": 2}]
+        doc = refresh.build_doc(merged, refresh.Result([], 0, 0), waiting=[], waiting_complete=False)
+        assert doc["totals"]["waiting"] == 0 and doc["totals"]["waiting_complete"] is False
+        assert "incomplete:waiting" in [item["id"] for item in doc["attention"]]
     finally:
-        refresh.api, refresh.AUTHOR = saved_api, saved_author
-    assert complete is True
-    assert any(item["kind"] == "comment" and item["number"] == 1 for item in items), items
-    print("attention: closed timeline comments are reused without a second fetch")
+        refresh.AUTHOR = saved_author
+    print("build_doc waiting: queue, totals, stale list, and incomplete marker")
 
 
 def test_build_doc_closed_reasons():
@@ -2016,7 +2053,36 @@ def test_site_theme_and_notifications():
     assert "closed_reasons_complete" in html and ".reason-tag.try" in html and ".closed-list" in html
     assert "badge.svg" in html and "card.svg" in html
     assert "Show it on your GitHub" in html
-    print("site: light and dark mode, notifications, and GitHub share card")
+    assert "Waiting on you" in html and 'id="waiting"' in html
+    assert "Nothing is waiting on you." in html
+    assert "waitingHtml(d)" in html and "d.waiting" in html
+    assert "Waiting on " in html and "wait-row" in html and "wait-ico" in html
+    print("site: light and dark mode, waiting queue, notifications, and GitHub share card")
+
+
+def test_site_queue_controls():
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
+    assert 'id="wait-repo"' in html and 'id="wait-kinds"' in html and 'id="wait-q"' in html
+    assert "All repos" in html and 'data-wait-kind="' in html
+    assert "Waiting on you" in html and "Failing checks" in html and "Stale" in html
+    assert "function waitRow(w, ref)" in html and "function waitFiltered(items)" in html
+    assert "function paintWaiting()" in html and "function wireWaiting()" in html
+    assert 'id="wait-list"' in html and 'data-copy-pr="' in html
+    assert "function copyText(text, done)" in html and "Copied ✓" in html
+    assert "Search PR number, title, or repo" in html
+    assert "No pull request matches these filters." in html
+    assert "wireWaiting();" in html
+    print("site: queue repo filter, waiting filter, search, and copy link")
+
+
+ORIGINAL_FUNCTIONS = {name: getattr(refresh, name) for name in
+                      ("api", "collect_merged", "collect_closed", "collect_closed_details")}
+
+
+def test_fresh_fetch_by_default():
+    for name, function in ORIGINAL_FUNCTIONS.items():
+        assert inspect.signature(function).parameters["refresh"].default is True, name
+    print("fresh fetch: api and collect calls fetch fresh from GitHub by default")
 
 
 if __name__ == "__main__":
@@ -2030,6 +2096,7 @@ if __name__ == "__main__":
     test_reverts_squash_and_reapply()
     test_reverts_from_git()
     test_detail_failure_keeps_last_values()
+    test_fresh_fetch_by_default()
     test_build_doc()
     test_write_md()
     test_stale_clone_is_incomplete()
@@ -2046,11 +2113,12 @@ if __name__ == "__main__":
     test_search_cap()
     test_all_pages_fail()
     test_page_error()
-    test_comment_attention()
-    test_comment_attention_smart()
-    test_collect_attention()
-    test_collect_attention_review_comments()
-    test_attention_failure_is_incomplete()
+    test_waiting_comments()
+    test_waiting_threads_and_reviews()
+    test_waiting_checks_and_stale()
+    test_collect_open()
+    test_collect_open_failure()
+    test_main_aborts_when_open_check_fails()
     test_build_doc_attention()
     test_write_badges()
     test_closed_reason_classification()
@@ -2064,7 +2132,7 @@ if __name__ == "__main__":
     test_send_notifications_webhook()
     test_send_notifications_digest()
     test_email_digest_smtp()
-    test_attention_reuses_closed_comments()
+    test_build_doc_waiting()
     test_build_doc_closed_reasons()
     test_write_md_closed_reasons()
     test_site_theme_and_notifications()
@@ -2074,4 +2142,5 @@ if __name__ == "__main__":
     test_missing_author_error()
     test_notification_state_merge()
     test_dashboard_snooze_wake_timer()
+    test_site_queue_controls()
     print("all tracker tests passed")

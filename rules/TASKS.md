@@ -1,3 +1,9 @@
+## Done: MT-1 branch sync
+
+- [x] Merged main into rules/night-project (branch was 15 commits behind), kept both the branch tests and main's test_site_queue_controls in contributions/test_tracker.py, and fixed the stale ROADMAP header (Group D 0 of 5 -> Groups A-D 5 of 5 done each).
+- [x] Ran `cd contributions && python test_tracker.py` (all tracker tests passed, exit 0) and `cd gpui-merge-tracker && cargo test` (15 passed, 0 failed, exit 0).
+- [x] Pushed rules/night-project to origin.
+
 ## Done: Group C (5 of 5 hours done; no safe cards left)
 
 Now: merge-tracker Group D complete (5 of 5 hours done; no safe cards left)

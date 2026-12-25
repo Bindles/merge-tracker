@@ -8,20 +8,27 @@
 A record of your merged pull requests: size, score, the ones that closed
 without a merge, and the ones a later commit reverted. Closed pull requests
 get a reason, a short quote, and a next step, so you can see what to fix or
-what can still be reopened. The dashboard has light and dark mode. It also
-shows notifications when a comment needs a reply, a review waits for you, or
-another item needs your attention. You can mark items read, snooze them, or
-dismiss them. A shared state file can sync those changes across browsers. The
-tracker can also send new comments and review requests by a daily email digest
-or a webhook. One Python script builds the static dashboard, a live badge, and
-a profile card. There is no server and no database, and the data stays in your
-repository.
+what can still be reopened. The dashboard puts one clear **Waiting on you**
+queue at the top: unanswered comments, change requests, failing checks, and
+stale pull requests. Each row says who is waiting, the one thing to do, and a
+link. Newest items come first, and answered or merged items are hidden. Every
+refresh fetches fresh from GitHub, so counts match GitHub and no stale mark
+stays behind.
+
+The dashboard has light and dark mode. It also shows notifications when a
+comment needs a reply, a review waits for you, or another item needs your
+attention. You can mark items read, snooze them, or dismiss them. A shared
+state file can sync those changes across browsers. The tracker can also send
+new comments and review requests by a daily email digest or a webhook. One
+Python script builds the static dashboard, a live badge, and a profile card.
+There is no server and no database, and the data stays in your repository.
 
 Live demo: <https://bindles.github.io/merge-tracker/>.
 
 ## Quick start
 
-You need Python 3.10 or newer and git. A GitHub token is optional but useful.
+You need Python 3.10 or newer and git. A GitHub token is required for the
+Waiting on you check; the workflow provides one as `GITHUB_TOKEN`.
 
 1. Set `"author"` in `contributions/config.json` to your GitHub login, or skip
    this and pass `--user` (or another config file with `--config`).
@@ -42,9 +49,12 @@ You need Python 3.10 or newer and git. A GitHub token is optional but useful.
    and has a light/dark button in the header. The build also writes
    `badge.svg` and `card.svg` next to the dashboard.
 
-Without a token GitHub allows 60 API requests an hour and 10 search requests a
-minute. A token raises both limits. `--refresh` ignores the cache,
-`--jobs 16` uses more parallel requests,
+Every run fetches fresh from GitHub. The local `cache/` folder is only a
+record; the refresh never reads it, so old data and old marks cannot survive a
+run. Fresh data costs about 450 requests, well inside the 1000 requests an hour
+that the workflow token gets. Without a token GitHub allows 60 API requests an
+hour and 10 search requests a minute. `--refresh` is kept for old scripts and
+does the same thing as a normal run. `--jobs 16` uses more parallel requests,
 `--user you` tracks another login without editing the config, and
 `--config path` reads a different config file.
 
@@ -70,6 +80,30 @@ the total only counts work that is still in the default branch.
 The dashboard follows your system theme on first load. The button in the
 header switches between light and dark. The page remembers your choice in
 `localStorage` in your browser. There is no server call and no account.
+
+## Waiting on you
+
+Each refresh starts with one GraphQL query for every open pull request you
+author, then builds the `waiting` list in `merges.json` and `data.json`. A
+merged or closed pull request is never in that list. Each row has one pull
+request and one kind:
+
+| Kind | When it shows | What to do |
+| --- | --- | --- |
+| Comment | A person or bot commented after your last comment, review, review comment, or commit. Bot summaries, progress notes, and auto-replies are skipped. | Reply to the author. |
+| Change request | A reviewer's latest decision is **Changes requested** and it is newer than your last activity. | Address changes. |
+| Failing check | A check run or commit status on the head commit failed, timed out, or needs action. | Fix the failing check. |
+| Stale | No activity for 7 days and no newer item above. Drafts say to update or close. | Nudge the reviewer or update the pull request. |
+
+Rows sort newest first by the time of the comment, review, or check failure.
+Short thanks or LGTM comments do not count. Unresolved, current review threads
+count as comments; resolved or outdated threads do not. If a pull request has
+more than one item, the queue shows the first one to do: comment, then change
+request, then failing check, then stale. `totals.waiting` and
+`totals.waiting_complete` give the count and the check state.
+On the page, the queue has a repo menu (show one repo), chips for what is
+waiting (Waiting on you, Failing checks, Stale), a search box across PR number,
+title, and repo, and a Copy link button on each row.
 
 ## Notifications and needs attention
 
@@ -99,12 +133,13 @@ the active lists. They remain in the **Hidden** tab so you can bring them back.
 
 The tracker marks these items:
 
-- **Comment needs a review:** someone else wrote a comment on one of your pull
-  requests after your last reply. Your issue comments and review comments count
-  as replies. Short thanks or LGTM replies are ignored unless they mention you
-  or ask a question. A comment that mentions you or asks a question stays
-  flagged even if a later short thanks follows. Bot comments and your own
-  comments do not count.
+- **Comment needs a review:** someone else wrote a comment on one of your open
+  pull requests after your last reply. Your own comments, reviews, review
+  comments, and commits count as replies. Short thanks or LGTM replies are
+  ignored unless they mention you or ask a question. A bot comment counts when
+  it mentions you, asks a question, or asks for a signature; bot summaries,
+  progress notes, and auto-replies do not. Comments on merged or closed pull
+  requests are hidden.
 - **Review requested:** GitHub reports an open pull request with you as a
   requested reviewer.
 - **Open pull request:** one of your pull requests is still open.
@@ -378,6 +413,7 @@ calls GitHub once for the live count:
 | --- | --- | --- |
 | Header | `author` | Page title, heading, theme button, and notification bell |
 | Theme button | browser storage | Light/dark switch; follows the system on first load |
+| Waiting on you | `waiting`, `totals.waiting`, `totals.waiting_complete` | One queue at the top: repo, number, title, who is waiting, the one thing to do, and a link |
 | Notifications | `attention`, `totals.attention_complete`, `sync` | Bell, unread count, alert bar, item links, snooze/dismiss actions, Hidden tab, and sync settings |
 | Summary cards | `totals`, `merges` | Merges, repos, lines, files, last 7 days, closed, reverted |
 | Merges over time | `merges[].merged_at` | Cumulative step chart |
@@ -438,8 +474,8 @@ Read [BLOG.md](BLOG.md) for the story of the change, and
 | `contributions/config.json` | author, weights, overrides, notification settings, and sync settings |
 | `notification-state` branch (`notification-state.json`) | shared read, snooze, and dismiss state written by the dashboard; separate from `main` |
 | `contributions/notify_state.json` | saved IDs of sent external notifications (created when a mode is on) |
-| `contributions/merges.json` | the database: merges, closed pull requests with reasons, attention, totals |
-| `contributions/MERGES.md` | the same record as a Markdown map, with Needs attention and closed reasons |
+| `contributions/merges.json` | the database: merges, closed pull requests with reasons, waiting queue, attention, totals |
+| `contributions/MERGES.md` | the same record as a Markdown map, with Waiting on you, Needs attention, and closed reasons |
 | `contributions/site/public/` | the dashboard, `data.json`, `badge.svg`, and `card.svg` |
 | `contributions/site/manifest.json`, `worker.js` | Freebuff preview wrapper; GitHub Pages does not use it |
 | `contributions/test_tracker.py` | tests with a fake API; no network |

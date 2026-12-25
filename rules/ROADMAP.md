@@ -1,7 +1,7 @@
 # Roadmap: merge-tracker
 
 Goal: small test and doc hardening for the dashboard, refresh script and GPUI search from README.md and HOW_IT_WORKS.md.
-Hours: Groups A-C 5 of 5 done each; Group D 0 of 5 done
+Hours: Groups A-D 5 of 5 done each (all cards done)
 
 ## Cards
 
