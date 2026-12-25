@@ -26,13 +26,16 @@ The repository has two apps:
 - **Waiting on you** is the first card. It lists open pull requests that need
   one thing from you: an answer to a comment, a change request, a failing
   check, or a nudge when nothing changed for 7 days. Each row shows the repo,
-  number, title, who is waiting, the one thing to do, the age, a Copy link
-  button, and a link. The queue has a repo menu, chips for what is waiting, and
-  a search box for PR number, title, or repo. If a filter shows no rows, a
-  **Clear filters** button resets the menu, the chips, and the search box.
-  Answered comments and merged or closed pull requests are hidden.
-- **Summary cards**: merged pull requests, repos, lines changed, files touched,
-  merges in the last 7 days, closed without a merge, and reverted later.
+  a type label (Waiting on you, Failing checks, or Stale), the number, title,
+  who is waiting, the one thing to do, the age, a Copy link button, and a
+  link. The queue has a repo menu, chips for what is waiting, and a search box
+  for PR number, title, or repo. If a filter shows no rows, a **Clear
+  filters** button resets the menu, the chips, and the search box. Answered
+  comments and merged or closed pull requests are hidden.
+- **Header summary**: a row of counts under the title: merged pull requests,
+  waiting on you, closed without a merge, reverted later, repos, lines changed,
+  files touched, and merges in the last 7 days. The waiting count jumps to the
+  queue.
 - **Merges over time**: a step chart of cumulative merges by date.
 - **Where they landed**: repo bars ranked by total score.
 - **Biggest merges**: the top five by score.

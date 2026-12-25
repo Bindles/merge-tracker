@@ -2149,6 +2149,25 @@ def test_site_queue_controls():
     print("site: queue repo filter, waiting filter, search, and copy link")
 
 
+def test_site_redesign():
+    html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
+    assert 'class="masthead"' in html and 'id="head-stats"' in html
+    assert 'id="head-stats" aria-label="Summary counts"' in html
+    assert 'const name = "hstat"' in html and 'a.hstat:hover' in html
+    assert 'stat((d.waiting || []).length, "waiting on you", "hot", "#waiting")' in html
+    assert "--bad-soft" in html and "--warn-soft" in html and "--ok-soft" in html
+    assert "WAIT_KIND_LABEL" in html and 'class="wait-ico k-' in html
+    assert ".wait-ico.k-check{" in html and ".wait-kind.k-stale{" in html
+    assert "@media (min-width:1040px)" in html and "prefers-reduced-motion" in html
+    assert ".tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}" in html
+    shots = refresh.HERE / "screenshots"
+    for name in ("redesign-desktop-light.png", "redesign-desktop-dark.png",
+                 "redesign-phone-light.png", "redesign-phone-dark.png"):
+        path = shots / name
+        assert path.exists() and path.stat().st_size > 10000, name
+    print("site: redesign header counts, kind labels, themes, and screenshots")
+
+
 ORIGINAL_FUNCTIONS = {name: getattr(refresh, name) for name in
                       ("api", "collect_merged", "collect_closed", "collect_closed_details")}
 
@@ -2217,4 +2236,5 @@ if __name__ == "__main__":
     test_write_md_closed_reasons()
     test_site_theme_and_notifications()
     test_site_queue_controls()
+    test_site_redesign()
     print("all tracker tests passed")
