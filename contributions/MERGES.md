@@ -1,25 +1,17 @@
 # Merge map — Bindles
 
-Generated 2026-12-25T04:48:06Z from the GitHub API. 183 merged pull requests in 21 repos, 56221 lines in total. 93 pull requests closed without a merge. 1 of them were reverted later and score 0.
+Generated 2026-12-25T10:41:45Z from the GitHub API. 183 merged pull requests in 21 repos, 56221 lines in total. 93 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Waiting on you
 
-13 item(s) need you today. Newest first.
+5 item(s) need you today. Newest first.
 
-- **jpechaves/steam_api#278** refactor: make Field, Param and Requestor Data value objects — Fix failing check: bundler-audit (waiting on CI) [Open](https://github.com/jpechaves/steam_api/pull/278)
-- **jpechaves/steam_api#277** fix(models): align achievement names and expose missing storefront fields — Fix failing check: bundler-audit (waiting on CI) [Open](https://github.com/jpechaves/steam_api/pull/277)
-- **erkamyaman/rust-anything#2901** feat(gate): leave out path dependencies a test proves — Fix 3 failing checks (waiting on CI) [Open](https://github.com/erkamyaman/rust-anything/pull/2901)
+- **erkamyaman/rust-anything#2901** feat(gate): leave out path dependencies a test proves — Fix 2 failing checks (waiting on CI) [Open](https://github.com/erkamyaman/rust-anything/pull/2901)
 - **Bindles/buffdeck#1** agentview steps 8-12: chat outbox, batch, HTTP, stats, outbox delivery — Fix 2 failing checks (waiting on CI) [Open](https://github.com/Bindles/buffdeck/pull/1)
-- **BaaRai/ARTEX#1570** feat(findings): archive and restore findings — Fix 2 failing checks (waiting on CI) [Open](https://github.com/BaaRai/ARTEX/pull/1570)
-- **BaaRai/ARTEX#1627** feat(findings): add structured affected URLs — Fix 2 failing checks (waiting on CI) [Open](https://github.com/BaaRai/ARTEX/pull/1627)
-- **BaaRai/ARTEX#1577** feat(templates): seed deterministic goals from Task Templates (#1403) — Fix 2 failing checks (waiting on CI) [Open](https://github.com/BaaRai/ARTEX/pull/1577)
-- **sinatra/sinatra#2222** Fix trailing slash in uri when PATH_INFO is empty — Fix 4 failing checks (waiting on CI) [Open](https://github.com/sinatra/sinatra/pull/2222)
-- **eza-community/eza#2021** fix(time): use local offset at each file timestamp — Fix 2 failing checks (waiting on CI) [Open](https://github.com/eza-community/eza/pull/2021)
 - **opf/openproject#28134** Validate entity role type in Members::BaseContract — Fix failing check: ai-involvement-check (waiting on CI) [Open](https://github.com/opf/openproject/pull/28134)
 - **rails/importmap-rails#339** Respect additional importmap paths in CLI commands — Fix failing check: Tests (waiting on CI) [Open](https://github.com/rails/importmap-rails/pull/339)
-- **matklad/once_cell#301** Document no_std support in the README — Fix failing check: Rust (waiting on CI) [Open](https://github.com/matklad/once_cell/pull/301)
 - **helix-editor/helix#16566** feat: add opt-in conceal mode — Update or close this draft (waiting on Maintainer review) [Open](https://github.com/helix-editor/helix/pull/16566)
 
 ## Needs attention
@@ -153,7 +145,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-85 merged. 18303 stars.
+85 merged. 18328 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -161,8 +153,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2308](https://github.com/erkamyaman/rust-anything/pull/2308) | fix(go): treat a package as one unit, bridge defined types, honour build tags | 2026-12-13 | +1166 / -163 | 9 | 92.7 |
 | [#2310](https://github.com/erkamyaman/rust-anything/pull/2310) | fix(python): keep the unit's exception class and its arguments | 2026-12-13 | +750 / -47 | 5 | 90.7 |
 | [#2312](https://github.com/erkamyaman/rust-anything/pull/2312) | fix(c): refuse packed structs and a char** that does not come from the first string | 2026-12-13 | +453 / -28 | 3 | 87.8 |
+| [#2311](https://github.com/erkamyaman/rust-anything/pull/2311) | fix(effects): resolve imports before judging a call | 2026-12-13 | +282 / -6 | 5 | 86.2 |
 | [#2307](https://github.com/erkamyaman/rust-anything/pull/2307) | fix(java): export statics from records, interfaces, enums and nested types | 2026-12-13 | +285 / -155 | 2 | 86.1 |
-| [#2311](https://github.com/erkamyaman/rust-anything/pull/2311) | fix(effects): resolve imports before judging a call | 2026-12-13 | +282 / -6 | 5 | 86.1 |
 | [#2314](https://github.com/erkamyaman/rust-anything/pull/2314) | fix(php): carry keyed arrays as maps and refuse func_get_args | 2026-12-13 | +298 / -7 | 3 | 84.9 |
 | [#2474](https://github.com/erkamyaman/rust-anything/pull/2474) | fix(java-codegen): avoid generated locals that match method parameters | 2026-12-16 | +180 / -45 | 1 | 83.4 |
 | [#2349](https://github.com/erkamyaman/rust-anything/pull/2349) | Read Python name bindings in source order | 2026-12-14 | +248 / -28 | 2 | 83.2 |
@@ -173,7 +165,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2429](https://github.com/erkamyaman/rust-anything/pull/2429) | fix(php): keep functions whose defaults change in the wrapper | 2026-12-16 | +137 / -22 | 1 | 81.2 |
 | [#1541](https://github.com/erkamyaman/rust-anything/pull/1541) | fix(effects): see a call with a space before its parenthesis (#1499) | 2026-12-05 | +116 / -10 | 5 | 81.0 |
 | [#2497](https://github.com/erkamyaman/rust-anything/pull/2497) | fix(tswire): keep runtime helper JS names apart from exports | 2026-12-16 | +138 / -8 | 1 | 80.7 |
-| [#2431](https://github.com/erkamyaman/rust-anything/pull/2431) | fix(reports): validate saved known-failure progress and truncate history commits safely | 2026-12-16 | +105 / -2 | 2 | 80.3 |
+| [#2431](https://github.com/erkamyaman/rust-anything/pull/2431) | fix(reports): validate saved known-failure progress and truncate history commits safely | 2026-12-16 | +105 / -2 | 2 | 80.4 |
 | [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.8 |
 | [#2475](https://github.com/erkamyaman/rust-anything/pull/2475) | fix(explain): ignore commented-out functions in brief signatures | 2026-12-16 | +116 / -6 | 1 | 79.6 |
 | [#2304](https://github.com/erkamyaman/rust-anything/pull/2304) | fix(powershell): ignore comments when reading RequiredModules | 2026-12-13 | +194 / -7 | 1 | 79.6 |
@@ -215,8 +207,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2506](https://github.com/erkamyaman/rust-anything/pull/2506) | fix(batch): sanitize non-alphanumeric export names for batch types | 2026-12-16 | +29 / -6 | 1 | 71.9 |
 | [#2446](https://github.com/erkamyaman/rust-anything/pull/2446) | fix(http): reject conflicting Content-Length request headers | 2026-12-16 | +32 / -3 | 1 | 71.9 |
 | [#2517](https://github.com/erkamyaman/rust-anything/pull/2517) | fix(ts-obligations): expand chained yargs alias groups to a fixed point | 2026-12-16 | +32 / -3 | 1 | 71.9 |
-| [#2302](https://github.com/erkamyaman/rust-anything/pull/2302) | fix(cli): name shadow in cases help and the MCP cases tool | 2026-12-13 | +23 / -5 | 5 | 71.8 |
 | [#2305](https://github.com/erkamyaman/rust-anything/pull/2305) | fix(csharp): copy int.MaxValue and long.MinValue defaults | 2026-12-13 | +42 / -2 | 2 | 71.8 |
+| [#2302](https://github.com/erkamyaman/rust-anything/pull/2302) | fix(cli): name shadow in cases help and the MCP cases tool | 2026-12-13 | +23 / -5 | 5 | 71.8 |
 | [#2514](https://github.com/erkamyaman/rust-anything/pull/2514) | fix(obligations): use cooked template text for shell expansion | 2026-12-16 | +33 / -1 | 1 | 71.7 |
 | [#2432](https://github.com/erkamyaman/rust-anything/pull/2432) | fix(python-obligations): read variables inside nested shell defaults | 2026-12-16 | +25 / -7 | 1 | 71.4 |
 | [#2508](https://github.com/erkamyaman/rust-anything/pull/2508) | fix(tolerance): recognize leading-dot floats in output lines | 2026-12-16 | +26 / -5 | 1 | 71.2 |
@@ -297,7 +289,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-10 merged. 51823 stars.
+10 merged. 52020 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -336,7 +328,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rails/rails
 
-7 merged. 59213 stars.
+7 merged. 59221 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -350,7 +342,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## zed-industries/gpui
 
-2 merged. 8763 stars.
+2 merged. 8794 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -359,7 +351,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3889 stars.
+3 merged. 3892 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -387,7 +379,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## gitbutlerapp/gitbutler
 
-1 merged. 22142 stars.
+1 merged. 22145 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -403,7 +395,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## sharkdp/bat
 
-1 merged. 61871 stars.
+1 merged. 61875 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -451,7 +443,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## indexmap-rs/indexmap
 
-1 merged. 2533 stars.
+1 merged. 2532 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
