@@ -59,6 +59,10 @@ The repository has two apps:
 - **Remembered view**: the page keeps the last queue repo, kind chips, search
   text, merge sort, and closed filters in the browser's `localStorage`
   (`merge-tracker-view`), so a reload or a later visit shows the same view.
+- **Shareable queue filters**: the queue filters also live in the URL hash
+  (`#wait=check&repo=owner/name&q=text`). A shared link opens with those
+  filters, the URL updates as you filter, and **Copy filter link** copies the
+  whole link.
 - **Incomplete warning**: if a check did not finish, a line near the top says
   which part is incomplete.
 
@@ -260,10 +264,11 @@ python3 bench.py             # speed test for search and detail fetches
 The tracker tests cover the fake GitHub reads, scoring, reverts, closed
 reasons, the waiting queue, notifications, config errors, the workflow file,
 and the site's HTML controls. The browser test opens the real page and checks
-the queue repo menu, kind chips, search, Clear filters, remembered filters
-after a reload, the Reload button states, Copy summary, the closed list
-filters, the theme button, the notification panel, and the missing-data error
-state with its Try again button. The `test` job in the GitHub Actions workflow
+the queue repo menu, kind chips, search, Clear filters, shared filter links in
+`#wait=...`, Copy filter link, remembered filters and hash after a reload, the
+sync conflict retry path with a fake GitHub response, the Reload button states,
+Copy summary, the closed list filters, the theme button, the notification
+panel, and the missing-data error state with its Try again button. The `test` job in the GitHub Actions workflow
 runs both `test_tracker.py` and `browser_test.py`; Ubuntu runners include
 Chrome, and the browser test takes a few seconds. The benchmark compares the
 serial and parallel search paths. The speed tests use no network.
@@ -272,7 +277,7 @@ For the desktop app:
 
 ```sh
 cd gpui-merge-tracker
-cargo test                   # 9 tests, no window
+cargo test                   # 10 tests, no window
 cargo run --release -- --bench
 ```
 
@@ -362,11 +367,12 @@ path changes only the inputs.
   pull requests. Reverted merges and data checks stay on the dashboard.
 - The live count check is one public GitHub search per page load. Shared IPs
   can hit its 10-per-minute limit; the check fails silently then.
-- The desktop app is a small tutorial app. It shows the merged list with a
-  fast search, arrow-key selection, Enter to open a pull request, a score or
-  newest-first sort, Copy summary, and a reverted tag; it does not show the
-  closed list, the waiting queue, or notifications. It reads `data.json` but
-  ignores the extra fields it does not use.
+- The desktop app is a small tutorial app. It shows the merged list, the
+  closed list, and the waiting queue as three tabs, with a fast search,
+  arrow-key selection, Enter or a click to open a pull request, a score or
+  newest-first sort, Copy summary, and a reverted tag; it does not show
+  notifications, sync, or the share cards. It reads `data.json` but ignores the
+  extra fields it does not use.
 
 See [TODO.md](TODO.md) for the next ideas.
 
@@ -378,5 +384,6 @@ MIT. See [LICENSE](LICENSE).
 
 `gpui-merge-tracker/` is a native desktop app built as a step-by-step "make
 your first app" tutorial. It reads `data.json` from this repository (or a path
-you pass), shows the author, totals, a search box, and every merge in a
-scrollable list. Start at [gpui-merge-tracker/README.md](gpui-merge-tracker/README.md).
+you pass), shows the author and totals, and lists Merged, Closed, and Waiting
+rows in tabs with a fast search. Start at
+[gpui-merge-tracker/README.md](gpui-merge-tracker/README.md).

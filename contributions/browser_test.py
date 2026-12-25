@@ -2,10 +2,12 @@
 """Browser test for the dashboard. Run: python3 browser_test.py
 
 It loads contributions/site/public in headless Chrome or Chromium, then checks
-the waiting queue filters (repo menu, chips, search, Clear filters), the closed
-list filters, the theme button, the notification panel, and the error state
-when data.json is missing. It needs Chrome or Chromium and no network. It does
-not change any file in the repository.
+the waiting queue filters (repo menu, chips, search, Clear filters, shared
+filter links in the URL hash, Copy filter link), the closed list filters, the
+theme button, the notification panel, the sync conflict retry path with a fake
+GitHub response, the Reload and Copy summary buttons, the view remembered after
+a reload, and the error state when data.json is missing. It needs Chrome or
+Chromium and no network. It does not change any file in the repository.
 """
 
 import functools
@@ -67,21 +69,82 @@ function restored() {
   check("queue search is remembered after reload", !!q && q.value === exp.word, q ? q.value : "no input");
   const repo = document.getElementById("wait-repo");
   check("queue repo filter is remembered after reload", !!repo && repo.value === exp.repo, repo ? repo.value : "no menu");
+  check("queue hash survives reload", !!exp.hash && location.hash === exp.hash, location.hash + " vs " + exp.hash);
+  const chip = document.querySelector('#wait-kinds button[data-wait-kind="' + (exp.kind || "") + '"]');
+  check("queue kind chip is remembered after reload", !!chip && chip.classList.contains("on"));
   const qc = document.getElementById("qc");
   check("closed search is remembered after reload", !!qc && qc.value === "policy", qc ? qc.value : "no input");
   if (q) { q.value = ""; q.dispatchEvent(new Event("input", {bubbles: true})); }
   if (repo) { repo.value = ""; repo.dispatchEvent(new Event("change", {bubbles: true})); }
+  const allChip = document.querySelector('#wait-kinds button[data-wait-kind=""]');
+  if (allChip) allChip.click();
+  check("clearing the queue filters clears the hash", location.hash === "", location.hash);
   if (qc) { qc.value = ""; qc.dispatchEvent(new Event("input", {bubbles: true})); }
   document.querySelectorAll('#closed-chips button[data-reason=""]').forEach(b => b.click());
   sessionStorage.removeItem("mt-test-phase");
   sessionStorage.removeItem("mt-test-expect");
 }
-async function checkControls(items) {
-  const copied = [];
-  Object.defineProperty(navigator, "clipboard", {
-    configurable: true,
-    value: {writeText: text => { copied.push(text); return Promise.resolve(); }}
-  });
+const waitUntil = async (fn, ms) => {
+  const start = performance.now();
+  while (performance.now() - start < ms) {
+    if (fn()) return true;
+    await new Promise(r => setTimeout(r, 20));
+  }
+  return false;
+};
+async function checkSyncConflict() {
+  const realFetch = window.fetch;
+  let gets = 0, puts = 0;
+  const remoteState = {version: 1, items: {}};
+  window.fetch = async (url, opts) => {
+    const u = String(url), method = (opts && opts.method) || "GET";
+    if (method === "GET" && u.includes("/contents/")) {
+      gets += 1;
+      return new Response(JSON.stringify({sha: "sha" + gets, content: b64Encode(JSON.stringify(remoteState))}),
+        {status: 200, headers: {"Content-Type": "application/json"}});
+    }
+    if (method === "PUT" && u.includes("/contents/")) {
+      puts += 1;
+      if (puts === 1) return new Response("conflict", {status: 409});
+      return new Response(JSON.stringify({content: {sha: "new"}}),
+        {status: 200, headers: {"Content-Type": "application/json"}});
+    }
+    return realFetch(url, opts);
+  };
+  const savedState = localStorage.getItem(STATE_KEY);
+  const savedToken = syncToken;
+  syncToken = "test-token";
+  SYNC = {repo: "test/repo", branch: "notification-state", path: "notification-state.json"};
+  touchItem("sync-test-item", (rec, now) => { rec.read_at = now; });
+  localRev += 1;
+  syncBusy = false; syncAgain = false;
+  clearTimeout(syncTimer);
+  const seen = [];
+  const msgEl = document.getElementById("sync-msg");
+  const statusEl = document.getElementById("sync-status");
+  const observer = new MutationObserver(() => seen.push(msgEl.textContent || ""));
+  observer.observe(msgEl, {childList: true, characterData: true, subtree: true});
+  syncNow();
+  await waitUntil(() => (statusEl.textContent || "").startsWith("Synced"), 4000);
+  observer.disconnect();
+  check("sync conflict retries once and then succeeds", puts === 2 && gets === 2,
+    "puts=" + puts + " gets=" + gets + " status=" + statusEl.textContent);
+  check("sync conflict tells the user it is retrying",
+    seen.some(t => t.includes("Another update arrived")), seen.join(" | "));
+  check("sync after retry shows the synced time", (statusEl.textContent || "").startsWith("Synced"), statusEl.textContent);
+  window.fetch = realFetch;
+  clearTimeout(syncTimer);
+  syncToken = savedToken || "";
+  delete STATE.items["sync-test-item"];
+  if (savedState == null) localStorage.removeItem(STATE_KEY);
+  else localStorage.setItem(STATE_KEY, savedState);
+  localRev += 1; syncBusy = false; syncAgain = false;
+  SYNC = {repo: "", branch: "notification-state", path: "notification-state.json"};
+  setSyncStatus("Saved on this device");
+  paintNotifications();
+}
+async function checkControls(items, copied) {
+  copied.length = 0;
   document.getElementById("copy-summary").click();
   await new Promise(r => setTimeout(r, 30));
   check("copy summary copies the totals", copied.length === 1 &&
@@ -102,15 +165,27 @@ async function checkControls(items) {
   check("reload redraws the rows", document.querySelectorAll("#tb tr").length > 1);
 
   const word = items.length ? (items[0].repo.split("/")[1] || items[0].repo) : "";
-  sessionStorage.setItem("mt-test-expect", JSON.stringify({word: word, repo: items.length ? items[0].repo : ""}));
   const q = document.getElementById("wait-q");
   if (q && items.length) { q.value = word; q.dispatchEvent(new Event("input", {bubbles: true})); }
   const repo = document.getElementById("wait-repo");
   if (repo && items.length) { repo.value = items[0].repo; repo.dispatchEvent(new Event("change", {bubbles: true})); }
+  const chip = document.querySelector('#wait-kinds button[data-wait-kind="check"]') ||
+               document.querySelector('#wait-kinds button[data-wait-kind="stale"]') ||
+               document.querySelector('#wait-kinds button[data-wait-kind=""]');
+  if (chip) chip.click();
   const qc = document.getElementById("qc");
   if (qc) { qc.value = "policy"; qc.dispatchEvent(new Event("input", {bubbles: true})); }
+  sessionStorage.setItem("mt-test-expect", JSON.stringify({
+    word: word, repo: items.length ? items[0].repo : "",
+    hash: location.hash, kind: chip ? (chip.dataset.waitKind || "") : ""
+  }));
 }
 async function run() {
+  const copied = [];
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: {writeText: text => { copied.push(text); return Promise.resolve(); }}
+  });
   const items = Array.isArray(DATA.waiting) ? DATA.waiting : [];
   const closed = Array.isArray(DATA.closed) ? DATA.closed : [];
   check("author heading", document.querySelector("h1").textContent === DATA.author);
@@ -170,6 +245,33 @@ async function run() {
     check("Clear filters resets the repo menu", repo.value === "");
     check("Clear filters hides the button", !clearButton());
     check("Clear filters resets the chips", document.querySelector('#wait-kinds button[data-wait-kind=""]').classList.contains("on"));
+    check("Clear filters removes the hash", location.hash === "", location.hash);
+
+    const first = items[0];
+    const shareWord = first.repo.split("/")[1] || first.repo;
+    const want = "#wait=check&repo=" + encodeURIComponent(first.repo) + "&q=" + encodeURIComponent(shareWord);
+    location.hash = want;
+    await waitUntil(() => document.querySelector('#wait-kinds button[data-wait-kind="check"]').classList.contains("on"), 1500);
+    check("shared hash sets the kind chip", document.querySelector('#wait-kinds button[data-wait-kind="check"]').classList.contains("on"));
+    check("shared hash sets the repo menu", repo.value === first.repo, repo.value);
+    check("shared hash sets the search text", q.value === shareWord, q.value);
+    const sharedRows = items.filter(w => kindGroup(w.kind) === "check" && w.repo === first.repo && matches(w, [shareWord])).length;
+    check("shared hash filters the rows", visibleWaitRows().length === sharedRows, visibleWaitRows().length + " vs " + sharedRows);
+    const matchesHash = location.hash === want;
+    check("filters rewrite the hash after a shared link", matchesHash, location.hash);
+    copied.length = 0;
+    document.getElementById("wait-share").click();
+    await new Promise(r => setTimeout(r, 30));
+    check("Copy filter link copies the hash link", copied.length === 1 && copied[0].endsWith(want), copied[0] || "");
+    check("Copy filter link shows a done label", document.getElementById("wait-share").textContent.includes("Copied"));
+    if (clearButton()) clearButton().click();
+    else {
+      q.value = ""; q.dispatchEvent(new Event("input", {bubbles: true}));
+      repo.value = ""; repo.dispatchEvent(new Event("change", {bubbles: true}));
+      document.querySelector('#wait-kinds button[data-wait-kind=""]').click();
+    }
+    check("clearing after a shared link removes the hash", location.hash === "", location.hash);
+    check("clearing after a shared link restores rows", visibleWaitRows().length === items.length);
   }
 
   if (closed.length) {
@@ -218,7 +320,8 @@ async function run() {
     firstTab.click();
     check("notification tab becomes active", firstTab.classList.contains("on"));
   }
-  await checkControls(items);
+  await checkSyncConflict();
+  await checkControls(items, copied);
 }
 </script>
 """
@@ -332,8 +435,9 @@ def main():
         for failure in failures:
             print("  " + failure)
         return 1
-    print("browser test passed: queue filters, Clear filters, remembered filters, reload, "
-          "copy summary, closed filters, theme, notifications, error state")
+    print("browser test passed: queue filters, shared filter links, remembered filters, "
+          "sync conflict retry, reload, copy summary, closed filters, theme, notifications, "
+          "error state")
     return 0
 
 

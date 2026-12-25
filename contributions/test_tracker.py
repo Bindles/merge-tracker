@@ -1740,6 +1740,9 @@ def test_site_queue_controls():
     assert "merge-tracker-view" in html and "function saveView()" in html and "function loadView()" in html
     assert "function summaryText()" in html and "Dashboard data reloaded." in html
     assert "This data is more than a day old." in html
+    assert "function waitHash()" in html and "function readWaitHash()" in html
+    assert 'id="wait-share"' in html and "Copy a link to these filters" in html
+    assert 'addEventListener("hashchange"' in html
     assert "const chipLabel = r =>" in html and "shortCounts[short] > 1" in html
     assert "wireWaiting();" in html
     print("site: queue repo filter, waiting filter, search, and copy link")

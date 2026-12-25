@@ -2,14 +2,13 @@
 
 This is a small native desktop app. It reads the merge tracker's `data.json`
 and shows the author, four totals (merged, closed, lines changed, score), a
-search box, and every merge in a scrollable list, sorted by score or newest
-first. It is the
+search box, and a scrollable list with three tabs: **Merged** (sorted by score
+or newest first), **Closed** without merging, and **Waiting** on you. It is the
 second app in this repository; the first is the web dashboard in
 [`../contributions/`](../contributions/).
 
-It does not show the closed-without-merge list, the waiting queue, or the
-notifications. Those live in the web dashboard. See the open ideas in
-[`../TODO.md`](../TODO.md).
+It does not show the notification panel, sync, or the share cards. Those live
+in the web dashboard. See the open ideas in [`../TODO.md`](../TODO.md).
 
 It is also a tutorial. You build the app one idea at a time: a window, a data
 type, state, a layout, a search box, a scrollable list, and a button. The
@@ -1159,23 +1158,25 @@ little room for rows.
 
 ## What the app does now, and what is open
 
-What works: reading `data.json` (or a path you pass), the four totals, a
-score-order list or newest merge first via the **Sort** button,
-case-insensitive search across repo, title, and `#number`, Esc to clear, Clear
-button, Up and Down to pick a row and Enter to open that pull request in your
-browser, **Copy summary** for a one-line clipboard summary, Reload data with a
-status line under the list, a `reverted` tag on reverted merges, remembered
-search text and sort choice (saved to `~/.config/merge-tracker/gpui-state.json`,
-under `$XDG_CONFIG_HOME` when set), the empty and error cards, and the trigram
-index for files with 10,000 or more merges. The 9 tests run without a window:
-`cargo test`. The benchmark runs without a window:
+What works: reading `data.json` (or a path you pass), the four totals, three
+tabs (**Merged**, **Closed**, **Waiting**) with their own row counts, the merged
+list in score order or newest merge first via the **Sort** button,
+case-insensitive search across repo, title, and `#number` (on the active tab),
+Esc to clear, Clear button, Up and Down to pick a row and Enter or a click to
+open that pull request in your browser, **Copy summary** for a one-line
+clipboard summary, Reload data with a status line under the list, a `reverted`
+tag on reverted merges, remembered search text, sort choice, and tab (saved to
+`~/.config/merge-tracker/gpui-state.json`, under `$XDG_CONFIG_HOME` when set),
+the empty and error cards, and the trigram index for files with 10,000 or more
+merges. The closed rows show repo, title, reason, close date, and number; the
+waiting rows show repo, next action, kind, who it waits on, and number. The 10
+tests run without a window: `cargo test`. The benchmark runs without a window:
 `cargo run --release -- --bench`.
 
 Open ideas, not built yet (also in [`../TODO.md`](../TODO.md)):
 
-- A closed-without-merge list and a waiting queue.
-- Click a row to open it; today Enter opens the selected row, which keeps the
-  search box focused.
+- A notification panel like the web dashboard; today the app reads the data
+  snapshot and does not track read, snooze, or dismiss state.
 
 When you change the app, keep the loop: change state, call `cx.notify()`, and
 let `render` describe the result. That is the whole pattern.

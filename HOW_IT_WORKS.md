@@ -249,6 +249,7 @@ let data = prepare(Data {
 | `prepare_adds_an_index_only_at_the_row_threshold` | the index is built at the threshold, not below it |
 | `summary_text_lists_the_totals` | the clipboard summary has the author, counts, lines, files, and score |
 | `date_sort_puts_newest_first_still_using_the_search` | date order puts newest first and keeps the active search |
+| `closed_and_waiting_tabs_have_their_own_search` | the closed and waiting tabs filter only their own rows |
 
 The index test starts with the three demo rows, adds seven filler rows, and
 forces `SearchIndex::build`. It then runs 17 queries through both

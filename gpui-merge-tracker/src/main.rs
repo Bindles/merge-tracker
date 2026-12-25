@@ -33,6 +33,10 @@ struct Data {
     generated_at: String,
     totals: Totals,
     merges: Vec<Merge>,
+    #[serde(default)]
+    closed: Vec<Closed>,
+    #[serde(default)]
+    waiting: Vec<Waiting>,
     /// Only built for large files. It turns a 3+ byte query into a small
     /// candidate range, then the search checks each candidate.
     #[serde(skip)]
@@ -62,6 +66,68 @@ struct Merge {
     /// built once, not on every key press.
     #[serde(skip)]
     search: String,
+}
+
+/// One closed pull request that was not merged.
+#[derive(Debug, Deserialize)]
+struct Closed {
+    repo: String,
+    number: u64,
+    title: String,
+    #[serde(default)]
+    url: String,
+    #[serde(default)]
+    closed_at: String,
+    #[serde(default)]
+    reason_label: String,
+    #[serde(default)]
+    close_reason: String,
+    #[serde(skip)]
+    search: String,
+}
+
+/// One pull request that waits on the author.
+#[derive(Debug, Deserialize)]
+struct Waiting {
+    repo: String,
+    number: u64,
+    title: String,
+    #[serde(default)]
+    url: String,
+    #[serde(default)]
+    kind: String,
+    #[serde(default)]
+    waiting_on: String,
+    #[serde(default)]
+    action: String,
+    #[serde(skip)]
+    search: String,
+}
+
+/// The list that the window shows. Search and the arrow keys act on the tab.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Tab {
+    Merged,
+    Closed,
+    Waiting,
+}
+
+impl Tab {
+    fn key(self) -> &'static str {
+        match self {
+            Tab::Merged => "merged",
+            Tab::Closed => "closed",
+            Tab::Waiting => "waiting",
+        }
+    }
+
+    fn from_key(key: &str) -> Tab {
+        match key {
+            "closed" => Tab::Closed,
+            "waiting" => Tab::Waiting,
+            _ => Tab::Merged,
+        }
+    }
 }
 
 /// Rows are small, so the index uses byte trigrams. A query of three or more
@@ -200,6 +266,8 @@ struct SavedView {
     query: String,
     #[serde(default)]
     by_date: bool,
+    #[serde(default)]
+    tab: String,
 }
 
 fn state_path() -> Option<std::path::PathBuf> {
@@ -236,6 +304,7 @@ struct Tracker {
     visible: Rc<Vec<usize>>,
     selected: Option<usize>,
     by_date: bool,
+    tab: Tab,
     notice: Option<String>,
     search_focus: FocusHandle,
     list_scroll: UniformListScrollHandle,
@@ -246,7 +315,8 @@ impl Tracker {
         let (data, error) = Self::read(&path);
         let data = data.map(prepare).map(Rc::new);
         let saved = load_view();
-        let visible = visible_sorted(&data, &saved.query, saved.by_date);
+        let tab = Tab::from_key(&saved.tab);
+        let visible = visible_sorted(&data, tab, &saved.query, saved.by_date);
         Self {
             path,
             data,
@@ -255,6 +325,7 @@ impl Tracker {
             visible,
             selected: None,
             by_date: saved.by_date,
+            tab,
             notice: None,
             search_focus: cx.focus_handle(),
             list_scroll: UniformListScrollHandle::new(),
@@ -274,7 +345,7 @@ impl Tracker {
     fn reload(&mut self, cx: &mut Context<Self>) {
         let (data, error) = Self::read(&self.path);
         let data = data.map(prepare).map(Rc::new);
-        let visible = visible_sorted(&data, &self.query, self.by_date);
+        let visible = visible_sorted(&data, self.tab, &self.query, self.by_date);
         self.data = data;
         self.visible = visible;
         self.selected = None;
@@ -295,12 +366,41 @@ impl Tracker {
     /// redraws only when the text really changed.
     fn set_query(&mut self, query: String, cx: &mut Context<Self>) {
         self.query = query;
-        self.visible = visible_sorted(&self.data, &self.query, self.by_date);
+        self.visible = visible_sorted(&self.data, self.tab, &self.query, self.by_date);
         self.selected = None;
         self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
         save_view(&SavedView {
             query: self.query.clone(),
             by_date: self.by_date,
+            tab: self.tab.key().to_string(),
+        });
+        cx.notify();
+    }
+
+    /// Switch between the merged, closed, and waiting lists.
+    fn switch_tab(&mut self, tab: Tab, cx: &mut Context<Self>) {
+        if self.tab == tab {
+            return;
+        }
+        self.tab = tab;
+        self.visible = visible_sorted(&self.data, self.tab, &self.query, self.by_date);
+        self.selected = None;
+        self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
+        save_view(&SavedView {
+            query: self.query.clone(),
+            by_date: self.by_date,
+            tab: self.tab.key().to_string(),
+        });
+        self.notice = Some(match tab {
+            Tab::Merged => format!("Showing {} merges.", self.visible.len()),
+            Tab::Closed => format!(
+                "Showing {} closed pull requests without a merge.",
+                self.visible.len()
+            ),
+            Tab::Waiting => format!(
+                "Showing {} pull requests waiting on you.",
+                self.visible.len()
+            ),
         });
         cx.notify();
     }
@@ -324,6 +424,14 @@ impl Tracker {
         cx.notify();
     }
 
+    /// Pick a row with the mouse and open its pull request.
+    fn open_row(&mut self, index: usize, cx: &mut Context<Self>) {
+        if index < self.visible.len() {
+            self.selected = Some(index);
+            self.open_selected(cx);
+        }
+    }
+
     /// Open the selected row's pull request in the default browser.
     fn open_selected(&mut self, cx: &mut Context<Self>) {
         let Some(index) = self.selected else {
@@ -335,8 +443,21 @@ impl Tracker {
         let Some(&row) = self.visible.get(index) else {
             return;
         };
-        let merge = &data.merges[row];
-        let url = format!("https://github.com/{}/pull/{}", merge.repo, merge.number);
+        let (repo, number, link) = match self.tab {
+            Tab::Merged => {
+                let merge = &data.merges[row];
+                (merge.repo.clone(), merge.number, String::new())
+            }
+            Tab::Closed => {
+                let closed = &data.closed[row];
+                (closed.repo.clone(), closed.number, closed.url.clone())
+            }
+            Tab::Waiting => {
+                let waiting = &data.waiting[row];
+                (waiting.repo.clone(), waiting.number, waiting.url.clone())
+            }
+        };
+        let url = pull_url(&repo, number, &link);
         let spawned = if cfg!(target_os = "macos") {
             std::process::Command::new("open").arg(&url).spawn()
         } else if cfg!(target_os = "windows") {
@@ -347,7 +468,7 @@ impl Tracker {
             std::process::Command::new("xdg-open").arg(&url).spawn()
         };
         self.notice = Some(if spawned.is_ok() {
-            format!("Opened {}#{} in the browser.", merge.repo, merge.number)
+            format!("Opened {repo}#{number} in the browser.")
         } else {
             "Could not open a browser. Select the row again and check xdg-open.".to_string()
         });
@@ -357,12 +478,13 @@ impl Tracker {
     /// Switch between score order and newest merge first.
     fn toggle_sort(&mut self, cx: &mut Context<Self>) {
         self.by_date = !self.by_date;
-        self.visible = visible_sorted(&self.data, &self.query, self.by_date);
+        self.visible = visible_sorted(&self.data, self.tab, &self.query, self.by_date);
         self.selected = None;
         self.list_scroll.scroll_to_item(0, ScrollStrategy::Top);
         save_view(&SavedView {
             query: self.query.clone(),
             by_date: self.by_date,
+            tab: self.tab.key().to_string(),
         });
         self.notice = Some(if self.by_date {
             "Sorted by newest merge first.".to_string()
@@ -496,12 +618,21 @@ impl Tracker {
         let data = self.data.as_ref().expect("dashboard needs data").clone();
         let visible = self.visible.clone();
         let rows_data = data.clone();
+        let tab = self.tab;
         let count = visible.len();
-        let total = data.merges.len();
-        let heading = if self.query.trim().is_empty() {
-            "Every merge"
-        } else {
+        let total = match tab {
+            Tab::Merged => data.merges.len(),
+            Tab::Closed => data.closed.len(),
+            Tab::Waiting => data.waiting.len(),
+        };
+        let heading = if !self.query.trim().is_empty() {
             "Search results"
+        } else {
+            match tab {
+                Tab::Merged => "Every merge",
+                Tab::Closed => "Closed without merging",
+                Tab::Waiting => "Waiting on you",
+            }
         };
         let count_label = if count > 8 {
             format!("{count} of {total} · scroll")
@@ -510,32 +641,51 @@ impl Tracker {
         };
 
         let selected_row = self.selected;
-        let rows = uniform_list("all-merges", count, move |range, _, _| {
+        let tracker = cx.entity().downgrade();
+        let list_id = match tab {
+            Tab::Merged => "rows-merged",
+            Tab::Closed => "rows-closed",
+            Tab::Waiting => "rows-waiting",
+        };
+        let rows = uniform_list(list_id, count, move |range, _, _| {
             range
                 .map(|index| {
-                    merge_row(
-                        &rows_data.merges[visible[index]],
-                        selected_row == Some(index),
-                    )
+                    let tracker = tracker.clone();
+                    let selected = selected_row == Some(index);
+                    let row = match tab {
+                        Tab::Merged => merge_row(&rows_data.merges[visible[index]], selected),
+                        Tab::Closed => closed_row(&rows_data.closed[visible[index]], selected),
+                        Tab::Waiting => waiting_row(&rows_data.waiting[visible[index]], selected),
+                    };
+                    row.id((list_id, index))
+                        .cursor_pointer()
+                        .on_click(move |_, _, cx| {
+                            let _ = tracker.update(cx, |this, cx| this.open_row(index, cx));
+                        })
                 })
                 .collect::<Vec<_>>()
         })
         .track_scroll(&self.list_scroll)
         .h_full();
 
+        let empty_text = if !self.query.trim().is_empty() {
+            format!(
+                "Nothing in this tab matches \"{}\". Press Esc to clear the search.",
+                self.query.trim()
+            )
+        } else {
+            match tab {
+                Tab::Merged => "No merges in this data file.".to_string(),
+                Tab::Closed => "No closed pull requests in this data file.".to_string(),
+                Tab::Waiting => "Nothing is waiting on you.".to_string(),
+            }
+        };
         let list_body = if count == 0 {
             div()
                 .p_6()
                 .text_sm()
                 .text_color(rgb(DIM))
-                .child(if self.query.trim().is_empty() {
-                    "No merges in this data file.".to_string()
-                } else {
-                    format!(
-                        "No merge matches \"{}\". Press Esc to clear the search.",
-                        self.query.trim()
-                    )
-                })
+                .child(empty_text)
                 .into_any_element()
         } else {
             rows.into_any_element()
@@ -624,6 +774,54 @@ impl Tracker {
             .child(
                 div()
                     .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .id("tab-merged")
+                            .cursor_pointer()
+                            .px_3()
+                            .py_1()
+                            .rounded_md()
+                            .border_1()
+                            .border_color(rgb(if tab == Tab::Merged { BLUE } else { LINE }))
+                            .bg(rgb(if tab == Tab::Merged { 0xeef4ff } else { 0xffffff }))
+                            .text_sm()
+                            .child(format!("Merged ({})", data.merges.len()))
+                            .on_click(cx.listener(|this, _, _, cx| this.switch_tab(Tab::Merged, cx))),
+                    )
+                    .child(
+                        div()
+                            .id("tab-closed")
+                            .cursor_pointer()
+                            .px_3()
+                            .py_1()
+                            .rounded_md()
+                            .border_1()
+                            .border_color(rgb(if tab == Tab::Closed { BLUE } else { LINE }))
+                            .bg(rgb(if tab == Tab::Closed { 0xeef4ff } else { 0xffffff }))
+                            .text_sm()
+                            .child(format!("Closed ({})", data.closed.len()))
+                            .on_click(cx.listener(|this, _, _, cx| this.switch_tab(Tab::Closed, cx))),
+                    )
+                    .child(
+                        div()
+                            .id("tab-waiting")
+                            .cursor_pointer()
+                            .px_3()
+                            .py_1()
+                            .rounded_md()
+                            .border_1()
+                            .border_color(rgb(if tab == Tab::Waiting { BLUE } else { LINE }))
+                            .bg(rgb(if tab == Tab::Waiting { 0xeef4ff } else { 0xffffff }))
+                            .text_sm()
+                            .child(format!("Waiting ({})", data.waiting.len()))
+                            .on_click(cx.listener(|this, _, _, cx| this.switch_tab(Tab::Waiting, cx))),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
                     .flex_col()
                     .flex_1()
                     .min_h(px(0.))
@@ -655,7 +853,7 @@ impl Tracker {
                     .text_color(rgb(DIM))
                     .child(match &self.notice {
                         Some(text) => text.clone(),
-                        None => "Read from data.json. Press Reload after a new build. Up and Down pick a row; Enter opens it.".to_string(),
+                        None => "Read from data.json. Press Reload after a new build. Up and Down pick a row; Enter or a click opens it.".to_string(),
                     }),
             )
     }
@@ -710,6 +908,22 @@ fn prepare_unindexed(mut data: Data) -> Data {
         // across the repo and title, because the separator is not a space.
         merge.search = format!("{repo}\u{1f}{title}\u{1f}#{}", merge.number);
     }
+    for closed in &mut data.closed {
+        closed.search = format!(
+            "{}\u{1f}{}\u{1f}#{}",
+            closed.repo.to_lowercase(),
+            closed.title.to_lowercase(),
+            closed.number
+        );
+    }
+    for waiting in &mut data.waiting {
+        waiting.search = format!(
+            "{}\u{1f}{}\u{1f}#{}",
+            waiting.repo.to_lowercase(),
+            waiting.title.to_lowercase(),
+            waiting.number
+        );
+    }
     data.merges.sort_by(|a, b| b.score.total_cmp(&a.score));
     data
 }
@@ -763,21 +977,47 @@ fn scan_prepared(data: &Data, needle: &str) -> Vec<usize> {
 
 /// The one place that builds the visible indexes for a data set and query.
 /// Search results stay in score order, or newest merge first when `by_date` is set.
-fn visible_sorted(data: &Option<Rc<Data>>, query: &str, by_date: bool) -> Rc<Vec<usize>> {
-    let mut indexes = match data.as_ref() {
-        Some(data) => search_indices(data, query),
-        None => Vec::new(),
+fn visible_sorted(
+    data: &Option<Rc<Data>>,
+    tab: Tab,
+    query: &str,
+    by_date: bool,
+) -> Rc<Vec<usize>> {
+    let Some(data) = data.as_ref() else {
+        return Rc::new(Vec::new());
     };
-    if by_date {
-        if let Some(data) = data.as_ref() {
-            indexes.sort_by(|a, b| {
-                let left = &data.merges[*a];
-                let right = &data.merges[*b];
-                right.merged_at.cmp(&left.merged_at)
-            });
+    match tab {
+        Tab::Merged => {
+            let mut indexes = search_indices(data, query);
+            if by_date {
+                indexes
+                    .sort_by(|a, b| data.merges[*b].merged_at.cmp(&data.merges[*a].merged_at));
+            }
+            Rc::new(indexes)
         }
+        Tab::Closed => Rc::new(filter_search(
+            data.closed.iter().map(|row| row.search.as_str()),
+            query,
+        )),
+        Tab::Waiting => Rc::new(filter_search(
+            data.waiting.iter().map(|row| row.search.as_str()),
+            query,
+        )),
     }
-    Rc::new(indexes)
+}
+
+/// A plain word scan for the closed and waiting lists, which stay small.
+fn filter_search<'a>(texts: impl Iterator<Item = &'a str>, query: &str) -> Vec<usize> {
+    let words: Vec<String> = query
+        .to_lowercase()
+        .split_whitespace()
+        .map(String::from)
+        .collect();
+    texts
+        .enumerate()
+        .filter(|(_, text)| words.iter().all(|word| text.contains(word.as_str())))
+        .map(|(index, _)| index)
+        .collect()
 }
 
 /// Each row has a fixed height, because `uniform_list` measures the first row
@@ -824,6 +1064,115 @@ fn merge_row(merge: &Merge, selected: bool) -> Div {
     } else {
         row
     }
+}
+
+fn pull_url(repo: &str, number: u64, url: &str) -> String {
+    if url.is_empty() {
+        format!("https://github.com/{repo}/pull/{number}")
+    } else {
+        url.to_string()
+    }
+}
+
+fn row_shell(selected: bool) -> Div {
+    let row = div()
+        .flex()
+        .items_center()
+        .gap_4()
+        .h(px(44.))
+        .border_b_1()
+        .border_color(rgb(LINE));
+    if selected {
+        row.bg(rgb(0xeef4ff))
+    } else {
+        row
+    }
+}
+
+/// One closed pull request: repo, title, reason, close date, and number.
+fn closed_row(closed: &Closed, selected: bool) -> Div {
+    let reason = if closed.reason_label.is_empty() {
+        closed.close_reason.clone()
+    } else {
+        closed.reason_label.clone()
+    };
+    row_shell(selected)
+        .child(
+            div()
+                .w(px(230.))
+                .text_sm()
+                .text_color(rgb(DIM))
+                .truncate()
+                .child(closed.repo.clone()),
+        )
+        .child(div().flex_1().truncate().child(closed.title.clone()))
+        .child(
+            div()
+                .w(px(170.))
+                .text_xs()
+                .text_color(rgb(DIM))
+                .truncate()
+                .child(reason),
+        )
+        .child(
+            div()
+                .w(px(90.))
+                .text_xs()
+                .text_color(rgb(DIM))
+                .child(closed.closed_at.get(..10).unwrap_or("").to_string()),
+        )
+        .child(
+            div()
+                .text_sm()
+                .text_color(rgb(DIM))
+                .child(format!("#{}", closed.number)),
+        )
+}
+
+/// One waiting pull request: repo, next action, kind, who it waits on, number.
+fn waiting_row(waiting: &Waiting, selected: bool) -> Div {
+    let tag = match waiting.kind.as_str() {
+        "comment" | "changes_requested" => "needs you",
+        "check_failed" => "failing check",
+        "stale" => "stale",
+        _ => "waiting",
+    };
+    let text = if waiting.action.is_empty() {
+        waiting.title.clone()
+    } else {
+        waiting.action.clone()
+    };
+    row_shell(selected)
+        .child(
+            div()
+                .w(px(230.))
+                .text_sm()
+                .text_color(rgb(DIM))
+                .truncate()
+                .child(waiting.repo.clone()),
+        )
+        .child(div().flex_1().truncate().child(text))
+        .child(
+            div()
+                .w(px(110.))
+                .text_xs()
+                .text_color(rgb(DIM))
+                .child(tag),
+        )
+        .child(
+            div()
+                .w(px(90.))
+                .text_xs()
+                .text_color(rgb(DIM))
+                .truncate()
+                .child(waiting.waiting_on.clone()),
+        )
+        .child(
+            div()
+                .text_sm()
+                .text_color(rgb(DIM))
+                .child(format!("#{}", waiting.number)),
+        )
 }
 
 /// A one-line summary for the clipboard.
@@ -988,6 +1337,26 @@ mod tests {
                 row("owner/other", 2312, "docs only", 1.0),
                 row("rust-lang/rust", 7, "Fix docs", 3.0),
             ],
+            closed: vec![Closed {
+                repo: "owner/other".to_string(),
+                number: 8,
+                title: "old idea".to_string(),
+                url: String::new(),
+                closed_at: "2026-12-01T00:00:00Z".to_string(),
+                reason_label: "Not accepted".to_string(),
+                close_reason: "not_accepted".to_string(),
+                search: String::new(),
+            }],
+            waiting: vec![Waiting {
+                repo: "owner/project3".to_string(),
+                number: 9,
+                title: "fix a bug".to_string(),
+                url: String::new(),
+                kind: "check_failed".to_string(),
+                waiting_on: "CI".to_string(),
+                action: "Fix failing check".to_string(),
+                search: String::new(),
+            }],
             search_index: None,
         })
     }
@@ -1142,7 +1511,7 @@ mod tests {
         data.merges[2].merged_at = "2026-12-02T00:00:00Z".to_string();
         let data = Some(Rc::new(data));
         let dates = |query: &str| -> Vec<String> {
-            visible_sorted(&data, query, true)
+            visible_sorted(&data, Tab::Merged, query, true)
                 .iter()
                 .map(|index| data.as_ref().unwrap().merges[*index].merged_at.clone())
                 .collect()
@@ -1157,8 +1526,22 @@ mod tests {
         );
         assert_eq!(dates("docs").len(), 2);
         assert_eq!(
-            visible_sorted(&data, "", false).len(),
-            visible_sorted(&data, "", true).len()
+            visible_sorted(&data, Tab::Merged, "", false).len(),
+            visible_sorted(&data, Tab::Merged, "", true).len()
         );
+    }
+
+    #[test]
+    fn closed_and_waiting_tabs_have_their_own_search() {
+        let data = Some(Rc::new(demo_data()));
+        assert_eq!(visible_sorted(&data, Tab::Closed, "", false).len(), 1);
+        assert_eq!(visible_sorted(&data, Tab::Closed, "old idea", false).len(), 1);
+        assert_eq!(visible_sorted(&data, Tab::Closed, "fix", false).len(), 0);
+        assert_eq!(visible_sorted(&data, Tab::Waiting, "", false).len(), 1);
+        assert_eq!(visible_sorted(&data, Tab::Waiting, "project3", false).len(), 1);
+        assert_eq!(visible_sorted(&data, Tab::Waiting, "docs", false).len(), 0);
+        assert_eq!(Tab::from_key("closed").key(), "closed");
+        assert_eq!(Tab::from_key("waiting").key(), "waiting");
+        assert_eq!(Tab::from_key("other").key(), "merged");
     }
 }

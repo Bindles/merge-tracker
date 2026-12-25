@@ -80,7 +80,7 @@ h1{font-size:34px;line-height:1.1;margin:0 0 10px;letter-spacing:-.02em;font-wei
 .card h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 18px;font-weight:650}
 .card h3{font-size:13px;margin:20px 0 8px}
 .wait{padding:0;overflow:hidden}
-.wait-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 14px}
+.wait-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 14px}.wait-top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}#wait-share{white-space:nowrap}
 .wait h2{font-size:19px;line-height:1.2;margin:0;letter-spacing:-.01em;text-transform:none;color:var(--ink);font-weight:650}
 .wait-note{margin:4px 0 0;color:var(--dim);font-size:12.5px}
 .count-pill{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
@@ -1017,6 +1017,16 @@ function draw() {
   if (waitQEl) waitQEl.value = waitQuery; else waitQuery = "";
   if (!["", "you", "check", "stale", "other"].includes(waitKind)) waitKind = "";
   paintWaiting();
+  // A shared link (#wait=...&repo=...&q=...) wins over the saved view.
+  if (readWaitHash()) {
+    if (waitRepoEl && ![...waitRepoEl.options].some(o => o.value === waitRepo)) waitRepo = "";
+    if (waitRepoEl) waitRepoEl.value = waitRepo;
+    if (waitQEl) waitQEl.value = waitQuery;
+    paintWaiting();
+    saveView();
+  } else {
+    syncWaitHash();
+  }
 
   const base = new URL(".", location.href).href;
   document.getElementById("share-badge").textContent =
@@ -1220,21 +1230,76 @@ function clearWaitFilters() {
   if (q) q.value = "";
   paintWaiting();
   saveView();
+  syncWaitHash();
 }
+
+// The waiting filters live in the URL hash (#wait=check&repo=owner/name&q=text)
+// so a filtered link can be shared. An empty filter set removes the hash.
+function waitHash() {
+  const p = new URLSearchParams();
+  if (waitKind) p.set("wait", waitKind);
+  if (waitRepo) p.set("repo", waitRepo);
+  if (waitQuery.trim()) p.set("q", waitQuery.trim());
+  const s = p.toString();
+  return s ? "#" + s : "";
+}
+function syncWaitHash() {
+  const next = waitHash();
+  if (location.hash === next) return;
+  try {
+    history.replaceState(null, "", location.pathname + location.search + next);
+  } catch (e) {
+    if (next) location.hash = next;
+  }
+}
+function readWaitHash() {
+  const h = location.hash.replace(/^#/, "");
+  if (!h) return false;
+  const p = new URLSearchParams(h);
+  if (!(p.has("wait") || p.has("repo") || p.has("q"))) return false;
+  const kind = p.get("wait") || "";
+  waitKind = ["", "you", "check", "stale", "other"].includes(kind) ? kind : "";
+  waitRepo = p.get("repo") || "";
+  waitQuery = p.get("q") || "";
+  return true;
+}
+function applyWaitHash() {
+  if (!DATA) return;
+  const had = readWaitHash();
+  if (!had) { waitRepo = ""; waitKind = ""; waitQuery = ""; }
+  const repoEl = document.getElementById("wait-repo");
+  if (repoEl && ![...repoEl.options].some(o => o.value === waitRepo)) waitRepo = "";
+  const qEl = document.getElementById("wait-q");
+  if (repoEl) repoEl.value = waitRepo;
+  if (qEl) qEl.value = waitQuery;
+  paintWaiting();
+  saveView();
+  syncWaitHash();
+}
+window.addEventListener("hashchange", applyWaitHash);
 
 function wireWaiting() {
   const box = document.getElementById("waiting");
   if (!box) return;
   box.addEventListener("input", e => {
-    if (e.target.id === "wait-q") { waitQuery = e.target.value; paintWaiting(); saveView(); }
+    if (e.target.id === "wait-q") { waitQuery = e.target.value; paintWaiting(); saveView(); syncWaitHash(); }
   });
   box.addEventListener("change", e => {
-    if (e.target.id === "wait-repo") { waitRepo = e.target.value; paintWaiting(); saveView(); }
+    if (e.target.id === "wait-repo") { waitRepo = e.target.value; paintWaiting(); saveView(); syncWaitHash(); }
   });
   box.addEventListener("click", e => {
     const chip = e.target.closest("button[data-wait-kind]");
-    if (chip) { waitKind = chip.dataset.waitKind || ""; paintWaiting(); saveView(); return; }
+    if (chip) { waitKind = chip.dataset.waitKind || ""; paintWaiting(); saveView(); syncWaitHash(); return; }
     if (e.target.closest("button[data-clear-wait]")) { clearWaitFilters(); return; }
+    if (e.target.id === "wait-share") {
+      const share = e.target;
+      copyText(location.href, () => {
+        share.textContent = "Copied ✓";
+        share.classList.add("done");
+        setTimeout(() => { share.textContent = "Copy filter link"; share.classList.remove("done"); }, 1400);
+      });
+      return;
+    }
     const copy = e.target.closest("button[data-copy-pr]");
     if (!copy) return;
     const label = copy.textContent;
@@ -1291,8 +1356,10 @@ function waitingHtml(d) {
   const note = items.length ? '<p class="wait-note">Newest first. Answered comments and merged pull requests are hidden.' +
     (old ? ' This data is more than a day old.' : '') + '</p>' : "";
   const pill = items.length ? '<span class="count-pill" id="wait-count" role="status" aria-live="polite">' + items.length + '</span>' : "";
+  const share = items.length ? '<button id="wait-share" class="tool small" type="button" aria-label="Copy a link to these filters" title="Copy a link to these filters">Copy filter link</button>' : "";
   return '<section class="card wait" id="waiting" aria-labelledby="waiting-title">' +
-    '<div class="wait-top"><div><h2 id="waiting-title">Waiting on you</h2>' + note + '</div>' + pill + '</div>' +
+    '<div class="wait-top"><div><h2 id="waiting-title">Waiting on you</h2>' + note + '</div>' +
+    '<div class="wait-top-right">' + share + pill + '</div></div>' +
     tools + body + '</section>';
 }
 
