@@ -103,7 +103,8 @@ request, then failing check, then stale. `totals.waiting` and
 `totals.waiting_complete` give the count and the check state.
 On the page, the queue has a repo menu (show one repo), chips for what is
 waiting (Waiting on you, Failing checks, Stale), a search box across PR number,
-title, and repo, and a Copy link button on each row.
+title, and repo, and a Copy link button on each row. If a filter shows no rows,
+a **Clear filters** button resets the menu, the chips, and the search box.
 
 ## Notifications and needs attention
 

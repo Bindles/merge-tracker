@@ -1154,8 +1154,8 @@ def waiting_for_pr(pr, author, now):
         draft = bool(pr.get("isDraft"))
         signals.append({
             "kind": "stale", "when": updated_at, "login": "", "body": "",
-            "excerpt": (f"Draft, no activity for {int(round(days))} days." if draft
-                        else f"No activity for {int(round(days))} days."),
+            "excerpt": (f"Draft, no activity for {int(days + 0.5)} days." if draft
+                        else f"No activity for {int(days + 0.5)} days."),
             "url": url,
             "action": ("Update or close this draft" if draft
                        else "Nudge reviewer or update the PR"),
@@ -1236,7 +1236,7 @@ def waiting_for_pr(pr, author, now):
         stale_item = {
             "kind": "pr", "repo": repo, "number": number, "title": title, "url": url,
             "days_inactive": days, "waiting_on": who,
-            "reason": f"no activity for {int(round(days))} days",
+            "reason": f"no activity for {int(days + 0.5)} days",
         }
     return waiting, comment_alert, open_alert, stale_item
 

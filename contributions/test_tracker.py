@@ -804,6 +804,11 @@ def test_waiting_checks_and_stale():
     assert stale["kind"] == "pr" and stale["number"] == 7
     draft = open_pr(updatedAt="2026-12-10T00:00:00Z", isDraft=True)
     assert refresh.waiting_for_pr(draft, "alice", NOW)[0]["action"] == "Update or close this draft"
+    # 10.5 days rounds up to 11, not down to 10.
+    half = open_pr(updatedAt="2026-12-13T16:00:00Z")
+    got, _, _, stale = refresh.waiting_for_pr(half, "alice", NOW)
+    assert got["kind"] == "stale" and got["detail"] == "No activity for 11 days.", got["detail"]
+    assert stale["reason"] == "no activity for 11 days", stale["reason"]
     fresh = open_pr(updatedAt="2026-12-23T00:00:00Z")
     assert refresh.waiting_for_pr(fresh, "alice", NOW)[0] is None
     print("waiting: failing checks, status contexts, stale and draft pull requests")
@@ -1624,6 +1629,11 @@ def test_site_queue_controls():
     assert "function copyText(text, done)" in html and "Copied ✓" in html
     assert "Search PR number, title, or repo" in html
     assert "No pull request matches these filters." in html
+    assert "function clearWaitFilters()" in html and 'data-clear-wait' in html
+    assert "Clear filters" in html and ".wait-clear" in html
+    assert "paintWaiting();\n}" in html
+    assert "esc(e.message)" in html and "Could not read data.json" in html
+    assert "const chipLabel = r =>" in html and "shortCounts[short] > 1" in html
     assert "wireWaiting();" in html
     print("site: queue repo filter, waiting filter, search, and copy link")
 

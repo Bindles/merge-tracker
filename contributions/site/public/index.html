@@ -113,6 +113,8 @@ h1{font-size:34px;line-height:1.1;margin:0 0 10px;letter-spacing:-.02em;font-wei
 .wait-copy:hover{border-color:var(--accent);color:var(--accent)}
 .wait-copy.done{color:var(--accent);border-color:var(--accent)}
 .wait-none{list-style:none;color:var(--dim);font-size:13px;padding:18px 0 10px;border-top:1px solid var(--line)}
+.wait-clear{font:inherit;font-size:12px;font-weight:600;padding:3px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--accent);cursor:pointer;margin-left:8px}
+.wait-clear:hover{border-color:var(--accent)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .stat b{display:block;font-size:24px;line-height:1.15;letter-spacing:-.01em;font-weight:650;font-variant-numeric:tabular-nums}
@@ -778,8 +780,8 @@ fetch("data.json", {cache: "no-store"})
   .then(d => { DATA = d; draw(); })
   .catch(e => {
     document.getElementById("app").innerHTML =
-      '<p class="err">Could not read data.json: ' + e.message + "</p>";
-    document.getElementById("lede").textContent = "";
+      '<p class="err">Could not read data.json: ' + esc(e.message) + ". Run contributions/refresh.py, then reload this page.</p>";
+    document.getElementById("lede").textContent = "The dashboard data could not be loaded.";
   });
 
 function draw() {
@@ -932,9 +934,18 @@ function draw() {
     "Data built " + d.generated_at.slice(0, 16).replace("T", " ") +
     " UTC from the GitHub API. Rebuild with contributions/refresh.py.";
 
+  const shortCounts = {};
+  repos.forEach(r => {
+    const short = r.split("/")[1] || r;
+    shortCounts[short] = (shortCounts[short] || 0) + 1;
+  });
+  const chipLabel = r => {
+    const short = r.split("/")[1] || r;
+    return shortCounts[short] > 1 ? r : short;
+  };
   document.getElementById("chips").innerHTML =
     '<button data-r="" class="on">All</button>' +
-    repos.map(r => '<button data-r="' + r + '">' + r.split("/")[1] + "</button>").join("");
+    repos.map(r => '<button data-r="' + esc(r) + '">' + esc(chipLabel(r)) + "</button>").join("");
 
   document.getElementById("chips").addEventListener("click", e => {
     const b = e.target.closest("button[data-r]");
@@ -1074,14 +1085,25 @@ function paintWaiting() {
   if (!list) return;
   const ref = Date.parse(d.generated_at) || Date.now();
   const shown = waitFiltered(items);
+  const filtered = !!(waitRepo || waitKind || waitQuery.trim());
   list.innerHTML = shown.length
     ? shown.map(w => waitRow(w, ref)).join("")
-    : '<li class="wait-none">No pull request matches these filters.</li>';
+    : '<li class="wait-none">No pull request matches these filters.' +
+      (filtered ? ' <button class="wait-clear" type="button" data-clear-wait>Clear filters</button>' : "") + '</li>';
   const pill = document.getElementById("wait-count");
   if (pill) pill.textContent = shown.length === items.length
     ? String(items.length) : shown.length + " of " + items.length;
   document.querySelectorAll("#wait-kinds button").forEach(b =>
     b.classList.toggle("on", (b.dataset.waitKind || "") === waitKind));
+}
+
+function clearWaitFilters() {
+  waitRepo = ""; waitKind = ""; waitQuery = "";
+  const repo = document.getElementById("wait-repo");
+  const q = document.getElementById("wait-q");
+  if (repo) repo.value = "";
+  if (q) q.value = "";
+  paintWaiting();
 }
 
 function wireWaiting() {
@@ -1096,6 +1118,7 @@ function wireWaiting() {
   box.addEventListener("click", e => {
     const chip = e.target.closest("button[data-wait-kind]");
     if (chip) { waitKind = chip.dataset.waitKind || ""; paintWaiting(); return; }
+    if (e.target.closest("button[data-clear-wait]")) { clearWaitFilters(); return; }
     const copy = e.target.closest("button[data-copy-pr]");
     if (!copy) return;
     const label = copy.textContent;
@@ -1105,6 +1128,7 @@ function wireWaiting() {
       setTimeout(() => { copy.textContent = label; copy.classList.remove("done"); }, 1400);
     });
   });
+  paintWaiting();
 }
 
 function waitingHtml(d) {
@@ -1195,10 +1219,10 @@ function chart(rows) {
 function repoBars(rows, repos) {
   const groups = repos.map(r => ({repo: r, rs: rows.filter(x => x.repo === r)}));
   groups.sort((a, b) => sum(b.rs) - sum(a.rs));
-  const peak = Math.max(...groups.map(g => sum(g.rs)));
+  const peak = Math.max(0, ...groups.map(g => sum(g.rs)));
   return groups.map(g =>
-    '<div class="repo"><a href="https://github.com/' + g.repo + '" target="_blank" rel="noreferrer">' +
-    g.repo + '</a><div class="rack"><i style="width:' + (sum(g.rs) / peak) * 100 + '%"></i></div>' +
+    '<div class="repo"><a href="https://github.com/' + esc(g.repo) + '" target="_blank" rel="noreferrer">' +
+    esc(g.repo) + '</a><div class="rack"><i style="width:' + (peak ? (sum(g.rs) / peak) * 100 : 0) + '%"></i></div>' +
     '<span class="n">' + g.rs.length + " · " + Math.round(sum(g.rs)) + "</span></div>").join("");
 }
 const sum = rs => rs.reduce((s, r) => s + r.score, 0);
@@ -1207,8 +1231,8 @@ function best(rows) {
   const pick = [...rows].sort((a, b) => b.score - a.score).slice(0, 5);
   return '<div class="best">' + pick.map((r, i) =>
     '<div class="best-row"><span class="rank">' + (i + 1) + "</span><span>" +
-    '<a href="' + r.url + '" target="_blank" rel="noreferrer">' + esc(r.title) + "</a>" +
-    '<span class="meta">' + r.repo + " · +" + r.additions + " / −" + r.deletions + "</span></span>" +
+    '<a href="' + esc(r.url) + '" target="_blank" rel="noreferrer">' + esc(r.title) + "</a>" +
+    '<span class="meta">' + esc(r.repo) + " · +" + r.additions + " / −" + r.deletions + "</span></span>" +
     '<span class="score">' + r.score + "</span></div>").join("") + "</div>";
 }
 
@@ -1221,11 +1245,11 @@ function table(rows) {
     return x === y ? 0 : (x < y ? -1 : 1) * sort.dir;
   });
   document.getElementById("tb").innerHTML = list.length ? list.map(r =>
-    "<tr><td>" + r.repo + '</td><td class="num"><a href="' + r.url + '" target="_blank" rel="noreferrer">#' +
-    r.number + "</a></td><td>" + esc(r.title) + "</td><td>" + (r.merged_at || "").slice(0, 10) +
+    "<tr><td>" + esc(r.repo) + '</td><td class="num"><a href="' + esc(r.url) + '" target="_blank" rel="noreferrer">#' +
+    esc(r.number) + "</a></td><td>" + esc(r.title) + "</td><td>" + esc((r.merged_at || "").slice(0, 10)) +
     '</td><td class="num">' + (r.additions == null ? "?" : "+" + r.additions + " / −" + r.deletions) +
     '</td><td class="num">' + (r.files ?? "?") + '</td><td class="num"><span class="sbar"><i style="width:' +
-    r.score + '%"></i></span>' + r.score + ' <span class="tier">' + r.tier + "</span></td></tr>").join("")
+    r.score + '%"></i></span>' + r.score + ' <span class="tier">' + esc(r.tier || "") + "</span></td></tr>").join("")
     : '<tr><td colspan="7" style="color:var(--dim);padding:24px;text-align:center">No merge matches.</td></tr>';
 }
 
