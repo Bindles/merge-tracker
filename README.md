@@ -153,6 +153,38 @@ requests (`owner/repo#123`) to include; other open pull requests stay out.
 from external messages. A failed send warns, keeps the saved state, and retries
 on the next run. Sent IDs are saved in `contributions/notify_state.json`.
 
+### Optional: alerts for reverts and data gaps
+
+`alerts.enabled` in `config.json` sends one short message for each reverted
+merge and each tracker data gap. It is off by default. Each event goes to the
+webhook URL and to the SMTP block when they are set. A data gap is one of:
+
+- a pull request that disappeared from the API (a 404, or a row that the fresh
+  search no longer returns)
+- a repo that fails to fetch
+- a merge marked reverted with no linked revert commit
+- a stale data file (built more than 24 hours ago)
+
+```json
+"alerts": {
+  "enabled": false,
+  "webhook_url": "",
+  "smtp": {
+    "host": "", "port": 587, "user": "", "password": "",
+    "from": "", "to": []
+  }
+}
+```
+
+Put a real webhook URL or SMTP details in your own config file and keep it
+out of git; in GitHub Actions you can use the `ALERT_WEBHOOK_URL`,
+`ALERT_SMTP_HOST`, `ALERT_SMTP_PORT`, `ALERT_SMTP_USER`, `ALERT_SMTP_PASSWORD`,
+`ALERT_EMAIL_FROM`, and `ALERT_EMAIL_TO` secrets instead, and they fill empty
+fields. The first run saves a baseline and sends nothing. Later runs send one
+message per new event and save the IDs in `contributions/alert_state.json`.
+Run `python3 contributions/refresh.py --dry-run` to print each message that
+would go out and send nothing (the data files still update).
+
 ### Optional: sync read, snooze, and dismiss across browsers
 
 By default that state stays in one browser. To share it between a phone and a
@@ -164,6 +196,16 @@ desktop, the page writes `notification-state.json` to a separate
 2. Open the notification panel, select **Sync…**, paste the token, and select
    **Save and sync**.
 3. Do the same on each browser or device.
+
+**Without a GitHub token (file store).** Set `sync.store` to `"file"` and leave
+`sync.repo` empty. The state then lives in a plain JSON file,
+`contributions/notification-state.json` next to `notify_state.json`, with the
+same shape (`{"version": 1, "items": {...}}`). In the notification panel,
+**Sync…** shows **Save state file** and **Load state file**: save the file and
+keep it in the `contributions` folder, or load one to bring state back on a
+new browser. The tracker creates the file when it is missing and reads it, so
+items marked read, snoozed, or dismissed are left out of external messages. No
+token is needed.
 
 The token stays in that browser's `localStorage`. It is never committed, sent
 to the site owner, or written to the state file; the page sends it only to
@@ -262,13 +304,15 @@ python3 bench.py             # speed test for search and detail fetches
 ```
 
 The tracker tests cover the fake GitHub reads, scoring, reverts, closed
-reasons, the waiting queue, notifications, config errors, the workflow file,
-and the site's HTML controls. The browser test opens the real page and checks
+reasons, the waiting queue, notifications, alerts (with a local fake webhook
+server and fake SMTP server), the notification-state file store, config
+errors, the workflow file, and the site's HTML controls. The browser test opens the real page and checks
 the queue repo menu, kind chips, search, Clear filters, shared filter links in
 `#wait=...`, Copy filter link, remembered filters and hash after a reload, the
 sync conflict retry path with a fake GitHub response, the Reload button states,
 Copy summary, the closed list filters, the theme button, the notification
-panel, and the missing-data error state with its Try again button. The `test` job in the GitHub Actions workflow
+panel, and the missing-data error state with its Try again button, and the file store save/load controls. The
+`test` job in the GitHub Actions workflow
 runs both `test_tracker.py` and `browser_test.py`; Ubuntu runners include
 Chrome, and the browser test takes a few seconds. The benchmark compares the
 serial and parallel search paths. The speed tests use no network.
@@ -288,9 +332,9 @@ Read [HOW_IT_WORKS.md](HOW_IT_WORKS.md) for the desktop search rules,
 ## Make it yours
 
 `contributions/config.json` holds the author, the score weights, the kind
-overrides, the closed reason overrides, the notification settings, and the
-sync settings. Change a weight and run the script again; the scores come from
-the new fetch, because every run reads fresh from GitHub.
+overrides, the closed reason overrides, the notification settings, the alert
+settings, and the sync settings. Change a weight and run the script again; the
+scores come from the new fetch, because every run reads fresh from GitHub.
 
 ```json
 {
@@ -311,10 +355,17 @@ the new fetch, because every run reads fresh from GitHub.
     "mute_types": [],
     "badge_open_prs": false
   },
+  "alerts": {
+    "enabled": false,
+    "webhook_url": "",
+    "smtp": {"host": "", "port": 587, "user": "", "password": "", "from": "", "to": []}
+  },
   "sync": {
     "repo": "owner/merge-tracker",
     "branch": "notification-state",
-    "path": "notification-state.json"
+    "path": "notification-state.json",
+    "store": "branch",
+    "file": "notification-state.json"
   }
 }
 ```
@@ -339,6 +390,8 @@ path changes only the inputs.
 | `contributions/test_tracker.py` | tracker and site tests with a fake API; no network |
 | `contributions/browser_test.py` | headless browser test for the dashboard controls; runs in CI |
 | `contributions/bench.py` | speed test for search pages and detail fetches |
+| `contributions/alert_state.json` | sent alert IDs, when alerts are on |
+| `contributions/notification-state.json` | dashboard state file, when `sync.store` is `file` |
 | `LICENSE` | MIT license |
 | `TODO.md` | remaining ideas and known gaps |
 | `.github/workflows/refresh.yml` | tests, daily refresh, push-to-main Pages deploy, manual run |
@@ -364,7 +417,8 @@ path changes only the inputs.
 - Sync and notification state are per browser unless you add a token. The
   token stays in `localStorage` of that browser.
 - External messages cover new comments and review requests, plus chosen open
-  pull requests. Reverted merges and data checks stay on the dashboard.
+  pull requests. Reverted merges and tracker data gaps go out through the
+  optional `alerts` block instead; off by default.
 - The live count check is one public GitHub search per page load. Shared IPs
   can hit its 10-per-minute limit; the check fails silently then.
 - The desktop app is a small tutorial app. It shows the merged list, the

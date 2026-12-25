@@ -59,6 +59,13 @@ jobs:
           NOTIFY_SMTP_PASSWORD: ${{ secrets.NOTIFY_SMTP_PASSWORD }}
           NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
           NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          ALERT_SMTP_HOST: ${{ secrets.ALERT_SMTP_HOST }}
+          ALERT_SMTP_PORT: ${{ secrets.ALERT_SMTP_PORT }}
+          ALERT_SMTP_USER: ${{ secrets.ALERT_SMTP_USER }}
+          ALERT_SMTP_PASSWORD: ${{ secrets.ALERT_SMTP_PASSWORD }}
+          ALERT_EMAIL_FROM: ${{ secrets.ALERT_EMAIL_FROM }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
         run: python3 contributions/refresh.py --refresh
 
       - name: Commit the new data
@@ -67,6 +74,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add contributions/merges.json contributions/MERGES.md contributions/site/public/data.json contributions/site/public/badge.svg contributions/site/public/card.svg
           if [ -f contributions/notify_state.json ]; then git add contributions/notify_state.json; fi
+          if [ -f contributions/alert_state.json ]; then git add contributions/alert_state.json; fi
+          if [ -f contributions/notification-state.json ]; then git add contributions/notification-state.json; fi
           if git diff --cached --quiet; then
             echo "No changes."
           else

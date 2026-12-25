@@ -5,8 +5,9 @@ It loads contributions/site/public in headless Chrome or Chromium, then checks
 the waiting queue filters (repo menu, chips, search, Clear filters, shared
 filter links in the URL hash, Copy filter link), the closed list filters, the
 theme button, the notification panel, the sync conflict retry path with a fake
-GitHub response, the Reload and Copy summary buttons, the view remembered after
-a reload, and the error state when data.json is missing. It needs Chrome or
+GitHub response, the file store save/load controls, the Reload and Copy summary
+buttons, the view remembered after a reload, and the error state when data.json
+is missing. It needs Chrome or
 Chromium and no network. It does not change any file in the repository.
 """
 
@@ -141,6 +142,58 @@ async function checkSyncConflict() {
   localRev += 1; syncBusy = false; syncAgain = false;
   SYNC = {repo: "", branch: "notification-state", path: "notification-state.json"};
   setSyncStatus("Saved on this device");
+  paintNotifications();
+}
+async function checkSyncFileMode() {
+  const savedState = localStorage.getItem(STATE_KEY);
+  const savedToken = syncToken;
+  syncToken = "token-ignored-in-file-mode";
+  applySyncConfig({sync: {repo: "", store: "file", file: "notification-state.json"}});
+  check("file store hides the token box", document.getElementById("sync-box").hidden);
+  check("file store shows the sync toggle", !document.getElementById("sync-toggle").hidden);
+  check("file store does not use GitHub sync", !syncConfigured());
+  document.getElementById("sync-toggle").click();
+  check("file store opens the file box", !document.getElementById("sync-file").hidden);
+  check("file box names the state file",
+    document.getElementById("sync-file-name").textContent === "notification-state.json");
+  let downloaded = null;
+  const realCreate = URL.createObjectURL, realRevoke = URL.revokeObjectURL;
+  const realClick = HTMLAnchorElement.prototype.click;
+  URL.createObjectURL = blob => { downloaded = blob; return "blob:test"; };
+  URL.revokeObjectURL = () => {};
+  HTMLAnchorElement.prototype.click = function () {};
+  try {
+    document.getElementById("sync-download").click();
+    check("Save state file makes a JSON blob", !!downloaded && downloaded.type === "application/json");
+    const text = downloaded ? await downloaded.text() : "";
+    let parsed = null;
+    try { parsed = JSON.parse(text); } catch (e) {}
+    check("saved state file has the same shape",
+      !!parsed && parsed.version === 1 && !!parsed.items && typeof parsed.items === "object" &&
+      !Array.isArray(parsed.items), text.slice(0, 60));
+    check("Save state file shows a status message",
+      document.getElementById("sync-file-msg").textContent.includes("notification-state.json"));
+  } finally {
+    URL.createObjectURL = realCreate;
+    URL.revokeObjectURL = realRevoke;
+    HTMLAnchorElement.prototype.click = realClick;
+  }
+  const item = (ATTENTION[0] && ATTENTION[0].id) || "comment:test#1:1";
+  const upload = document.getElementById("sync-upload");
+  const dt = new DataTransfer();
+  dt.items.add(new File([JSON.stringify({version: 1, items: {[item]: {read_at: "2026-12-16T01:00:00Z", updated_at: "2026-12-16T01:00:00Z"}}})],
+    "notification-state.json", {type: "application/json"}));
+  upload.files = dt.files;
+  upload.dispatchEvent(new Event("change", {bubbles: true}));
+  await waitUntil(() => isRead(item), 1500);
+  check("Load state file merges the saved state", isRead(item));
+  check("Load state file shows a status message",
+    document.getElementById("sync-file-msg").textContent.includes("Loaded"));
+  if (savedState == null) localStorage.removeItem(STATE_KEY);
+  else localStorage.setItem(STATE_KEY, savedState);
+  syncToken = savedToken || "";
+  loadLocalState();
+  applySyncConfig(DATA);
   paintNotifications();
 }
 async function checkControls(items, copied) {
@@ -321,6 +374,7 @@ async function run() {
     check("notification tab becomes active", firstTab.classList.contains("on"));
   }
   await checkSyncConflict();
+  await checkSyncFileMode();
   await checkControls(items, copied);
 }
 </script>
@@ -436,8 +490,8 @@ def main():
             print("  " + failure)
         return 1
     print("browser test passed: queue filters, shared filter links, remembered filters, "
-          "sync conflict retry, reload, copy summary, closed filters, theme, notifications, "
-          "error state")
+          "sync conflict retry, state file save/load, reload, copy summary, closed filters, "
+          "theme, notifications, error state")
     return 0
 
 

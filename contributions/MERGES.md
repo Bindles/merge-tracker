@@ -1,39 +1,34 @@
 # Merge map — Bindles
 
-Generated 2026-12-25T01:31:28Z from the GitHub API. 183 merged pull requests in 21 repos, 56221 lines in total. 92 pull requests closed without a merge. 1 of them were reverted later and score 0.
+Generated 2026-12-25T04:48:06Z from the GitHub API. 183 merged pull requests in 21 repos, 56221 lines in total. 93 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
 ## Waiting on you
 
-20 item(s) need you today. Newest first.
+13 item(s) need you today. Newest first.
 
-- **jpechaves/steam_api#276** refactor: share path dig and hide internal constants — Fix failing check: bundler-audit (waiting on CI) [Open](https://github.com/jpechaves/steam_api/pull/276)
+- **jpechaves/steam_api#278** refactor: make Field, Param and Requestor Data value objects — Fix failing check: bundler-audit (waiting on CI) [Open](https://github.com/jpechaves/steam_api/pull/278)
+- **jpechaves/steam_api#277** fix(models): align achievement names and expose missing storefront fields — Fix failing check: bundler-audit (waiting on CI) [Open](https://github.com/jpechaves/steam_api/pull/277)
 - **erkamyaman/rust-anything#2901** feat(gate): leave out path dependencies a test proves — Fix 3 failing checks (waiting on CI) [Open](https://github.com/erkamyaman/rust-anything/pull/2901)
+- **Bindles/buffdeck#1** agentview steps 8-12: chat outbox, batch, HTTP, stats, outbox delivery — Fix 2 failing checks (waiting on CI) [Open](https://github.com/Bindles/buffdeck/pull/1)
 - **BaaRai/ARTEX#1570** feat(findings): archive and restore findings — Fix 2 failing checks (waiting on CI) [Open](https://github.com/BaaRai/ARTEX/pull/1570)
+- **BaaRai/ARTEX#1627** feat(findings): add structured affected URLs — Fix 2 failing checks (waiting on CI) [Open](https://github.com/BaaRai/ARTEX/pull/1627)
 - **BaaRai/ARTEX#1577** feat(templates): seed deterministic goals from Task Templates (#1403) — Fix 2 failing checks (waiting on CI) [Open](https://github.com/BaaRai/ARTEX/pull/1577)
-- **BaaRai/ARTEX#1627** feat(findings): add structured affected URLs — Fix 3 failing checks (waiting on CI) [Open](https://github.com/BaaRai/ARTEX/pull/1627)
 - **sinatra/sinatra#2222** Fix trailing slash in uri when PATH_INFO is empty — Fix 4 failing checks (waiting on CI) [Open](https://github.com/sinatra/sinatra/pull/2222)
 - **eza-community/eza#2021** fix(time): use local offset at each file timestamp — Fix 2 failing checks (waiting on CI) [Open](https://github.com/eza-community/eza/pull/2021)
 - **opf/openproject#28134** Validate entity role type in Members::BaseContract — Fix failing check: ai-involvement-check (waiting on CI) [Open](https://github.com/opf/openproject/pull/28134)
 - **rails/importmap-rails#339** Respect additional importmap paths in CLI commands — Fix failing check: Tests (waiting on CI) [Open](https://github.com/rails/importmap-rails/pull/339)
 - **matklad/once_cell#301** Document no_std support in the README — Fix failing check: Rust (waiting on CI) [Open](https://github.com/matklad/once_cell/pull/301)
 - **helix-editor/helix#16566** feat: add opt-in conceal mode — Update or close this draft (waiting on Maintainer review) [Open](https://github.com/helix-editor/helix/pull/16566)
-- **tokio-rs/bytes#881** Add checked Bytes::try_slice — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/tokio-rs/bytes/pull/881)
-- **sinatra/sinatra#2207** Allow any host when protection is disabled — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/sinatra/sinatra/pull/2207)
-- **rails/sprockets-rails#565** Warn when no asset resolver is configured — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/rails/sprockets-rails/pull/565)
-- **jekyll/jekyll#10079** Inject LiveReload into pages without a head tag — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/jekyll/jekyll/pull/10079)
-- **fazibear/colorize#107** Preserve non-SGR ANSI escape sequences during colorize — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/fazibear/colorize/pull/107)
-- **bkeepers/dotenv#554** Preserve quoted variable values in command substitutions — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/bkeepers/dotenv/pull/554)
-- **dtolnay/semver#359** Document wildcard aliases in version requirements — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/dtolnay/semver/pull/359)
-- **dtolnay/semver#358** Implement PartialEq and Eq for Error — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/dtolnay/semver/pull/358)
-- **dtolnay/semver#360** Document pre-release caveat for partial comparators — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/dtolnay/semver/pull/360)
 
 ## Needs attention
 
-98 item(s) need a look.
+100 item(s) need a look.
 
 - **Merge was reverted** — rails/rails#60817 was reverted by commit 0a0505ee. Check if it needs a fix. [Open](https://github.com/rails/rails/commit/0a0505eec6ea0768f7523aadf55070f57b871023)
+- **Open pull request** — jpechaves/steam_api#278 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/278)
+- **Open pull request** — jpechaves/steam_api#277 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/277)
 - **Open pull request** — jpechaves/steam_api#276 is open and waits for review (opened 2026-12-24). [Open](https://github.com/jpechaves/steam_api/pull/276)
 - **Open pull request** — jekyll/jekyll#10107 is open and waits for review (opened 2026-12-24). [Open](https://github.com/jekyll/jekyll/pull/10107)
 - **Open pull request** — rails/rails#60993 is open and waits for review (opened 2026-12-24). [Open](https://github.com/rails/rails/pull/60993)
@@ -158,7 +153,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-85 merged. 18288 stars.
+85 merged. 18303 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -302,7 +297,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-10 merged. 51703 stars.
+10 merged. 51823 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -341,7 +336,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rails/rails
 
-7 merged. 59210 stars.
+7 merged. 59213 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -355,7 +350,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## zed-industries/gpui
 
-2 merged. 8750 stars.
+2 merged. 8763 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -364,7 +359,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3888 stars.
+3 merged. 3889 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -392,7 +387,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## gitbutlerapp/gitbutler
 
-1 merged. 22140 stars.
+1 merged. 22142 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -408,7 +403,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## sharkdp/bat
 
-1 merged. 61869 stars.
+1 merged. 61871 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -432,7 +427,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rust-itertools/itertools
 
-1 merged. 3196 stars.
+1 merged. 3197 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -488,12 +483,13 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## Closed without a merge
 
-92 pull requests were closed and never merged. 73 quote a public reason; 31 could get another try.
+93 pull requests were closed and never merged. 73 quote a public reason; 32 could get another try.
 
-Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix (2), Not accepted (30), Closed by you (8), No stated reason (21).
+Reasons: Duplicate or superseded (28), Already handled (3), Needs a reply or fix (2), Not accepted (30), Closed by you (9), No stated reason (21).
 
 | PR | Title | Repo | Closed | Why it closed | Next step |
 |---:|---|---|---|---|---|
+| [#1163](https://github.com/ouch-org/ouch/pull/1163) | fix: keep the compress hint suggestion in the file name | `ouch-org/ouch` | 2026-12-25 | Closed by you — Closed by @Bindles without a closing comment. ([source](https://github.com/ouch-org/ouch/pull/1163)) | Reopen it if the change still fits, and add a short note for reviewers. |
 | [#2398](https://github.com/ClementTsang/bottom/pull/2398) | feat: allow renaming temperature sensors in config | `ClementTsang/bottom` | 2026-12-24 | No stated reason — @ClementTsang: "Does not meet AI contribution guidelines. Sorry." ([source](https://github.com/ClementTsang/bottom/pull/2398#issuecomment-8047769446)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#2394](https://github.com/ClementTsang/bottom/pull/2394) | Sort collapsed tree rows by their collapsed sums | `ClementTsang/bottom` | 2026-12-24 | No stated reason — @ClementTsang: "Thank you, but I'm already working on this. Sorry!" ([source](https://github.com/ClementTsang/bottom/pull/2394#issuecomment-8042998251)) | Ask why in a comment first. Reopen only if the repo allows it and the change still applies. |
 | [#60834](https://github.com/rails/rails/pull/60834) | Avoid join alias collision with joined table names | `rails/rails` | 2026-12-23 | Closed by you — @Bindles: "Thanks for the review, @kamipo. I am closing this PR." ([source](https://github.com/rails/rails/pull/60834#issuecomment-7998808885)) | Reopen it if the change still fits, and add a short note for reviewers. |

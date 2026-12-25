@@ -9,6 +9,8 @@ Outputs, all written from one run:
   site/public/badge.svg  compact badge for a GitHub README
   site/public/card.svg   wide summary card for a GitHub README or profile
   notify_state.json      sent notification IDs, when external messages are on
+  alert_state.json       sent alert IDs, when reverted/gap alerts are on
+  notification-state.json  dashboard state, when sync.store is "file"
   repos/                 bare, blob-less clones, used to check for reverts
 
 A merge is marked reverted when a later commit on the default branch reverts
@@ -21,6 +23,7 @@ Usage
   python3 refresh.py --jobs 16    # parallel requests (default 8)
   python3 refresh.py --user you   # track another GitHub login
   python3 refresh.py --config path/to/config.json
+  python3 refresh.py --dry-run    # print alerts instead of sending them
   GITHUB_TOKEN=... python3 refresh.py
 
 Every run fetches fresh from GitHub. The local cache is only a record now, so
@@ -30,8 +33,8 @@ one fresh GraphQL query, sent at the start of every run.
 
 Set the author in config.json, pass --user, or pass --config to read another
 file. A config file holds the author, the score weights, the
-per-pull-request kind overrides, closed pull request reason overrides, and
-notification settings.
+per-pull-request kind overrides, closed pull request reason overrides,
+notification and alert settings, and the sync store choice.
 
 GITHUB_TOKEN is required for the open pull request check: the Waiting on you
 queue, review decisions, comments, and failing checks. Without a token that
@@ -107,10 +110,23 @@ NOTIFICATIONS = {
 
 # Shared dashboard state (read, snooze, dismiss) lives on its own branch so
 # the daily data refresh never conflicts with browser writes.
+# Alerts for reverted merges and tracker data gaps. Off by default. Each
+# event sends one short message to the configured webhook and/or SMTP block.
+ALERTS = {
+    "enabled": False,
+    "webhook_url": "",
+    "smtp": {"host": "", "port": 587, "user": "", "password": "", "from": "", "to": []},
+}
+
+# Shared dashboard state (read, snooze, dismiss) lives on its own branch so
+# the daily data refresh never conflicts with browser writes. With
+# sync.store = "file" it lives in a plain JSON file next to notify_state.json.
 SYNC = {
     "repo": "",
     "branch": "notification-state",
     "path": "notification-state.json",
+    "store": "branch",
+    "file": "notification-state.json",
 }
 
 # Notification order: comments first, then review requests, reverts, open PRs, data gaps.
@@ -376,12 +392,68 @@ def apply_config(raw):
         "badge_open_prs": badge_open_prs,
     })
 
+    alerts = raw.get("alerts", {})
+    if not isinstance(alerts, dict):
+        raise ConfigError("alerts must be an object.")
+    unknown = sorted(set(alerts) - {"enabled", "webhook_url", "smtp"})
+    if unknown:
+        raise ConfigError(f"alerts has unknown field {unknown[0]!r}; use enabled, "
+                          "webhook_url, smtp.")
+    alerts_enabled = alerts.get("enabled", False)
+    if not isinstance(alerts_enabled, bool):
+        raise ConfigError("alerts enabled must be true or false.")
+    alert_url = alerts.get("webhook_url", "")
+    if not isinstance(alert_url, str):
+        raise ConfigError("alerts webhook_url must be a string.")
+    alert_url = alert_url.strip()
+    if alert_url and not re.match(r"^https?://", alert_url):
+        raise ConfigError("alerts webhook_url must start with http:// or https://.")
+    smtp_raw = alerts.get("smtp", {})
+    if not isinstance(smtp_raw, dict):
+        raise ConfigError("alerts smtp must be an object.")
+    unknown = sorted(set(smtp_raw) - {"host", "port", "user", "password", "from", "to"})
+    if unknown:
+        raise ConfigError(f"alerts smtp has unknown field {unknown[0]!r}; use host, port, "
+                          "user, password, from, to.")
+    smtp_host = smtp_raw.get("host", "")
+    smtp_user = smtp_raw.get("user", "")
+    smtp_password = smtp_raw.get("password", "")
+    smtp_from = smtp_raw.get("from", "")
+    for label, value in (("host", smtp_host), ("user", smtp_user),
+                         ("password", smtp_password), ("from", smtp_from)):
+        if not isinstance(value, str):
+            raise ConfigError(f"alerts smtp {label} must be a string.")
+    smtp_port = smtp_raw.get("port", 587)
+    if isinstance(smtp_port, bool) or not isinstance(smtp_port, int) or not 1 <= smtp_port <= 65535:
+        raise ConfigError("alerts smtp port must be a number from 1 to 65535.")
+    smtp_to = smtp_raw.get("to", [])
+    if isinstance(smtp_to, str):
+        smtp_to = [part.strip() for part in smtp_to.split(",") if part.strip()]
+    if not isinstance(smtp_to, list) or any(not isinstance(a, str) or "@" not in a for a in smtp_to):
+        raise ConfigError("alerts smtp to must be a list of email addresses.")
+    smtp_to = [a.strip() for a in smtp_to]
+    smtp_host = smtp_host.strip()
+    if smtp_host and not smtp_to:
+        raise ConfigError("alerts smtp needs at least one address in to.")
+    if smtp_host and not (smtp_from.strip() or smtp_user.strip()):
+        raise ConfigError("alerts smtp needs from or user as the sender.")
+    env_ready = bool(os.environ.get("ALERT_WEBHOOK_URL", "").strip() or
+                     os.environ.get("ALERT_SMTP_HOST", "").strip())
+    if alerts_enabled and not alert_url and not smtp_host and not env_ready:
+        raise ConfigError("alerts is enabled but has no webhook_url or smtp host.")
+    ALERTS.clear()
+    ALERTS.update({"enabled": alerts_enabled, "webhook_url": alert_url,
+                   "smtp": {"host": smtp_host, "port": smtp_port, "user": smtp_user.strip(),
+                            "password": smtp_password, "from": smtp_from.strip(),
+                            "to": smtp_to}})
+
     sync = raw.get("sync", {})
     if not isinstance(sync, dict):
         raise ConfigError("sync must be an object.")
-    unknown = sorted(set(sync) - {"repo", "branch", "path"})
+    unknown = sorted(set(sync) - {"repo", "branch", "path", "store", "file"})
     if unknown:
-        raise ConfigError(f"sync has unknown field {unknown[0]!r}; use repo, branch, path.")
+        raise ConfigError(f"sync has unknown field {unknown[0]!r}; use repo, branch, path, "
+                          "store, file.")
     default_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     repo = sync.get("repo", default_repo)
     if not isinstance(repo, str):
@@ -399,8 +471,17 @@ def apply_config(raw):
             or not re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", path.strip())
             or ".." in path):
         raise ConfigError("sync path must be a relative file path.")
+    store = sync.get("store", "branch")
+    if store not in ("branch", "file"):
+        raise ConfigError("sync store must be branch or file.")
+    state_file = sync.get("file", "notification-state.json")
+    if (not isinstance(state_file, str) or not state_file.strip()
+            or not re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", state_file.strip())
+            or ".." in state_file):
+        raise ConfigError("sync file must be a relative file path.")
     SYNC.clear()
-    SYNC.update({"repo": repo, "branch": branch.strip(), "path": path.strip()})
+    SYNC.update({"repo": repo, "branch": branch.strip(), "path": path.strip(),
+                 "store": store, "file": state_file.strip()})
     return author.strip()
 
 LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
@@ -1985,12 +2066,35 @@ def save_notify_state(state):
                                          encoding="utf-8", newline="\n")
 
 
+def load_alert_state():
+    """Read saved alert state, or start a fresh one."""
+    path = HERE / ALERT_STATE_FILE
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"initialized": False, "sent": []}
+    if not isinstance(raw, dict):
+        return {"initialized": False, "sent": []}
+    sent = raw.get("sent")
+    sent = [value for value in sent if isinstance(value, str)] if isinstance(sent, list) else []
+    return {"initialized": raw.get("initialized") is True, "sent": sent}
+
+
+def save_alert_state(state):
+    """Write the alert state, keeping the most recent 2000 event IDs."""
+    sent = list(dict.fromkeys(str(value) for value in state.get("sent") or []))
+    payload = {"initialized": bool(state.get("initialized")), "sent": sent[-2000:]}
+    (HERE / ALERT_STATE_FILE).write_text(json.dumps(payload, indent=2) + "\n",
+                                         encoding="utf-8", newline="\n")
+
+
 def notification_items(doc):
     """Attention items that go to external messages."""
     chosen = NOTIFICATIONS.get("open_prs") or set()
+    hidden = dashboard_hidden()
     items = []
     for item in doc.get("attention") or []:
-        if notification_muted(item):
+        if item.get("id") in hidden or notification_muted(item):
             continue
         kind = item.get("kind")
         if kind in ("comment", "review_requested"):
@@ -2110,6 +2214,265 @@ def send_email_digest(subject, body):
             server.send_message(message)
 
 
+ALERT_STATE_FILE = "alert_state.json"
+STALE_DATA_HOURS = 24
+DASHBOARD_STATE_FIELDS = ("read_at", "snoozed_until", "dismissed_at", "updated_at")
+
+
+def dashboard_state_path():
+    return HERE / (SYNC.get("file") or "notification-state.json")
+
+
+def clean_dashboard_state(raw):
+    """Keep the same shape as the synced state: version 1 plus items."""
+    items = {}
+    if isinstance(raw, dict) and isinstance(raw.get("items"), dict):
+        for key, rec in raw["items"].items():
+            if not isinstance(key, str) or not isinstance(rec, dict):
+                continue
+            clean = {field: rec[field] for field in DASHBOARD_STATE_FIELDS
+                     if isinstance(rec.get(field), str) and rec[field]}
+            if clean:
+                clean.setdefault("updated_at",
+                                 datetime.now(timezone.utc).isoformat(timespec="seconds"))
+                items[key] = clean
+    if len(items) > 1000:
+        keep = sorted(items, key=lambda key: items[key].get("updated_at") or "",
+                      reverse=True)[:1000]
+        items = {key: items[key] for key in keep}
+    return {"version": 1, "items": items}
+
+
+def load_dashboard_state():
+    """The file store for dashboard state when sync.store is "file"."""
+    if SYNC.get("store") != "file":
+        return {"version": 1, "items": {}}
+    try:
+        raw = json.loads(dashboard_state_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"version": 1, "items": {}}
+    return clean_dashboard_state(raw)
+
+
+def save_dashboard_state(state):
+    """Write the file store, same shape as the GitHub copy. Returns True when saved."""
+    if SYNC.get("store") != "file":
+        return False
+    path = dashboard_state_path()
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(clean_dashboard_state(state), indent=2) + "\n",
+                   encoding="utf-8", newline="\n")
+    os.replace(tmp, path)
+    return True
+
+
+def ensure_dashboard_state():
+    """Create an empty file store when it is missing; keep existing items."""
+    if SYNC.get("store") != "file":
+        return
+    if not dashboard_state_path().exists():
+        save_dashboard_state({"version": 1, "items": {}})
+
+
+def dashboard_hidden(now=None):
+    """Item IDs that the dashboard marks read, dismissed, or snoozed."""
+    state = load_dashboard_state()
+    now = now or datetime.now(timezone.utc)
+    hidden = set()
+    for key, rec in state["items"].items():
+        if rec.get("read_at") or rec.get("dismissed_at"):
+            hidden.add(key)
+            continue
+        when = parse_time(rec.get("snoozed_until")) if rec.get("snoozed_until") else None
+        if when and when > now:
+            hidden.add(key)
+    return hidden
+
+
+def alert_settings():
+    """Config values first; ALERT_* environment variables fill empty fields."""
+    smtp = ALERTS.get("smtp") or {}
+    env = os.environ
+    to = list(smtp.get("to") or [])
+    if not to:
+        to = [a.strip() for a in env.get("ALERT_EMAIL_TO", "").split(",") if a.strip()]
+    port = smtp.get("port") or 587
+    if not smtp.get("port") and env.get("ALERT_SMTP_PORT", "").strip():
+        try:
+            port = int(env["ALERT_SMTP_PORT"].strip())
+        except ValueError:
+            port = 587
+    return {
+        "webhook_url": (ALERTS.get("webhook_url") or env.get("ALERT_WEBHOOK_URL", "")).strip(),
+        "smtp": {
+            "host": (smtp.get("host") or env.get("ALERT_SMTP_HOST", "")).strip(),
+            "port": port,
+            "user": (smtp.get("user") or env.get("ALERT_SMTP_USER", "")).strip(),
+            "password": smtp.get("password") or env.get("ALERT_SMTP_PASSWORD", ""),
+            "from": (smtp.get("from") or env.get("ALERT_EMAIL_FROM", "")).strip(),
+            "to": to,
+        },
+    }
+
+
+def alert_events(doc, notes=None, previous=None, now=None):
+    """Reverted merges and tracker data gaps, one short event each."""
+    now = now or datetime.now(timezone.utc)
+    hidden = dashboard_hidden(now)
+    events, seen = [], set()
+
+    def add(key, kind, text):
+        if not key or key in seen or key in hidden:
+            return
+        seen.add(key)
+        events.append({"id": key, "kind": kind, "text": text})
+
+    for item in doc.get("attention") or []:
+        if item.get("kind") != "reverted" or notification_muted(item):
+            continue
+        line = item.get("detail") or item.get("title") or "Merge was reverted"
+        if item.get("url"):
+            line += " " + item["url"]
+        add(item.get("id") or "", "reverted", "Reverted: " + line)
+    for row in doc.get("merges") or []:
+        if not row.get("reverted"):
+            continue
+        mark = row.get("reverted_by") or {}
+        if not mark.get("url") or not str(mark.get("sha") or "").strip():
+            add(f"gap:revert_unlinked:{row.get('repo')}#{row.get('number')}", "gap",
+                f"Data gap: {row.get('repo')}#{row.get('number')} is marked reverted, "
+                "but there is no linked revert commit. Check the default branch.")
+    for note in notes or []:
+        text = str(note)
+        head, sep, rest = text.partition(": ")
+        if not sep:
+            continue
+        if "#" in head and head.rsplit("#", 1)[1].isdigit():
+            repo, number = head.rsplit("#", 1)
+            if "404" in rest or "not found" in rest.lower():
+                add(f"gap:pr_gone:{repo}#{number}", "gap",
+                    f"Data gap: {repo}#{number} disappeared from the API: {rest}")
+        else:
+            add(f"gap:repo_failed:{head}", "gap",
+                f"Data gap: could not fetch {head}: {rest}")
+    if previous and (doc.get("totals") or {}).get("search_complete", False):
+        current = {(r.get("repo"), r.get("number")) for r in doc.get("merges") or []}
+        for repo, number in sorted(previous_rows(previous)):
+            if (repo, number) not in current:
+                add(f"gap:pr_gone:{repo}#{number}", "gap",
+                    f"Data gap: {repo}#{number} was in the last data file, but the "
+                    "API search no longer returns it.")
+    generated = parse_time(doc.get("generated_at"))
+    if generated:
+        hours = (now - generated).total_seconds() / 3600
+        if hours > STALE_DATA_HOURS:
+            add("gap:stale", "gap",
+                f"Data gap: the data file is stale ({int(hours)} hours old). Run the refresh again.")
+    return events
+
+
+def send_alert_webhook(url, event):
+    """Send one alert event. Slack and Discord get text; other webhooks get JSON."""
+    fmt = webhook_format_for(url, NOTIFICATIONS.get("webhook_format") or "auto")
+    if fmt == "slack":
+        payload = {"text": clip_text(event["text"], 3900)}
+    elif fmt == "discord":
+        payload = {"content": clip_text(event["text"], 1900)}
+    else:
+        payload = {"id": event["id"], "kind": event["kind"], "text": event["text"]}
+    post_webhook(url, payload)
+    return fmt
+
+
+def deliver_alert_email(smtp, subject, body):
+    """Send one plain-text alert email through the SMTP block in the config."""
+    host, port = smtp["host"], int(smtp["port"])
+    user, password = smtp["user"], smtp["password"]
+    sender = smtp["from"] or user
+    to = smtp["to"]
+    if not host or not to or not sender:
+        raise RuntimeError("alerts smtp needs host, to, and from or user")
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = sender
+    message["To"] = ", ".join(to)
+    message.set_content(body)
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, timeout=30) as server:
+            if user:
+                server.login(user, password)
+            server.send_message(message)
+    else:
+        with smtplib.SMTP(host, port, timeout=30) as server:
+            server.ehlo()
+            if server.has_extn("starttls"):
+                server.starttls()
+                server.ehlo()
+            if user:
+                server.login(user, password)
+            server.send_message(message)
+
+
+def send_alerts(doc, notes=None, previous=None, now=None, dry_run=False,
+                out=print, warn=None):
+    """One short message per reverted merge or tracker data gap.
+
+    Off unless alerts.enabled is true. The first run saves a baseline and sends
+    nothing. A dry run prints each message and changes no state. A failed send
+    keeps the saved state, so the next run tries again.
+    """
+    warn = warn or (lambda message: None)
+    if not ALERTS.get("enabled"):
+        if dry_run:
+            out("Alerts dry run: alerts are disabled, nothing would go out.")
+            return "dry run: disabled"
+        return "disabled"
+    settings = alert_settings()
+    webhook, smtp = settings["webhook_url"], settings["smtp"]
+    mail_ready = bool(smtp["host"] and smtp["to"] and (smtp["from"] or smtp["user"]))
+    events = alert_events(doc, notes=notes, previous=previous, now=now)
+    if dry_run:
+        channels = []
+        if webhook:
+            channels.append("webhook")
+        if mail_ready:
+            channels.append("email to " + ", ".join(smtp["to"]))
+        label = " + ".join(channels) if channels else "no target set"
+        if not events:
+            out("Alerts dry run: no events would go out.")
+            return "dry run: no events"
+        for event in events:
+            out(f"Alerts dry run [{label}]: {event['text']}")
+        return f"dry run: {len(events)} event(s) would go out"
+    if not webhook and not mail_ready:
+        warn("alerts: set webhook_url or the smtp block in config.json")
+        return "failed; will retry next run"
+    state = load_alert_state()
+    if not state.get("initialized"):
+        ids = [event["id"] for event in events]
+        save_alert_state({"initialized": True, "sent": list(dict.fromkeys(ids))})
+        return f"saved baseline ({len(ids)} event(s)); no message sent"
+    sent = set(state.get("sent") or [])
+    new_events = [event for event in events if event["id"] not in sent]
+    if not new_events:
+        return "no new events"
+    try:
+        for event in new_events:
+            if webhook:
+                send_alert_webhook(webhook, event)
+            if mail_ready:
+                subject = "Merge tracker alert: " + event["text"].split(":")[0]
+                deliver_alert_email(smtp, subject, event["text"] + "\n")
+    except Exception as error:
+        warn(f"alerts: {error}")
+        return "failed; will retry next run"
+    state = {"initialized": True,
+             "sent": list(dict.fromkeys(list(state.get("sent") or []) +
+                                        [event["id"] for event in new_events]))}
+    save_alert_state(state)
+    return f"sent {len(new_events)} alert(s)"
+
+
 def send_notifications(doc, now=None, warn=None):
     """Send new comments and review requests by daily digest or webhook.
 
@@ -2184,6 +2547,8 @@ def main():
     parser.add_argument("--user", help="GitHub login to track (overrides the config author)")
     parser.add_argument("--timings", action="store_true",
                         help="print the seconds spent in each refresh step")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="print the alert messages and send nothing")
     args = parser.parse_args()
     steps = []
 
@@ -2285,10 +2650,21 @@ def main():
     done("write files", step)
 
     step = time.time()
-    notification_status = send_notifications(doc, warn=print)
+    ensure_dashboard_state()
+    if args.dry_run:
+        alert_status = send_alerts(doc, notes=merged.notes, previous=past,
+                                   dry_run=True, out=print)
+        if (NOTIFICATIONS.get("mode") or "none") != "none":
+            print("Notifications: skipped in dry run")
+        notification_status = "disabled"
+    else:
+        notification_status = send_notifications(doc, warn=print)
+        alert_status = send_alerts(doc, notes=merged.notes, previous=past, warn=print)
     done("notifications", step)
     if notification_status != "disabled":
         print(f"Notifications: {notification_status}")
+    if alert_status != "disabled":
+        print(f"Alerts: {alert_status}")
 
     if args.timings:
         print("Step times (s): " + ", ".join(f"{name} {sec}" for name, sec in steps))

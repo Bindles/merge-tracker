@@ -14,9 +14,23 @@
     "mute_types": [],
     "badge_open_prs": false
   },
+  "alerts": {
+    "enabled": false,
+    "webhook_url": "",
+    "smtp": {
+      "host": "",
+      "port": 587,
+      "user": "",
+      "password": "",
+      "from": "",
+      "to": []
+    }
+  },
   "sync": {
     "repo": "Bindles/merge-tracker",
     "branch": "notification-state",
-    "path": "notification-state.json"
+    "path": "notification-state.json",
+    "store": "branch",
+    "file": "notification-state.json"
   }
 }

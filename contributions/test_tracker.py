@@ -5,13 +5,16 @@ They use a fake API and one temporary git repo, so they make no network calls
 and never touch the cache or the real data.
 """
 
+import http.server
 import importlib.util
 import inspect
 import json
 import os
+import socketserver
 import subprocess
 import sys
 import tempfile
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -52,6 +55,59 @@ def run(pages, total, api=None):
 def copy_notifications():
     return {key: set(value) if isinstance(value, set) else value
             for key, value in refresh.NOTIFICATIONS.items()}
+
+
+def copy_alerts():
+    saved = dict(refresh.ALERTS)
+    saved["smtp"] = dict(refresh.ALERTS["smtp"])
+    saved["smtp"]["to"] = list(refresh.ALERTS["smtp"]["to"])
+    return saved
+
+
+class FakeSMTPServer:
+    """A tiny plain SMTP server on localhost for the alert email test."""
+
+    def __init__(self):
+        self.messages = []
+        outer = self
+
+        class Handler(socketserver.StreamRequestHandler):
+            def handle(self):
+                self.wfile.write(b"220 localhost ESMTP\r\n")
+                while True:
+                    line = self.rfile.readline()
+                    if not line:
+                        break
+                    text = line.decode("utf-8", "replace").strip()
+                    upper = text.upper()
+                    if upper.startswith(("EHLO", "HELO")):
+                        self.wfile.write(b"250 localhost\r\n")
+                    elif upper.startswith(("MAIL FROM", "RCPT TO")):
+                        self.wfile.write(b"250 OK\r\n")
+                    elif upper.startswith("DATA"):
+                        self.wfile.write(b"354 End data with <CR><LF>.<CR><LF>\r\n")
+                        chunks = []
+                        while True:
+                            data = self.rfile.readline()
+                            if not data or data in (b".\r\n", b".\n"):
+                                break
+                            chunks.append(data)
+                        outer.messages.append(b"".join(chunks).decode("utf-8", "replace"))
+                        self.wfile.write(b"250 OK\r\n")
+                    elif upper.startswith("QUIT"):
+                        self.wfile.write(b"221 Bye\r\n")
+                        break
+                    else:
+                        self.wfile.write(b"250 OK\r\n")
+
+        self.server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Handler)
+        self.server.daemon_threads = True
+        self.port = self.server.server_address[1]
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
 
 
 def test_one_page():
@@ -231,7 +287,8 @@ def test_build_doc():
                         "notification_settings", "sync"}
     assert doc["notification_settings"] == {"badge_open_prs": False}
     assert doc["sync"] == {"repo": "", "branch": "notification-state",
-                         "path": "notification-state.json"}
+                         "path": "notification-state.json", "store": "branch",
+                         "file": "notification-state.json"}
     assert totals["attention"] == 0 and totals["attention_complete"] is True
     assert doc["waiting"] == [] and totals["waiting"] == 0 and totals["waiting_complete"] is True
     print("build_doc: totals and keys")
@@ -266,7 +323,7 @@ def test_write_md():
 def test_config():
     saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
              dict(refresh.CLOSED_OVERRIDES),
-             copy_notifications(), dict(refresh.SYNC))
+             copy_notifications(), dict(refresh.SYNC), copy_alerts())
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
         path.write_text(json.dumps({
@@ -285,10 +342,19 @@ def test_config():
                 "mute_types": ["open_pr", "reverted"],
                 "badge_open_prs": True,
             },
+            "alerts": {
+                "enabled": True,
+                "webhook_url": "https://example.com/hook",
+                "smtp": {"host": "smtp.example.com", "port": 465, "user": "u@example.com",
+                         "password": "pw", "from": "alerts@example.com",
+                         "to": ["a@example.com", "b@example.com"]},
+            },
             "sync": {
                 "repo": "Bindles/merge-tracker",
                 "branch": "notification-state",
                 "path": "notification-state.json",
+                "store": "file",
+                "file": "state/local.json",
             },
         }))
         try:
@@ -305,9 +371,16 @@ def test_config():
             assert refresh.NOTIFICATIONS["mute_repos"] == {"o/quiet"}
             assert refresh.NOTIFICATIONS["mute_types"] == {"open_pr", "reverted"}
             assert refresh.NOTIFICATIONS["badge_open_prs"] is True
+            assert refresh.ALERTS == {
+                "enabled": True, "webhook_url": "https://example.com/hook",
+                "smtp": {"host": "smtp.example.com", "port": 465, "user": "u@example.com",
+                         "password": "pw", "from": "alerts@example.com",
+                         "to": ["a@example.com", "b@example.com"]},
+            }
             assert refresh.SYNC == {"repo": "Bindles/merge-tracker",
                                    "branch": "notification-state",
-                                   "path": "notification-state.json"}
+                                   "path": "notification-state.json",
+                                   "store": "file", "file": "state/local.json"}
             row = {"additions": 10, "deletions": 2, "repo_stars": 100, "files": 1,
                    "comments": 0, "review_comments": 0, "kind": "code"}
             total, _ = refresh.score(row)
@@ -317,7 +390,9 @@ def test_config():
             try:
                 refresh.apply_config({})
                 assert refresh.SYNC == {"repo": "Env/repo", "branch": "notification-state",
-                                       "path": "notification-state.json"}
+                                       "path": "notification-state.json", "store": "branch",
+                                       "file": "notification-state.json"}
+                assert refresh.ALERTS["enabled"] is False and refresh.ALERTS["webhook_url"] == ""
             finally:
                 if saved_env is None:
                     os.environ.pop("GITHUB_REPOSITORY", None)
@@ -335,13 +410,15 @@ def test_config():
             refresh.NOTIFICATIONS.update(saved[4])
             refresh.SYNC.clear()
             refresh.SYNC.update(saved[5])
-    print("config: author, normalized weights, overrides, notifications, and sync")
+            refresh.ALERTS.clear()
+            refresh.ALERTS.update(saved[6])
+    print("config: author, normalized weights, overrides, notifications, alerts, and sync")
 
 
 def test_config_errors():
     saved = (refresh.AUTHOR, dict(refresh.WEIGHTS), dict(refresh.KIND_OVERRIDES),
              dict(refresh.CLOSED_OVERRIDES),
-             copy_notifications(), dict(refresh.SYNC))
+             copy_notifications(), dict(refresh.SYNC), copy_alerts())
     cases = [
         ("{", "Could not read"),
         ('{"author": 7}', "author must be a string"),
@@ -382,6 +459,22 @@ def test_config_errors():
         ('{"sync": {"path": "../x"}}', "path"),
         ('{"sync": {"path": "/abs.json"}}', "path"),
         ('{"sync": {"extra": 1}}', "unknown field"),
+        ('{"sync": {"store": "git"}}', "branch or file"),
+        ('{"sync": {"file": "../x"}}', "file"),
+        ('{"alerts": []}', "must be an object"),
+        ('{"alerts": {"enabled": "yes"}}', "true or false"),
+        ('{"alerts": {"extra": 1}}', "unknown field"),
+        ('{"alerts": {"webhook_url": 7}}', "must be a string"),
+        ('{"alerts": {"webhook_url": "ftp://x"}}', "http://"),
+        ('{"alerts": {"enabled": true}}', "no webhook_url or smtp host"),
+        ('{"alerts": {"smtp": []}}', "must be an object"),
+        ('{"alerts": {"smtp": {"extra": 1}}}', "unknown field"),
+        ('{"alerts": {"smtp": {"port": "25"}}}', "port"),
+        ('{"alerts": {"smtp": {"port": 70000}}}', "port"),
+        ('{"alerts": {"smtp": {"host": "h", "to": []}}}', "at least one address"),
+        ('{"alerts": {"smtp": {"host": "h", "to": ["a@b.c"]}}}', "from or user"),
+        ('{"alerts": {"smtp": {"host": "h", "to": ["nope"], "from": "a@b.c"}}}',
+         "email addresses"),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "config.json"
@@ -406,6 +499,8 @@ def test_config_errors():
             refresh.NOTIFICATIONS.update(saved[4])
             refresh.SYNC.clear()
             refresh.SYNC.update(saved[5])
+            refresh.ALERTS.clear()
+            refresh.ALERTS.update(saved[6])
     print("config: clear errors for bad JSON and values")
 
 
@@ -553,6 +648,9 @@ def test_pages_workflow():
     assert "needs: test" in text and "if: github.event_name != 'push'" in text
     assert "python3 contributions/refresh.py --refresh" in text
     assert "GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}" in text
+    assert "ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}" in text
+    assert "contributions/alert_state.json" in text
+    assert "contributions/notification-state.json" in text
     assert "actions/upload-pages-artifact" in text
     assert "needs: [test, refresh]" in text
     assert "needs.test.result == 'success'" in text
@@ -1683,6 +1781,307 @@ def test_email_digest_smtp():
     print("email digest: STARTTLS, login, headers, and clear missing-setting error")
 
 
+def test_alert_events():
+    saved_alerts, saved_notifs, saved_sync, saved_here = copy_alerts(), copy_notifications(), dict(refresh.SYNC), refresh.HERE
+    saved_env = {key: os.environ.pop(key, None) for key in
+                 ("ALERT_WEBHOOK_URL", "ALERT_SMTP_HOST", "ALERT_EMAIL_TO")}
+    with tempfile.TemporaryDirectory() as tmp:
+        refresh.HERE = Path(tmp)
+        try:
+            refresh.ALERTS.clear()
+            refresh.ALERTS.update({"enabled": True, "webhook_url": "https://example.com/hook",
+                                   "smtp": {"host": "", "port": 587, "user": "", "password": "", "from": "", "to": []}})
+            refresh.SYNC.clear()
+            refresh.SYNC.update({"repo": "", "branch": "notification-state", "path": "notification-state.json",
+                                 "store": "branch", "file": "notification-state.json"})
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update({"mode": "webhook", "webhook_format": "auto", "open_prs": set(),
+                                          "mute_repos": set(), "mute_types": set(), "badge_open_prs": False})
+            doc = notification_doc()
+            doc["generated_at"] = "2026-12-16T03:17:00+00:00"
+            doc["totals"] = {"search_complete": True}
+            doc["merges"] = [
+                {"repo": "o/r", "number": 2, "reverted": True,
+                 "reverted_by": {"sha": "abcdef123456", "url": "https://github.com/o/r/commit/abcdef1"}},
+                {"repo": "o/r", "number": 5, "reverted": True, "reverted_by": None},
+            ]
+            notes = ["o/r#12: HTTP Error 404: Not Found (kept the last values)",
+                     "o/r: rate limit reached"]
+            previous = {"merges": [{"repo": "o/r", "number": 2}, {"repo": "o/gone", "number": 3}]}
+            now = datetime(2026, 12, 16, 6, 0, tzinfo=timezone.utc)
+            events = refresh.alert_events(doc, notes=notes, previous=previous, now=now)
+            ids = [event["id"] for event in events]
+            assert "reverted:o/r#2" in ids and "gap:revert_unlinked:o/r#5" in ids, ids
+            assert "gap:pr_gone:o/r#12" in ids and "gap:repo_failed:o/r" in ids, ids
+            assert "gap:pr_gone:o/gone#3" in ids, ids
+            assert "gap:stale" not in ids
+            texts = {event["id"]: event["text"] for event in events}
+            assert texts["reverted:o/r#2"].startswith("Reverted:")
+            assert "disappeared from the API" in texts["gap:pr_gone:o/r#12"]
+            assert "could not fetch o/r" in texts["gap:repo_failed:o/r"]
+            assert "no linked revert commit" in texts["gap:revert_unlinked:o/r#5"]
+            later = datetime(2026, 12, 18, 6, 0, tzinfo=timezone.utc)
+            stale_ids = [event["id"] for event in refresh.alert_events(doc, notes=[], previous=None, now=later)]
+            assert "gap:stale" in stale_ids, stale_ids
+            refresh.NOTIFICATIONS["mute_types"] = {"reverted"}
+            muted = [event["id"] for event in refresh.alert_events(doc, notes=[], previous=None, now=now)]
+            assert "reverted:o/r#2" not in muted
+            refresh.NOTIFICATIONS["mute_types"] = set()
+            refresh.SYNC["store"] = "file"
+            (Path(tmp) / "notification-state.json").write_text(json.dumps({
+                "version": 1, "items": {
+                    "reverted:o/r#2": {"dismissed_at": "2026-12-16T04:00:00Z", "updated_at": "2026-12-16T04:00:00Z"},
+                    "gap:repo_failed:o/r": {"snoozed_until": "2026-12-17T00:00:00Z", "updated_at": "2026-12-16T04:00:00Z"},
+                }}))
+            hidden = [event["id"] for event in refresh.alert_events(doc, notes=notes, previous=None, now=now)]
+            assert "reverted:o/r#2" not in hidden and "gap:repo_failed:o/r" not in hidden, hidden
+            assert "gap:revert_unlinked:o/r#5" in hidden
+        finally:
+            refresh.HERE = saved_here
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update(saved_notifs)
+            refresh.SYNC.clear()
+            refresh.SYNC.update(saved_sync)
+            refresh.ALERTS.clear()
+            refresh.ALERTS.update(saved_alerts)
+            for key, value in saved_env.items():
+                if value is not None:
+                    os.environ[key] = value
+    print("alert events: revert, PR gone, failed repo, unlinked revert, stale, hidden state")
+
+
+def test_alert_dry_run_and_webhook_server():
+    saved_alerts, saved_notifs, saved_here = copy_alerts(), copy_notifications(), refresh.HERE
+    saved_env = {key: os.environ.pop(key, None) for key in
+                 ("ALERT_WEBHOOK_URL", "ALERT_SMTP_HOST", "ALERT_EMAIL_TO")}
+    received = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            size = int(self.headers.get("Content-Length", 0))
+            received.append(json.loads(self.rfile.read(size)))
+            self.send_response(204)
+            self.end_headers()
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            refresh.HERE = Path(tmp)
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update({"mode": "none", "webhook_format": "auto", "open_prs": set(),
+                                          "mute_repos": set(), "mute_types": set(), "badge_open_prs": False})
+            refresh.ALERTS.clear()
+            refresh.ALERTS.update({"enabled": True, "webhook_url": f"http://127.0.0.1:{port}/hook",
+                                   "smtp": {"host": "", "port": 587, "user": "", "password": "", "from": "", "to": []}})
+            doc = {"author": "alice", "generated_at": "2026-12-16T03:17:00+00:00",
+                   "totals": {"search_complete": True},
+                   "merges": [{"repo": "o/r", "number": 5, "reverted": True, "reverted_by": None}],
+                   "attention": []}
+            now = datetime(2026, 12, 16, 6, 0, tzinfo=timezone.utc)
+            lines = []
+            status = refresh.send_alerts(doc, dry_run=True, out=lines.append, now=now)
+            assert "dry run: 1 event" in status and received == [], (status, received, lines)
+            assert not (Path(tmp) / "alert_state.json").exists()
+            assert any("no linked revert commit" in line for line in lines), lines
+            status = refresh.send_alerts(doc, now=now)
+            assert "saved baseline (1 event" in status and received == [], (status, received)
+            status = refresh.send_alerts(doc, now=now)
+            assert status == "no new events" and received == []
+            doc["merges"].append({"repo": "o/r", "number": 6, "reverted": True,
+                                  "reverted_by": {"sha": "deadbeef", "url": "https://example.com/c"}})
+            doc["attention"].append({"id": "reverted:o/r#6", "kind": "reverted", "title": "Merge was reverted",
+                                     "detail": "o/r#6 was reverted by commit deadbeef. Check if it needs a fix.",
+                                     "repo": "o/r", "number": 6, "created_at": "2026-12-16T05:00:00Z",
+                                     "url": "https://github.com/o/r/pull/6"})
+            status = refresh.send_alerts(doc, now=now)
+            assert "sent 1 alert" in status and len(received) == 1, (status, received)
+            assert received[0]["kind"] == "reverted" and "o/r#6" in received[0]["text"]
+            assert "deadbeef" in received[0]["text"]
+            state = json.loads((Path(tmp) / "alert_state.json").read_text())
+            assert "gap:revert_unlinked:o/r#5" in state["sent"] and "reverted:o/r#6" in state["sent"]
+            refresh.ALERTS["enabled"] = False
+            lines = []
+            assert refresh.send_alerts(doc, dry_run=True, out=lines.append) == "dry run: disabled"
+            assert "disabled" in lines[0]
+    finally:
+        server.shutdown()
+        server.server_close()
+        refresh.HERE = saved_here
+        refresh.ALERTS.clear()
+        refresh.ALERTS.update(saved_alerts)
+        refresh.NOTIFICATIONS.clear()
+        refresh.NOTIFICATIONS.update(saved_notifs)
+        for key, value in saved_env.items():
+            if value is not None:
+                os.environ[key] = value
+    print("alerts dry run and webhook: prints events, no send on dry run, one message per new event")
+
+
+def test_alert_email_smtp_server():
+    saved_alerts, saved_notifs, saved_here = copy_alerts(), copy_notifications(), refresh.HERE
+    saved_env = {key: os.environ.pop(key, None) for key in
+                 ("ALERT_WEBHOOK_URL", "ALERT_SMTP_HOST", "ALERT_EMAIL_TO")}
+    server = FakeSMTPServer()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            refresh.HERE = Path(tmp)
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update({"mode": "none", "webhook_format": "auto", "open_prs": set(),
+                                          "mute_repos": set(), "mute_types": set(), "badge_open_prs": False})
+            refresh.ALERTS.clear()
+            refresh.ALERTS.update({"enabled": True, "webhook_url": "",
+                                   "smtp": {"host": "127.0.0.1", "port": server.port, "user": "",
+                                            "password": "", "from": "alerts@example.com",
+                                            "to": ["alice@example.com", "bob@example.com"]}})
+            doc = {"author": "alice", "generated_at": "2026-12-16T03:17:00+00:00",
+                   "totals": {"search_complete": True},
+                   "merges": [{"repo": "o/r", "number": 5, "reverted": True, "reverted_by": None}],
+                   "attention": []}
+            now = datetime(2026, 12, 16, 6, 0, tzinfo=timezone.utc)
+            status = refresh.send_alerts(doc, now=now)
+            assert "saved baseline" in status and server.messages == [], (status, server.messages)
+            doc["attention"].append({"id": "reverted:o/r#7", "kind": "reverted", "title": "Merge was reverted",
+                                     "detail": "o/r#7 was reverted by commit 1234abcd. Check if it needs a fix.",
+                                     "repo": "o/r", "number": 7, "created_at": "2026-12-16T05:00:00Z",
+                                     "url": "https://github.com/o/r/pull/7"})
+            status = refresh.send_alerts(doc, now=now)
+            assert "sent 1 alert" in status and len(server.messages) == 1, (status, server.messages)
+            message = server.messages[0]
+            assert "Subject: Merge tracker alert: Reverted" in message
+            assert "To: alice@example.com, bob@example.com" in message
+            assert "From: alerts@example.com" in message
+            assert "o/r#7 was reverted" in message
+    finally:
+        server.close()
+        refresh.HERE = saved_here
+        refresh.ALERTS.clear()
+        refresh.ALERTS.update(saved_alerts)
+        refresh.NOTIFICATIONS.clear()
+        refresh.NOTIFICATIONS.update(saved_notifs)
+        for key, value in saved_env.items():
+            if value is not None:
+                os.environ[key] = value
+    print("alert email: SMTP block in config sends one short message per new event")
+
+
+def test_dashboard_file_store():
+    saved_sync, saved_alerts, saved_notifs, saved_here = dict(refresh.SYNC), copy_alerts(), copy_notifications(), refresh.HERE
+    with tempfile.TemporaryDirectory() as tmp:
+        refresh.HERE = Path(tmp)
+        try:
+            refresh.SYNC.clear()
+            refresh.SYNC.update({"repo": "", "branch": "notification-state", "path": "notification-state.json",
+                                 "store": "file", "file": "notification-state.json"})
+            refresh.ensure_dashboard_state()
+            path = Path(tmp) / "notification-state.json"
+            assert path.exists()
+            assert json.loads(path.read_text()) == {"version": 1, "items": {}}
+            state = {"version": 1, "items": {
+                "a": {"read_at": "2026-12-16T01:00:00Z", "updated_at": "2026-12-16T01:00:00Z"},
+                "b": {"snoozed_until": "2026-12-16T09:00:00Z", "updated_at": "2026-12-16T01:00:00Z"},
+                "c": {"snoozed_until": "2026-12-15T09:00:00Z", "updated_at": "2026-12-15T01:00:00Z"},
+                "bad": {"junk": "x"},
+            }}
+            assert refresh.save_dashboard_state(state) is True
+            loaded = refresh.load_dashboard_state()
+            assert set(loaded["items"]) == {"a", "b", "c"}, loaded
+            assert loaded["version"] == 1
+            now = datetime(2026, 12, 16, 6, 0, tzinfo=timezone.utc)
+            assert refresh.dashboard_hidden(now) == {"a", "b"}
+            path.write_text("{not json")
+            assert refresh.load_dashboard_state() == {"version": 1, "items": {}}
+            refresh.SYNC["store"] = "branch"
+            assert refresh.load_dashboard_state() == {"version": 1, "items": {}}
+            assert refresh.save_dashboard_state({"version": 1, "items": {}}) is False
+            refresh.SYNC["store"] = "file"
+            many = {"version": 1, "items": {f"i{i}": {"read_at": "2026-12-16T00:00:00Z",
+                    "updated_at": f"2026-12-16T00:{i // 60:02d}:{i % 60:02d}Z"} for i in range(1001)}}
+            refresh.save_dashboard_state(many)
+            pruned = json.loads(path.read_text())
+            assert len(pruned["items"]) == 1000 and "i0" not in pruned["items"]
+            path.write_text(json.dumps({"version": 1, "items": {
+                "comment:o/r#1:11": {"read_at": "2026-12-16T01:00:00Z", "updated_at": "2026-12-16T01:00:00Z"}}}))
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update({"mode": "webhook", "webhook_format": "auto",
+                                          "open_prs": set(), "mute_repos": set(), "mute_types": set(),
+                                          "badge_open_prs": False})
+            ids = [item["id"] for item in refresh.notification_items(notification_doc())]
+            assert "comment:o/r#1:11" not in ids and "review:o/r#9" in ids, ids
+        finally:
+            refresh.HERE = saved_here
+            refresh.SYNC.clear()
+            refresh.SYNC.update(saved_sync)
+            refresh.ALERTS.clear()
+            refresh.ALERTS.update(saved_alerts)
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update(saved_notifs)
+    print("notification-state file store: same shape, prune, hidden items, no token")
+
+
+def test_main_dry_run_prints_alerts():
+    import contextlib
+    import io
+    saved_here, saved_argv, saved_author = refresh.HERE, sys.argv, refresh.AUTHOR
+    saved_alerts, saved_notifs = copy_alerts(), copy_notifications()
+    names = ("collect_merged", "collect_closed", "collect_closed_details", "collect_reverts",
+             "collect_open", "write_files", "write_md", "write_badges", "send_notifications")
+    saved_funs = {name: getattr(refresh, name) for name in names}
+    saved_env = {key: os.environ.pop(key, None) for key in
+                 ("ALERT_WEBHOOK_URL", "ALERT_SMTP_HOST", "ALERT_EMAIL_TO")}
+    calls = []
+    with tempfile.TemporaryDirectory() as tmp:
+        refresh.HERE = Path(tmp)
+        (Path(tmp) / "config.json").write_text(json.dumps({
+            "author": "alice",
+            "alerts": {"enabled": True, "webhook_url": "http://127.0.0.1:9/hook"},
+        }))
+        row = {"repo": "o/r", "number": 5, "title": "fix", "url": "https://github.com/o/r/pull/5",
+               "merged_at": "2026-12-01T00:00:00Z", "additions": 10, "deletions": 2, "files": 1,
+               "score": 20.0, "tier": "solid", "reverted": False}
+        try:
+            refresh.collect_merged = lambda *a, **k: refresh.Merged(
+                rows=[dict(row)], total=1, pages=1, repos={"o/r": {"stars": 1}},
+                notes=["o/r#9: HTTP Error 404: Not Found (kept the last values)"])
+            refresh.collect_closed = lambda *a, **k: refresh.Result([], 0, 0)
+            refresh.collect_closed_details = lambda *a, **k: (True, None)
+            refresh.collect_reverts = lambda *a, **k: ({}, True)
+            refresh.collect_open = lambda *a, **k: ([], [], [], True)
+            refresh.write_files = lambda doc: None
+            refresh.write_md = lambda doc: None
+            refresh.write_badges = lambda doc: None
+            refresh.send_notifications = lambda *a, **k: calls.append("notifications") or "disabled"
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update({"mode": "none", "webhook_format": "auto", "open_prs": set(),
+                                          "mute_repos": set(), "mute_types": set(), "badge_open_prs": False})
+            sys.argv = ["refresh.py", "--dry-run"]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = refresh.main()
+            text = out.getvalue()
+            assert code == 0, text
+            assert "Alerts dry run [webhook]: Data gap: o/r#9 disappeared from the API" in text, text
+            assert "Alerts: dry run: 1 event(s) would go out" in text, text
+            assert calls == []
+            assert not (Path(tmp) / "alert_state.json").exists()
+        finally:
+            refresh.HERE, sys.argv, refresh.AUTHOR = saved_here, saved_argv, saved_author
+            refresh.ALERTS.clear()
+            refresh.ALERTS.update(saved_alerts)
+            refresh.NOTIFICATIONS.clear()
+            refresh.NOTIFICATIONS.update(saved_notifs)
+            for name, function in saved_funs.items():
+                setattr(refresh, name, function)
+            for key, value in saved_env.items():
+                if value is not None:
+                    os.environ[key] = value
+    print("main --dry-run: prints the alert message and sends nothing")
+
+
 def test_site_theme_and_notifications():
     html = (refresh.HERE / "site" / "public" / "index.html").read_text(encoding="utf-8")
     assert "prefers-color-scheme: dark" in html
@@ -1705,6 +2104,8 @@ def test_site_theme_and_notifications():
     assert "Snoozed or dismissed" in html and "Wake now" in html and "Restore" in html
     assert "merge-tracker-sync-token" in html and "stateFingerprint" in html
     assert 'id="sync-toggle"' in html and 'id="sync-token"' in html and 'id="sync-status"' in html
+    assert 'id="sync-file"' in html and 'id="sync-download"' in html and 'id="sync-upload"' in html
+    assert "function syncFileMode()" in html and "Save state file" in html and "Load state file" in html
     assert "api.github.com/repos/" in html and "Another update arrived. Retrying." in html
     assert "Date.parse(r.snoozed_until) > Date.now()" in html
     assert 'addEventListener("click", e => {\n  e.stopPropagation();\n  const readBtn' in html
@@ -1806,6 +2207,11 @@ if __name__ == "__main__":
     test_send_notifications_webhook()
     test_send_notifications_digest()
     test_email_digest_smtp()
+    test_alert_events()
+    test_alert_dry_run_and_webhook_server()
+    test_alert_email_smtp_server()
+    test_dashboard_file_store()
+    test_main_dry_run_prints_alerts()
     test_build_doc_waiting()
     test_build_doc_closed_reasons()
     test_write_md_closed_reasons()
