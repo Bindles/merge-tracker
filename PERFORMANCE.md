@@ -289,6 +289,56 @@ checks the branch without a 10,000-row fixture.
 Run them with `cd gpui-merge-tracker && cargo test`. The rules they protect are
 in [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
 
+## Refresh and dashboard speed (2026-12-24)
+
+Measured with the real `Bindles` account on a Linux workstation: 183 merged
+pull requests, 92 closed without a merge, 21 repos, 20 waiting items. The
+refresh ran in a temporary copy of `contributions/` with a real GitHub token.
+A wrapper timed each phase and counted calls to `api()`.
+
+| Refresh run | API calls | JSON read | Wall time |
+| --- | ---: | ---: | ---: |
+| before, warm run (repos already cloned) | 392 | 7.2 MB | 47.2 s |
+| after, first run (all rows read, new code) | 392 | 7.2 MB | 29.5 s |
+| after, steady run (unchanged rows reused) | 25 | 1.4 MB | 12.7 s |
+
+What changed:
+
+- One HTTPS connection is kept open per worker thread (8 workers) instead of
+  one TLS handshake per request. This alone cut the full read from 47.2 s to
+  29.5 s with the same 392 requests.
+- The closed list, the revert check, and the open pull request read run at the
+  same time. Before, they ran one after another.
+- A merged pull request whose `updated_at` and `merged_at` match the saved row
+  keeps its saved detail values and skips its `/pulls/{n}` request. A closed
+  pull request whose `updated_at` and `closed_at` match the saved row keeps
+  its saved reason and skips its timeline and reviews requests. The search
+  result itself is still read fresh on every run.
+
+Steady state is 12.7 s, 25 requests, and 1.4 MB instead of 47.2 s, 392
+requests, and 7.2 MB. The first run after the upgrade reads every row once to
+save the new fields. A run with new merges or new comments reads only those
+rows again.
+
+The dashboard: `data.json` now holds only the fields the page reads, in
+compact JSON. The page is 63 KB of HTML with inline CSS and JavaScript.
+Measured in headless Chrome (Google Chrome 159, local HTTP server, five runs
+each, median):
+
+| Value | Before | After |
+| --- | ---: | ---: |
+| `data.json` size | 299,551 bytes | 156,251 bytes |
+| time from load to full page drawn | 182.8 ms | 182.6 ms |
+| DOM content loaded | 51.5 ms | 51.3 ms |
+| queue search, 50 runs | 0.3 ms | 0.1 ms |
+| merge table search, 50 runs | 0.9 ms | 0.9 ms |
+| closed list search, 50 runs | 0.2 ms | 0.2 ms |
+
+The draw time did not change on this fast machine and local server; the data
+file is 48% smaller, which cuts transfer and parse work most on a phone. These
+numbers come from one run of the script on this machine; measure your own
+with a copy of the page and Chrome.
+
 ## How to reproduce
 
 GPUI search, 50,000 generated merges and 110 searches:

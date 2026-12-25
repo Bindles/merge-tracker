@@ -31,6 +31,7 @@ def fake_api(pages, total):
                 {"repository_url": "https://api.github.com/repos/o/r",
                  "number": start + i + 1, "title": "fix: thing", "body": "",
                  "html_url": "x", "created_at": "2026-12-01T00:00:00Z",
+                 "updated_at": "2026-12-02T00:00:00Z",
                  "pull_request": {"merged_at": "2026-12-02T00:00:00Z"}, "comments": 0}
                 for i in range(pages.get(n, 0))]}
         if "/pulls/" in url:
@@ -615,18 +616,39 @@ def test_write_files_writes_both_copies():
         saved = refresh.HERE
         refresh.HERE = Path(tmp)
         try:
-            rows = [{"repo": "o/r", "number": 1, "additions": 10, "deletions": 2,
-                     "files": 1, "score": 30.0, "reverted": False}]
+            rows = [{"repo": "o/r", "number": 1, "title": "fix: one", "url": "u",
+                     "merged_at": "2026-12-01T00:00:00Z", "additions": 10, "deletions": 2,
+                     "files": 1, "kind": "code", "commits": 2, "comments": 1,
+                     "review_comments": 0, "pull_review_comments": 0, "merge_commit": "abc",
+                     "repo_stars": 5, "hours_to_merge": 1.0, "score": 30.0,
+                     "parts": {"impact": 1}, "tier": "small", "reverted": False,
+                     "reverted_by": None, "updated_at": "2026-12-02T00:00:00Z"}]
             merged = refresh.Merged(rows=rows, total=1, pages=1, repos={"o/r": {"stars": 5}})
-            doc = refresh.build_doc(merged, refresh.Result([], 0, 0))
+            closed = refresh.Result([{
+                "repo": "o/r", "number": 2, "title": "old", "url": "u2",
+                "closed_at": "2026-12-02T00:00:00Z", "closed_by": "bob",
+                "closed_by_you": False, "close_reason": "duplicate",
+                "reason_label": "Duplicate", "reason_detail": "x", "reason_quote": "x",
+                "reason_url": "u2", "revive": "no", "next_step": "none",
+                "updated_at": "u"}], 1, 1)
+            doc = refresh.build_doc(merged, closed)
             refresh.write_files(doc)
-            a = (Path(tmp) / "merges.json").read_text()
-            b = (Path(tmp) / "site" / "public" / "data.json").read_text()
-            assert a == b
-            assert json.loads(a)["totals"]["merges"] == 1
+            full_text = (Path(tmp) / "merges.json").read_text(encoding="utf-8")
+            site_text = (Path(tmp) / "site" / "public" / "data.json").read_text(encoding="utf-8")
+            full = json.loads(full_text)
+            site = json.loads(site_text)
+            assert full["totals"]["merges"] == 1 and site["totals"]["merges"] == 1
+            assert "parts" in full["merges"][0] and "parts" not in site["merges"][0]
+            assert set(site["merges"][0]) == {"repo", "number", "title", "url", "merged_at",
+                                              "additions", "deletions", "files", "score", "tier"}
+            assert "closed_by" in full["closed"][0] and "closed_by" not in site["closed"][0]
+            assert "repos" not in site and "reference_points" not in site and "stale" not in site
+            assert site["author"] == full["author"] and site["weights"] == full["weights"]
+            assert site["sync"] == full["sync"] and site["totals"] == full["totals"]
+            assert "\n" not in site_text.strip() and len(site_text) < len(full_text)
         finally:
             refresh.HERE = saved
-    print("write_files: both JSON copies match")
+    print("write_files: full merges.json and a slim compact data.json")
 
 
 def test_search_cap():
@@ -1091,6 +1113,81 @@ def test_collect_closed_details():
     assert rows[0]["close_reason"] == "duplicate" and rows[0]["revive"] == "no"
     assert len(threads[("o/r", 1)]) == 1 and threads[("o/r", 1)][0]["id"] == 11
     print("closed details: timeline comments give a reason and reuse for attention")
+
+
+def test_unchanged_details_are_not_fetched_again():
+    saved_api = refresh.api
+    calls = []
+
+    def counting(url, refresh_flag=False):
+        calls.append(url)
+        return fake_api({1: 2}, 2)(url, refresh_flag)
+
+    refresh.api = counting
+    try:
+        first = refresh.collect_merged(False)
+        assert sum("/pulls/" in url for url in calls) == 2
+        previous = {(r["repo"], r["number"]): r for r in first.rows}
+        calls.clear()
+        second = refresh.collect_merged(False, previous=previous)
+        assert sum("/pulls/" in url for url in calls) == 0, calls
+        assert [(r["number"], r["score"]) for r in second.rows] == \
+            [(r["number"], r["score"]) for r in first.rows]
+
+        base = fake_api({1: 2}, 2)
+
+        def bumped(url, refresh_flag=False):
+            calls.append(url)
+            batch = base(url, refresh_flag)
+            if "search/issues" in url:
+                for item in batch["items"]:
+                    item["updated_at"] = "2026-12-20T00:00:00Z"
+            return batch
+
+        calls.clear()
+        refresh.api = bumped
+        refresh.collect_merged(False, previous=previous)
+        assert sum("/pulls/" in url for url in calls) == 2
+    finally:
+        refresh.api = saved_api
+    print("details: unchanged rows reuse saved values; updated rows fetch again")
+
+
+def test_unchanged_closed_reasons_are_not_fetched_again():
+    saved_author, saved_api = refresh.AUTHOR, refresh.api
+    refresh.AUTHOR = "alice"
+    calls = []
+
+    def fake(url, refresh_flag=False):
+        calls.append(url)
+        if "/issues/1/timeline" in url:
+            return [{"event": "closed", "actor": {"login": "alice", "type": "User"},
+                     "created_at": "2026-12-16T02:20:56Z"}]
+        if "/pulls/1/reviews" in url:
+            return []
+        raise AssertionError("unexpected URL " + url)
+
+    refresh.api = fake
+    try:
+        row = {"repo": "o/r", "number": 1, "title": "t", "url": "pr",
+               "closed_at": "2026-12-16T02:20:56Z", "updated_at": "2026-12-16T02:20:57Z"}
+        complete, _ = refresh.collect_closed_details([row], jobs=1)
+        assert complete is True and row["close_reason"] == "closed_by_you"
+        assert len(calls) == 2
+        calls.clear()
+        again = {"repo": "o/r", "number": 1, "title": "t", "url": "pr",
+                 "closed_at": "2026-12-16T02:20:56Z", "updated_at": "2026-12-16T02:20:57Z"}
+        complete, _ = refresh.collect_closed_details([again], jobs=1,
+                                                     previous={("o/r", 1): dict(row)})
+        assert complete is True and again["close_reason"] == "closed_by_you"
+        assert calls == [], calls
+        fresh = dict(again, updated_at="2026-12-20T00:00:00Z")
+        complete, _ = refresh.collect_closed_details([fresh], jobs=1,
+                                                     previous={("o/r", 1): dict(row)})
+        assert complete is True and len(calls) == 2
+    finally:
+        refresh.api, refresh.AUTHOR = saved_api, saved_author
+    print("closed reasons: unchanged rows reuse saved reasons; updated rows fetch again")
 
 
 def test_closed_details_failure_and_previous():
@@ -1659,6 +1756,8 @@ if __name__ == "__main__":
     test_reverts_squash_and_reapply()
     test_reverts_from_git()
     test_detail_failure_keeps_last_values()
+    test_unchanged_details_are_not_fetched_again()
+    test_unchanged_closed_reasons_are_not_fetched_again()
     test_fresh_fetch_by_default()
     test_build_doc()
     test_write_md()

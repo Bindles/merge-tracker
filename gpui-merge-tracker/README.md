@@ -1,8 +1,14 @@
 # Make your first app with Rust and GPUI
 
 This is a small native desktop app. It reads the merge tracker's `data.json`
-and shows the author, four totals, a search box, and every merge in a
-scrollable list.
+and shows the author, four totals (merged, closed, lines changed, score), a
+search box, and every merge in a scrollable list, sorted by score. It is the
+second app in this repository; the first is the web dashboard in
+[`../contributions/`](../contributions/).
+
+It does not show the closed-without-merge list, the waiting queue, or the
+notifications. Those live in the web dashboard. See the open ideas in
+[`../TODO.md`](../TODO.md).
 
 It is also a tutorial. You build the app one idea at a time: a window, a data
 type, state, a layout, a search box, a scrollable list, and a button. The
@@ -59,7 +65,10 @@ cp contributions/site/public/data.json gpui-merge-tracker/data.json
 ```
 
 The file is a snapshot. Run the tracker again and press **Reload data** in the
-app to see the new numbers.
+app to see the new numbers. The tracker now writes `data.json` as compact JSON
+with only the fields the web page reads. It still holds the author, the build
+time, the totals, and each merge's repo, number, title, and score, so the app
+reads it without changes.
 
 ## Step 1: create the project
 
@@ -1146,13 +1155,23 @@ little room for rows.
 **Text looks wrong or missing.** Install fontconfig and a font package such as
 `fonts-dejavu-core` on Linux.
 
-## Next steps
+## What the app does now, and what is open
 
-- Run `cargo run --release -- --bench` on your machine and compare the numbers.
-- Add the arrow keys to move through the search results.
-- Open a merge in the browser when you click its row.
-- Add a choice between score order and merge date order.
-- Add a second list for the closed pull requests.
+What works: reading `data.json` (or a path you pass), the four totals,
+score-order list, case-insensitive search across repo, title, and `#number`,
+Esc to clear, Clear button, Reload data, the empty and error cards, and the
+trigram index for files with 10,000 or more merges. The 7 tests run without a
+window: `cargo test`. The benchmark runs without a window:
+`cargo run --release -- --bench`.
+
+Open ideas, not built yet (also in [`../TODO.md`](../TODO.md)):
+
+- Arrow keys to move through the search results.
+- Open a merge in the browser on click or Enter.
+- A choice between score order and merge date order.
+- A closed-without-merge list and a waiting queue.
+- A marker on reverted merges; today they show score 0.0 and the tier is not
+  shown.
 
 When you change the app, keep the loop: change state, call `cx.notify()`, and
 let `render` describe the result. That is the whole pattern.

@@ -42,6 +42,8 @@ incomplete, and exits non-zero so the gap stays visible.
 
 import argparse
 import hashlib
+import http.client
+import io
 import json
 import math
 import os
@@ -49,8 +51,10 @@ import re
 import smtplib
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -422,6 +426,50 @@ class Merged(Result):
     notes: list = field(default_factory=list)
 
 
+_HTTP = threading.local()
+
+
+def _http_get(url, headers, timeout=30):
+    """GET one URL with one keep-alive connection per thread. Follows redirects.
+
+    One TLS handshake per thread instead of one per request saves a lot of
+    time on a full refresh, which sends hundreds of requests.
+    """
+    for _ in range(4):
+        parts = urllib.parse.urlsplit(url)
+        if parts.scheme != "https" or parts.netloc != "api.github.com":
+            request = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return response.status, response.headers, response.read()
+        target = parts.path + ("?" + parts.query if parts.query else "")
+        conn = getattr(_HTTP, "conn", None)
+        for attempt in (1, 2):
+            if conn is None:
+                conn = http.client.HTTPSConnection(parts.netloc, timeout=timeout)
+                _HTTP.conn = conn
+            try:
+                conn.request("GET", target, headers=headers)
+                response = conn.getresponse()
+                body = response.read()
+                break
+            except (http.client.HTTPException, OSError):
+                conn.close()
+                conn = _HTTP.conn = None
+                if attempt == 2:
+                    raise
+        if response.status in (301, 302, 303, 307, 308):
+            location = response.getheader("Location")
+            if not location:
+                break
+            url = urllib.parse.urljoin(url, location)
+            continue
+        if (response.getheader("Connection") or "").lower() == "close":
+            conn.close()
+            _HTTP.conn = None
+        return response.status, response.headers, body
+    raise RuntimeError("too many redirects: " + url)
+
+
 def api(url, refresh=True):
     """GET one URL as JSON. Fresh by default; the cache file is only a record."""
     key = hashlib.sha1(url.encode()).hexdigest() + ".json"
@@ -433,16 +481,17 @@ def api(url, refresh=True):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "merge-tracker"}
     if TOKEN:
         headers["Authorization"] = "Bearer " + TOKEN
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
-            left = r.headers.get("X-RateLimit-Remaining")
-            _remaining[0] = int(left) if left is not None else _remaining[0]
-            data = json.load(r)
-    except urllib.error.HTTPError as e:
-        if e.code in (403, 429) and "rate limit" in e.read().decode(errors="ignore").lower():
+    status, response_headers, body = _http_get(url, headers)
+    if status >= 400:
+        error = urllib.error.HTTPError(url, status, f"HTTP {status}", response_headers,
+                                       io.BytesIO(body))
+        if status in (403, 429) and "rate limit" in body.decode(errors="ignore").lower():
             _remaining[0] = 0
-            raise RuntimeError("rate limit reached") from e
-        raise
+            raise RuntimeError("rate limit reached") from error
+        raise error
+    left = response_headers.get("X-RateLimit-Remaining")
+    _remaining[0] = int(left) if left is not None else _remaining[0]
+    data = json.loads(body)
     if not TOKEN and _remaining[0] is not None:
         time.sleep(0.1)
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -575,6 +624,7 @@ def base_row(item):
         "title": item["title"],
         "url": item["html_url"],
         "created_at": item.get("created_at"),
+        "updated_at": item.get("updated_at"),
         "comments": item.get("comments", 0),
     }
 
@@ -602,10 +652,17 @@ def collect_merged(refresh=True, warn=None, jobs=None, previous=None):
                     "additions": None, "deletions": None, "files": None,
                     "commits": None, "review_comments": None,
                     "pull_review_comments": None, "merge_commit": None})
+        old = previous.get((repo, number))
+        # GitHub bumps updated_at on every comment, edit, or commit. When it
+        # and merged_at are unchanged, the saved detail is still true.
+        if (old and old.get("updated_at") and old.get("updated_at") == row.get("updated_at")
+                and old.get("merged_at") == row["merged_at"]
+                and all(old.get(key) is not None for key in ("additions", "deletions", "files"))):
+            row.update({key: old.get(key) for key in DETAIL_FIELDS})
+            return row, None
         try:
             pr = api(f"https://api.github.com/repos/{repo}/pulls/{number}", refresh)
         except Exception as e:  # keep the row, report the gap
-            old = previous.get((repo, number))
             if not old:
                 return row, f"{repo}#{number}: {e}"
             row.update({key: old.get(key) for key in DETAIL_FIELDS})
@@ -860,11 +917,18 @@ def collect_closed_details(rows, refresh=True, warn=None, jobs=None, previous=No
 
     def detail(row):
         repo, number = row["repo"], row["number"]
+        old = previous.get((repo, number))
+        # Same rule as merged details: an unchanged updated_at and closed_at
+        # mean the timeline and reviews cannot have changed the reason.
+        if (old and old.get("close_reason") and old.get("updated_at")
+                and old.get("updated_at") == row.get("updated_at")
+                and old.get("closed_at") == row.get("closed_at")):
+            row.update({key: old.get(key) for key in CLOSED_REASON_FIELDS})
+            return "cached", [], None
         try:
             events = get_all(f"https://api.github.com/repos/{repo}/issues/{number}/timeline", refresh)
             reviews = get_all(f"https://api.github.com/repos/{repo}/pulls/{number}/reviews", refresh)
         except Exception as e:
-            old = previous.get((repo, number))
             if old and old.get("close_reason"):
                 row.update({key: old.get(key) for key in CLOSED_REASON_FIELDS})
                 return "kept", [], f"{repo}#{number}: {e} (kept the last reason)"
@@ -893,6 +957,8 @@ def collect_closed_details(rows, refresh=True, warn=None, jobs=None, previous=No
             threads[(row["repo"], row["number"])] = comments
         elif status == "kept":
             kept.append(message)
+        elif status == "cached":
+            continue
         else:
             failures.append(message)
     for failure in failures[:5]:
@@ -1686,12 +1752,40 @@ def build_doc(merged, closed, reverts_complete=True, attention=None,
     return doc
 
 
+SITE_MERGE_FIELDS = ("repo", "number", "title", "url", "merged_at", "additions", "deletions",
+                     "files", "score", "tier")
+SITE_CLOSED_FIELDS = ("repo", "number", "title", "url", "closed_at", "close_reason", "revive",
+                      "reason_label", "reason_detail", "reason_quote", "reason_url", "next_step")
+SITE_WAITING_FIELDS = ("id", "kind", "repo", "number", "title", "url", "waiting_on", "action",
+                       "detail", "created_at", "updated_at", "stale", "detail_url")
+SITE_ATTENTION_FIELDS = ("id", "kind", "title", "detail", "repo", "number", "created_at", "url")
+
+
+def site_doc(doc):
+    """Only the fields the dashboard reads, so phones download much less."""
+    def pick(item, fields):
+        return {key: item[key] for key in fields if key in item}
+    return {
+        "author": doc["author"],
+        "generated_at": doc["generated_at"],
+        "weights": doc["weights"],
+        "totals": doc["totals"],
+        "notification_settings": doc["notification_settings"],
+        "sync": doc["sync"],
+        "merges": [pick(row, SITE_MERGE_FIELDS) for row in doc.get("merges") or []],
+        "closed": [pick(row, SITE_CLOSED_FIELDS) for row in doc.get("closed") or []],
+        "waiting": [pick(row, SITE_WAITING_FIELDS) for row in doc.get("waiting") or []],
+        "attention": [pick(row, SITE_ATTENTION_FIELDS) for row in doc.get("attention") or []],
+    }
+
+
 def write_files(doc):
     text = json.dumps(doc, indent=2) + "\n"
     (HERE / "merges.json").write_text(text, encoding="utf-8", newline="\n")
     site = HERE / "site" / "public"
     site.mkdir(parents=True, exist_ok=True)
-    (site / "data.json").write_text(text, encoding="utf-8", newline="\n")
+    compact = json.dumps(site_doc(doc), separators=(",", ":"), ensure_ascii=False) + "\n"
+    (site / "data.json").write_text(compact, encoding="utf-8", newline="\n")
 
 
 def write_md(doc):
@@ -2087,7 +2181,14 @@ def main():
     parser.add_argument("--config", type=Path,
                         help="config file (default: contributions/config.json)")
     parser.add_argument("--user", help="GitHub login to track (overrides the config author)")
+    parser.add_argument("--timings", action="store_true",
+                        help="print the seconds spent in each refresh step")
     args = parser.parse_args()
+    steps = []
+
+    def done(name, since):
+        steps.append((name, round(time.time() - since, 2)))
+
     user = None
     if args.user is not None:
         user = args.user.strip()
@@ -2115,38 +2216,60 @@ def main():
 
     started = time.time()
     past = previous()
+    step = time.time()
     merged = collect_merged(True, warn=print, jobs=args.jobs,
                             previous=previous_rows(past))
+    done("merges", step)
     # A failed read must not replace the last good files with an empty set.
     if not merged.rows or merged.total is None:
         print("Nothing was read, so no output file was changed.")
         return 1
 
-    closed = collect_closed(True, warn=print)
     old_closed, old_closed_total = previous_closed(past)
-    if closed.total is None or len(closed.rows) < closed.total:
-        if not old_closed:
-            print("Nothing was read, so no output file was changed.")
-            return 1
-        print(f"The closed list is short or missing; kept the last {len(old_closed)} rows.")
-        closed = Result(old_closed, old_closed_total, closed.pages)
-    old_closed_rows = {(r["repo"], r["number"]): r for r in old_closed}
-    closed_reasons_complete, _ = collect_closed_details(
-        closed.rows, refresh=True, warn=print, jobs=args.jobs,
-        previous=old_closed_rows)
 
-    marks, reverts_complete = collect_reverts(merged.rows, warn=print, jobs=args.jobs)
-    if not reverts_complete:
-        old = previous_reverts(past)
-        if not old and not marks:
-            print("The revert check did not finish, so no output file was changed.")
-            return 1
-        print(f"The revert check did not finish; kept {len(old)} old marks and "
-              f"{len(marks)} new ones.")
-        marks = {**old, **marks}
+    # The closed list, the revert check, and the open pull requests do not
+    # depend on each other, so they run at the same time.
+    def closed_work():
+        closed = collect_closed(True, warn=print)
+        if closed.total is None or len(closed.rows) < closed.total:
+            if not old_closed:
+                return closed, None
+            print(f"The closed list is short or missing; kept the last {len(old_closed)} rows.")
+            closed = Result(old_closed, old_closed_total, closed.pages)
+        old_closed_rows = {(r["repo"], r["number"]): r for r in old_closed}
+        complete, _ = collect_closed_details(
+            closed.rows, refresh=True, warn=print, jobs=args.jobs,
+            previous=old_closed_rows)
+        return closed, complete
+
+    def revert_work():
+        marks, complete = collect_reverts(merged.rows, warn=print, jobs=args.jobs)
+        if not complete:
+            old = previous_reverts(past)
+            if not old and not marks:
+                return None, False
+            print(f"The revert check did not finish; kept {len(old)} old marks and "
+                  f"{len(marks)} new ones.")
+            marks = {**old, **marks}
+        return marks, complete
+
+    step = time.time()
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        closed_future = pool.submit(closed_work)
+        revert_future = pool.submit(revert_work)
+        open_future = pool.submit(collect_open, True, warn=print)
+        closed, closed_reasons_complete = closed_future.result()
+        marks, reverts_complete = revert_future.result()
+        waiting, attention, stale, open_complete = open_future.result()
+    done("closed, reverts, open (together)", step)
+
+    if closed_reasons_complete is None:
+        print("Nothing was read, so no output file was changed.")
+        return 1
+    if marks is None:
+        print("The revert check did not finish, so no output file was changed.")
+        return 1
     apply_reverts(merged.rows, marks)
-
-    waiting, attention, stale, open_complete = collect_open(True, warn=print)
     if not open_complete:
         print("The open pull request check did not finish, so no output file was changed.")
         return 1
@@ -2154,14 +2277,20 @@ def main():
                     attention_complete=True,
                     closed_reasons_complete=closed_reasons_complete,
                     waiting=waiting, waiting_complete=True, stale=stale)
+    step = time.time()
     write_files(doc)
     write_md(doc)
     write_badges(doc)
+    done("write files", step)
 
+    step = time.time()
     notification_status = send_notifications(doc, warn=print)
+    done("notifications", step)
     if notification_status != "disabled":
         print(f"Notifications: {notification_status}")
 
+    if args.timings:
+        print("Step times (s): " + ", ".join(f"{name} {sec}" for name, sec in steps))
     print(f"{len(merged.rows)} merges (search said {merged.total}, {merged.pages} page(s)), "
           f"{len(closed.rows)} closed without a merge (said {closed.total}), "
           f"{doc['totals']['reverted']} reverted later, {len(merged.repos)} repos, "
