@@ -1,6 +1,6 @@
 # Merge map — Bindles
 
-Generated 2026-12-25T22:36:52Z from the GitHub API. 185 merged pull requests in 21 repos, 56419 lines in total. 93 pull requests closed without a merge. 1 of them were reverted later and score 0.
+Generated 2026-12-26T10:08:48Z from the GitHub API. 185 merged pull requests in 21 repos, 56419 lines in total. 93 pull requests closed without a merge. 1 of them were reverted later and score 0.
 
 Score is out of 100. It mixes size, repo reach, files touched, discussion and code against docs. The weights are in config.json.
 
@@ -8,13 +8,13 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 13 item(s) need you today. Newest first.
 
+- **Bindles/buffdeck#1** agentview steps 8-12: chat outbox, batch, HTTP, stats, outbox delivery — Fix failing check: Windows check and tests (waiting on CI) [Open](https://github.com/Bindles/buffdeck/pull/1)
 - **rails/rails#60864** Return original encrypted case only when it matches the stored value — Fix failing check: rails-new-docker (waiting on CI) [Open](https://github.com/rails/rails/pull/60864)
 - **jpechaves/steam_api#276** refactor: share path dig and hide internal constants — Reply to @jpechaves (waiting on @jpechaves) [Open](https://github.com/jpechaves/steam_api/pull/276#issuecomment-8077766592)
 - **jpechaves/steam_api#278** refactor: make Field, Param and Requestor Data value objects — Reply to @jpechaves (waiting on @jpechaves) [Open](https://github.com/jpechaves/steam_api/pull/278#discussion_r5057399756)
 - **jpechaves/steam_api#277** fix(models): align achievement names and expose missing storefront fields — Reply to @jpechaves (waiting on @jpechaves) [Open](https://github.com/jpechaves/steam_api/pull/277#discussion_r5057399559)
 - **jpechaves/steam_api#275** Make Steam API base URLs configurable — Reply to @jpechaves (waiting on @jpechaves) [Open](https://github.com/jpechaves/steam_api/pull/275#discussion_r5057399272)
 - **erkamyaman/rust-anything#2901** feat(gate): leave out path dependencies a test proves — Fix 2 failing checks (waiting on CI) [Open](https://github.com/erkamyaman/rust-anything/pull/2901)
-- **Bindles/buffdeck#1** agentview steps 8-12: chat outbox, batch, HTTP, stats, outbox delivery — Fix 2 failing checks (waiting on CI) [Open](https://github.com/Bindles/buffdeck/pull/1)
 - **opf/openproject#28134** Validate entity role type in Members::BaseContract — Fix failing check: ai-involvement-check (waiting on CI) [Open](https://github.com/opf/openproject/pull/28134)
 - **rails/importmap-rails#339** Respect additional importmap paths in CLI commands — Fix failing check: Tests (waiting on CI) [Open](https://github.com/rails/importmap-rails/pull/339)
 - **jekyll/jekyll#10080** fix(new): stop using deprecated Gemfile platform names — Nudge reviewer or update the PR (waiting on Maintainer review) [Open](https://github.com/jekyll/jekyll/pull/10080)
@@ -24,13 +24,16 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## Needs attention
 
-102 item(s) need a look.
+105 item(s) need a look.
 
 - **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#276: "Thanks, the refactor works: the tests pass, and paths and errors behave the same as before. 273 and #274 are merged now, so this needs a rebase, including a..." [Open](https://github.com/jpechaves/steam_api/pull/276#issuecomment-8077766592)
 - **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#278: "Data brings its own prettyprint and tos, which skip the custom inspect. pp client.playerlevel used to print one line and now prints 21, with the client's set..." [Open](https://github.com/jpechaves/steam_api/pull/278#discussion_r5057399756)
 - **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#277: "The numbers are list positions, so they don't identify a category. I ran this branch on three archived Steam responses: | Response | Steam sent | This branch..." [Open](https://github.com/jpechaves/steam_api/pull/277#discussion_r5057399559)
 - **Comment needs a review** — @jpechaves commented on jpechaves/steam_api#275: "This breaks subclasses that override baseendpoint or storefrontendpoint, which is how a custom host is set today. With def baseendpoint = "https://mine.examp..." [Open](https://github.com/jpechaves/steam_api/pull/275#discussion_r5057399272)
 - **Merge was reverted** — rails/rails#60817 was reverted by commit 0a0505ee. Check if it needs a fix. [Open](https://github.com/rails/rails/commit/0a0505eec6ea0768f7523aadf55070f57b871023)
+- **Open pull request** — jpechaves/steam_api#283 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/283)
+- **Open pull request** — jpechaves/steam_api#282 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/282)
+- **Open pull request** — jpechaves/steam_api#281 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/281)
 - **Open pull request** — jpechaves/steam_api#278 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/278)
 - **Open pull request** — jpechaves/steam_api#277 is open and waits for review (opened 2026-12-25). [Open](https://github.com/jpechaves/steam_api/pull/277)
 - **Open pull request** — jpechaves/steam_api#276 is open and waits for review (opened 2026-12-24). [Open](https://github.com/jpechaves/steam_api/pull/276)
@@ -155,7 +158,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## erkamyaman/rust-anything
 
-85 merged. 18376 stars.
+85 merged. 18410 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -176,7 +179,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#1541](https://github.com/erkamyaman/rust-anything/pull/1541) | fix(effects): see a call with a space before its parenthesis (#1499) | 2026-12-05 | +116 / -10 | 5 | 81.0 |
 | [#2497](https://github.com/erkamyaman/rust-anything/pull/2497) | fix(tswire): keep runtime helper JS names apart from exports | 2026-12-16 | +138 / -8 | 1 | 80.7 |
 | [#2431](https://github.com/erkamyaman/rust-anything/pull/2431) | fix(reports): validate saved known-failure progress and truncate history commits safely | 2026-12-16 | +105 / -2 | 2 | 80.4 |
-| [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.8 |
+| [#1784](https://github.com/erkamyaman/rust-anything/pull/1784) | fix(enable): name the switch a Java, Kotlin or Ruby shadow reads (#1714) | 2026-12-06 | +91 / -9 | 3 | 79.9 |
 | [#2475](https://github.com/erkamyaman/rust-anything/pull/2475) | fix(explain): ignore commented-out functions in brief signatures | 2026-12-16 | +116 / -6 | 1 | 79.6 |
 | [#2304](https://github.com/erkamyaman/rust-anything/pull/2304) | fix(powershell): ignore comments when reading RequiredModules | 2026-12-13 | +194 / -7 | 1 | 79.6 |
 | [#2503](https://github.com/erkamyaman/rust-anything/pull/2503) | fix(front-door): ignore comment markers inside literals when keeping helper modules | 2026-12-16 | +117 / -1 | 1 | 79.4 |
@@ -191,7 +194,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2519](https://github.com/erkamyaman/rust-anything/pull/2519) | test(fuzz): make Ctrl-C recovery test stable under load | 2026-12-16 | +132 / -11 | 1 | 76.2 |
 | [#2441](https://github.com/erkamyaman/rust-anything/pull/2441) | fix(lift): wrap only top-level JS function declarations | 2026-12-16 | +63 / -5 | 1 | 76.0 |
 | [#2488](https://github.com/erkamyaman/rust-anything/pull/2488) | fix(c-codegen): escape struct tags that are Rust keywords | 2026-12-16 | +62 / -6 | 1 | 76.0 |
-| [#2306](https://github.com/erkamyaman/rust-anything/pull/2306) | fix(kotlin): give unsigned types their own bridge reason | 2026-12-13 | +70 / -16 | 2 | 75.9 |
+| [#2306](https://github.com/erkamyaman/rust-anything/pull/2306) | fix(kotlin): give unsigned types their own bridge reason | 2026-12-13 | +70 / -16 | 2 | 76.0 |
 | [#2509](https://github.com/erkamyaman/rust-anything/pull/2509) | fix(setup): write through symlinks with missing targets | 2026-12-16 | +61 / -2 | 1 | 75.5 |
 | [#2479](https://github.com/erkamyaman/rust-anything/pull/2479) | fix(sourcemap): treat URL schemes case-insensitively | 2026-12-16 | +55 / -6 | 1 | 75.3 |
 | [#2309](https://github.com/erkamyaman/rust-anything/pull/2309) | docs: record the audited batch and the wire marker exception | 2026-12-13 | +207 / -1 | 3 | 75.1 |
@@ -212,8 +215,8 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2442](https://github.com/erkamyaman/rust-anything/pull/2442) | fix(app-capture): publish case config only after case files move | 2026-12-16 | +36 / -4 | 1 | 72.7 |
 | [#2516](https://github.com/erkamyaman/rust-anything/pull/2516) | fix(python-obligations): follow parser factories returning constructors | 2026-12-16 | +37 / -3 | 1 | 72.7 |
 | [#2507](https://github.com/erkamyaman/rust-anything/pull/2507) | fix(spec): ignore longer macro names in placeholder scan | 2026-12-16 | +39 / -1 | 1 | 72.7 |
-| [#2477](https://github.com/erkamyaman/rust-anything/pull/2477) | fix(php-codegen): validate marker-shaped values before decoding | 2026-12-16 | +32 / -5 | 1 | 72.2 |
-| [#2489](https://github.com/erkamyaman/rust-anything/pull/2489) | fix(powershell-codegen): require exact marker values when decoding | 2026-12-16 | +28 / -9 | 1 | 72.2 |
+| [#2477](https://github.com/erkamyaman/rust-anything/pull/2477) | fix(php-codegen): validate marker-shaped values before decoding | 2026-12-16 | +32 / -5 | 1 | 72.3 |
+| [#2489](https://github.com/erkamyaman/rust-anything/pull/2489) | fix(powershell-codegen): require exact marker values when decoding | 2026-12-16 | +28 / -9 | 1 | 72.3 |
 | [#2506](https://github.com/erkamyaman/rust-anything/pull/2506) | fix(batch): sanitize non-alphanumeric export names for batch types | 2026-12-16 | +29 / -6 | 1 | 71.9 |
 | [#2446](https://github.com/erkamyaman/rust-anything/pull/2446) | fix(http): reject conflicting Content-Length request headers | 2026-12-16 | +32 / -3 | 1 | 71.9 |
 | [#2517](https://github.com/erkamyaman/rust-anything/pull/2517) | fix(ts-obligations): expand chained yargs alias groups to a fixed point | 2026-12-16 | +32 / -3 | 1 | 71.9 |
@@ -224,7 +227,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 | [#2508](https://github.com/erkamyaman/rust-anything/pull/2508) | fix(tolerance): recognize leading-dot floats in output lines | 2026-12-16 | +26 / -5 | 1 | 71.2 |
 | [#2498](https://github.com/erkamyaman/rust-anything/pull/2498) | fix(gate): recognize leading-dot floats in original number scans | 2026-12-16 | +28 / -2 | 1 | 71.0 |
 | [#2443](https://github.com/erkamyaman/rust-anything/pull/2443) | fix(coverage): reject fractional Python float markers | 2026-12-16 | +20 / -1 | 2 | 70.4 |
-| [#2299](https://github.com/erkamyaman/rust-anything/pull/2299) | fix(explain): count classes in brief's exports heading | 2026-12-13 | +42 / -2 | 1 | 70.2 |
+| [#2299](https://github.com/erkamyaman/rust-anything/pull/2299) | fix(explain): count classes in brief's exports heading | 2026-12-13 | +42 / -2 | 1 | 70.3 |
 | [#2500](https://github.com/erkamyaman/rust-anything/pull/2500) | fix(delivery): count the real envelope when outlining objects | 2026-12-16 | +25 / -1 | 1 | 70.1 |
 | [#2502](https://github.com/erkamyaman/rust-anything/pull/2502) | fix(stdlib-copies): parse Python imports with trailing comments | 2026-12-16 | +23 / -3 | 1 | 70.1 |
 | [#2499](https://github.com/erkamyaman/rust-anything/pull/2499) | fix(batch): keep escaped quotes in Ruby parameter defaults | 2026-12-16 | +18 / -7 | 1 | 69.9 |
@@ -323,7 +326,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## BaaRai/ARTEX
 
-10 merged. 52757 stars.
+10 merged. 53176 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -340,7 +343,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## rails/rails
 
-7 merged. 59223 stars.
+7 merged. 59235 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -354,7 +357,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## zed-industries/gpui
 
-2 merged. 8854 stars.
+2 merged. 8886 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -363,7 +366,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## laravel/rust
 
-3 merged. 3904 stars.
+3 merged. 3911 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -391,7 +394,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## gitbutlerapp/gitbutler
 
-1 merged. 22151 stars.
+1 merged. 22155 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
@@ -407,7 +410,7 @@ Score is out of 100. It mixes size, repo reach, files touched, discussion and co
 
 ## sharkdp/bat
 
-1 merged. 61890 stars.
+1 merged. 61895 stars.
 
 | PR | Title | Merged | +/- | Files | Score |
 |---:|---|---|---:|---:|---:|
