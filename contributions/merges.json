@@ -1,6 +1,6 @@
 {
   "author": "Bindles",
-  "generated_at": "2026-12-26T10:08:48+00:00",
+  "generated_at": "2026-12-31T22:09:38+00:00",
   "weights": {
     "impact": 0.4,
     "reach": 0.25,
@@ -15,83 +15,88 @@
     "talk": 15
   },
   "totals": {
-    "merges": 185,
-    "closed": 93,
+    "merges": 193,
+    "closed": 98,
     "reverted": 1,
-    "search_total": 185,
+    "search_total": 193,
     "search_complete": true,
     "details_complete": true,
-    "closed_total": 93,
+    "closed_total": 98,
     "closed_complete": true,
     "reverts_complete": true,
     "pages_read": 2,
     "closed_pages": 1,
-    "repos": 21,
-    "lines": 56419,
-    "files": 958,
-    "score": 12583.0,
+    "repos": 23,
+    "lines": 333039,
+    "files": 1951,
+    "score": 13085.1,
     "closed_reasons": {
+      "duplicate": 32,
+      "unclear": 22,
       "closed_by_you": 9,
-      "unclear": 21,
       "not_accepted": 30,
-      "duplicate": 28,
       "already_done": 3,
       "needs_info": 2
     },
-    "closed_revivable": 32,
-    "closed_with_reason": 73,
+    "closed_revivable": 33,
+    "closed_with_reason": 78,
     "closed_reasons_complete": true,
-    "attention": 105,
+    "attention": 103,
     "attention_complete": true,
-    "waiting": 13,
+    "waiting": 62,
     "waiting_complete": true,
-    "stale": 4
+    "stale": 48
   },
   "repos": {
     "BaaRai/ARTEX": {
-      "stars": 53176,
+      "stars": 60934,
       "language": "Go",
-      "forks": 19123
+      "forks": 21981
     },
     "Bindles/bufferx": {
       "stars": 0,
       "language": "Rust",
       "forks": 0
     },
-    "console-rs/console": {
-      "stars": 1209,
+    "Bindles/iron": {
+      "stars": 0,
       "language": "Rust",
-      "forks": 159
+      "forks": 0
+    },
+    "console-rs/console": {
+      "stars": 1211,
+      "language": "Rust",
+      "forks": 165
     },
     "console-rs/dialoguer": {
-      "stars": 1626,
+      "stars": 1627,
       "language": "Rust",
-      "forks": 183
+      "forks": 184
     },
     "console-rs/indicatif": {
-      "stars": 5247,
+      "stars": 5252,
       "language": "Rust",
       "forks": 313
     },
     "crossterm-rs/crossterm": {
-      "stars": 4297,
+      "stars": 4300,
       "language": "Rust",
-      "forks": 507
+      "forks": 509
     },
     "erkamyaman/rust-anything": {
-      "stars": 18410,
+      "stars": 19004,
       "language": "Rust",
-      "forks": 1548
+      "forks": 1606
     },
     "gitbutlerapp/gitbutler": {
-      "stars": 22155,
+      "stars": 22169,
       "language": "Rust",
-      "forks": 1071
+      "forks": 1074
     },
     "indexmap-rs/indexmap": {
-      "stars": 2532,
+      "stars": 2536,
       "language": "Rust",
-      "forks": 202
+      "forks": 206
     },
     "jpechaves/steam_api": {
       "stars": 4,
@@ -99,12 +104,17 @@
       "forks": 3
     },
     "laravel/rust": {
-      "stars": 3911,
+      "stars": 4047,
       "language": "TypeScript",
-      "forks": 203
+      "forks": 205
+    },
+    "ouch-org/ouch": {
+      "stars": 3961,
+      "language": "Rust",
+      "forks": 190
     },
     "pandaman64/lean-regex": {
-      "stars": 115,
+      "stars": 117,
       "language": "Lean",
       "forks": 19
     },
@@ -114,9 +124,9 @@
       "forks": 132
     },
     "rails/rails": {
-      "stars": 59235,
+      "stars": 59304,
       "language": "Ruby",
-      "forks": 22387
+      "forks": 22380
     },
     "rails/sprockets-rails": {
       "stars": 591,
@@ -124,37 +134,285 @@
       "forks": 245
     },
     "redis/redis-rb": {
-      "stars": 3994,
+      "stars": 3993,
       "language": "Ruby",
-      "forks": 1033
+      "forks": 1035
     },
     "rust-itertools/itertools": {
-      "stars": 3198,
+      "stars": 3201,
       "language": "Rust",
-      "forks": 382
+      "forks": 383
     },
     "sharkdp/bat": {
-      "stars": 61895,
+      "stars": 62034,
       "language": "Rust",
-      "forks": 1998
+      "forks": 2030
     },
     "tj/terminal-table": {
-      "stars": 1579,
+      "stars": 1580,
       "language": "Ruby",
-      "forks": 127
+      "forks": 128
     },
     "withoutboats/heck": {
-      "stars": 606,
+      "stars": 607,
       "language": "Rust",
       "forks": 50
     },
     "zed-industries/gpui": {
-      "stars": 8886,
+      "stars": 9425,
       "language": "Rust",
-      "forks": 588
+      "forks": 687
     }
   },
   "merges": [
+    {
+      "repo": "jpechaves/steam_api",
+      "number": 278,
+      "title": "refactor: make Field, Param and Requestor Data value objects",
+      "url": "https://github.com/jpechaves/steam_api/pull/278",
+      "created_at": "2026-12-25T02:34:08Z",
+      "updated_at": "2026-12-29T14:51:44Z",
+      "comments": 0,
+      "kind": "chore",
+      "merged_at": "2026-12-29T14:51:44Z",
+      "additions": 75,
+      "deletions": 26,
+      "files": 5,
+      "commits": 3,
+      "review_comments": 0,
+      "pull_review_comments": 8,
+      "merge_commit": "34d86bd4da1d817d41d07c3d3dd45e88e14c9b88",
+      "repo_stars": 4,
+      "hours_to_merge": 108.3,
+      "score": 49.0,
+      "parts": {
+        "impact": 0.72,
+        "reach": 0.16,
+        "scope": 0.7,
+        "talk": 0.0,
+        "kind": 0.6
+      },
+      "tier": "large",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "Bindles/iron",
+      "number": 5,
+      "title": "feat(hotreload-csp): pure CSP policy core with contracts and Kani harnesses",
+      "url": "https://github.com/Bindles/iron/pull/5",
+      "created_at": "2026-12-23T06:02:16Z",
+      "updated_at": "2026-12-28T22:10:19Z",
+      "comments": 0,
+      "kind": "code",
+      "merged_at": "2026-12-28T22:10:19Z",
+      "additions": 3053,
+      "deletions": 332,
+      "files": 16,
+      "commits": 3,
+      "review_comments": 0,
+      "pull_review_comments": 0,
+      "merge_commit": "b041588e1521ca6fc16d0b06a82fad8f94ef35f2",
+      "repo_stars": 0,
+      "hours_to_merge": 136.1,
+      "score": 65.0,
+      "parts": {
+        "impact": 1.0,
+        "reach": 0.0,
+        "scope": 1.0,
+        "talk": 0.0,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "jpechaves/steam_api",
+      "number": 276,
+      "title": "refactor: share path dig and hide internal constants",
+      "url": "https://github.com/jpechaves/steam_api/pull/276",
+      "created_at": "2026-12-24T20:08:39Z",
+      "updated_at": "2026-12-28T15:01:54Z",
+      "comments": 1,
+      "kind": "chore",
+      "merged_at": "2026-12-28T15:01:54Z",
+      "additions": 69,
+      "deletions": 19,
+      "files": 12,
+      "commits": 2,
+      "review_comments": 1,
+      "pull_review_comments": 0,
+      "merge_commit": "0bfa38937bd5ae0e87481f20b916809d6f05c2a8",
+      "repo_stars": 4,
+      "hours_to_merge": 90.9,
+      "score": 55.1,
+      "parts": {
+        "impact": 0.7,
+        "reach": 0.16,
+        "scope": 1.0,
+        "talk": 0.4,
+        "kind": 0.6
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "jpechaves/steam_api",
+      "number": 281,
+      "title": "Reject invalid timeout and connect_timeout when they are set",
+      "url": "https://github.com/jpechaves/steam_api/pull/281",
+      "created_at": "2026-12-25T22:52:34Z",
+      "updated_at": "2026-12-28T14:59:40Z",
+      "comments": 0,
+      "kind": "code",
+      "merged_at": "2026-12-28T14:59:40Z",
+      "additions": 89,
+      "deletions": 6,
+      "files": 6,
+      "commits": 1,
+      "review_comments": 0,
+      "pull_review_comments": 0,
+      "merge_commit": "b4d96f748c3c1eb548b06e47319bb1248dc39f4c",
+      "repo_stars": 4,
+      "hours_to_merge": 64.1,
+      "score": 55.2,
+      "parts": {
+        "impact": 0.71,
+        "reach": 0.16,
+        "scope": 0.76,
+        "talk": 0.0,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "jpechaves/steam_api",
+      "number": 282,
+      "title": "Require uri and test loading the gem standalone",
+      "url": "https://github.com/jpechaves/steam_api/pull/282",
+      "created_at": "2026-12-25T22:54:18Z",
+      "updated_at": "2026-12-28T14:59:33Z",
+      "comments": 0,
+      "kind": "code",
+      "merged_at": "2026-12-28T14:59:32Z",
+      "additions": 35,
+      "deletions": 0,
+      "files": 3,
+      "commits": 1,
+      "review_comments": 0,
+      "pull_review_comments": 0,
+      "merge_commit": "7a89b4be346a9866c61f2b5718e3a5cc815ae800",
+      "repo_stars": 4,
+      "hours_to_merge": 64.1,
+      "score": 46.9,
+      "parts": {
+        "impact": 0.56,
+        "reach": 0.16,
+        "scope": 0.54,
+        "talk": 0.0,
+        "kind": 1.0
+      },
+      "tier": "large",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "ouch-org/ouch",
+      "number": 1162,
+      "title": "Remove .bz as an alias for bzip2",
+      "url": "https://github.com/ouch-org/ouch/pull/1162",
+      "created_at": "2026-12-24T18:40:49Z",
+      "updated_at": "2026-12-27T15:08:10Z",
+      "comments": 1,
+      "kind": "code",
+      "merged_at": "2026-12-27T15:08:10Z",
+      "additions": 33,
+      "deletions": 25,
+      "files": 20,
+      "commits": 2,
+      "review_comments": 1,
+      "pull_review_comments": 0,
+      "merge_commit": "4fd717495c6cdb3548f626d2db46d8f46403adc5",
+      "repo_stars": 3961,
+      "hours_to_merge": 68.5,
+      "score": 75.4,
+      "parts": {
+        "impact": 0.64,
+        "reach": 0.84,
+        "scope": 1.0,
+        "talk": 0.4,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "Bindles/iron",
+      "number": 2,
+      "title": "Iron 2.0 roadmap pass, Go parity, and hot-reload slices",
+      "url": "https://github.com/Bindles/iron/pull/2",
+      "created_at": "2026-12-20T12:57:44Z",
+      "updated_at": "2026-12-27T05:52:41Z",
+      "comments": 0,
+      "kind": "code",
+      "merged_at": "2026-12-27T05:52:40Z",
+      "additions": 239393,
+      "deletions": 33158,
+      "files": 926,
+      "commits": 266,
+      "review_comments": 0,
+      "pull_review_comments": 0,
+      "merge_commit": "6408bae7a7f0790c482ce0ecfe49a921bb2681ad",
+      "repo_stars": 0,
+      "hours_to_merge": 160.9,
+      "score": 65.0,
+      "parts": {
+        "impact": 1.0,
+        "reach": 0.0,
+        "scope": 1.0,
+        "talk": 0.0,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "rails/rails",
+      "number": 60877,
+      "title": "Include in-memory records in has_many through on new owners",
+      "url": "https://github.com/rails/rails/pull/60877",
+      "created_at": "2026-12-23T01:31:02Z",
+      "updated_at": "2026-12-26T12:00:23Z",
+      "comments": 0,
+      "kind": "code",
+      "merged_at": "2026-12-26T12:00:23Z",
+      "additions": 301,
+      "deletions": 6,
+      "files": 5,
+      "commits": 3,
+      "review_comments": 0,
+      "pull_review_comments": 0,
+      "merge_commit": "ab0ef883fab955c9760c83b44cf116b57283c671",
+      "repo_stars": 59304,
+      "hours_to_merge": 82.5,
+      "score": 82.8,
+      "parts": {
+        "impact": 0.9,
+        "reach": 1.0,
+        "scope": 0.7,
+        "talk": 0.0,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
     {
       "repo": "jpechaves/steam_api",
       "number": 274,
@@ -234,7 +492,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "c1824615c9e693a84570203a6c6870dfbc81e087",
-      "repo_stars": 59235,
+      "repo_stars": 59304,
       "hours_to_merge": 68.1,
       "score": 71.8,
       "parts": {
@@ -265,7 +523,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "1830288beaeda2aa79245f8df647238727b9186d",
-      "repo_stars": 59235,
+      "repo_stars": 59304,
       "hours_to_merge": 59.1,
       "score": 70.5,
       "parts": {
@@ -296,7 +554,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "68f6c07eb1c5df79ab9ae3bf58cffda2f56d827f",
-      "repo_stars": 59235,
+      "repo_stars": 59304,
       "hours_to_merge": 59.6,
       "score": 72.4,
       "parts": {
@@ -327,7 +585,7 @@
       "review_comments": 2,
       "pull_review_comments": 0,
       "merge_commit": "a6ba12309329519d24e16d7df67701eedce8ffec",
-      "repo_stars": 4297,
+      "repo_stars": 4300,
       "hours_to_merge": 31.2,
       "score": 71.9,
       "parts": {
@@ -358,7 +616,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "9a459811cf6c4c8a00100b7ac51dceeb17c682a8",
-      "repo_stars": 59235,
+      "repo_stars": 59304,
       "hours_to_merge": 23.0,
       "score": 75.5,
       "parts": {
@@ -389,7 +647,7 @@
       "review_comments": 1,
       "pull_review_comments": 1,
       "merge_commit": "b2431c18ea98e10cb47f14b6d710770a74744ec1",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 21.8,
       "score": 79.4,
       "parts": {
@@ -420,7 +678,7 @@
       "review_comments": 9,
       "pull_review_comments": 1,
       "merge_commit": "f89da043d6b4d6d9dfa64e75f55f1115bea8d722",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 188.8,
       "score": 100.0,
       "parts": {
@@ -451,7 +709,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "e10a66f818d973b5696ec27b95ed2db12b623b41",
-      "repo_stars": 22155,
+      "repo_stars": 22169,
       "hours_to_merge": 19.4,
       "score": 81.4,
       "parts": {
@@ -513,7 +771,7 @@
       "review_comments": 1,
       "pull_review_comments": 1,
       "merge_commit": "902cc3d9cde1aaa31899e7da341e4ff0a7edf8ee",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 11.0,
       "score": 80.4,
       "parts": {
@@ -544,9 +802,9 @@
       "review_comments": 2,
       "pull_review_comments": 3,
       "merge_commit": "f7b6a5b9317ff007d02a3af0a3eba7c479b09b53",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.3,
-      "score": 73.6,
+      "score": 73.7,
       "parts": {
         "impact": 0.56,
         "reach": 0.99,
@@ -575,9 +833,9 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "cd4f009c810ca1939cfc1d39e3611eb4b5b22eeb",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.3,
-      "score": 62.0,
+      "score": 62.1,
       "parts": {
         "impact": 0.46,
         "reach": 0.99,
@@ -606,9 +864,9 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "520ce4d725a433f306892c9d499ee2a8cc7be1dc",
-      "repo_stars": 8886,
+      "repo_stars": 9425,
       "hours_to_merge": 107.7,
-      "score": 87.0,
+      "score": 87.2,
       "parts": {
         "impact": 0.98,
         "reach": 0.92,
@@ -637,7 +895,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "ba68c120b0c45978acab4b10c6576ab2755a1762",
-      "repo_stars": 61895,
+      "repo_stars": 62034,
       "hours_to_merge": 4.3,
       "score": 66.7,
       "parts": {
@@ -668,7 +926,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "ccb4479c412e82ab0f21412198bdf9f245ceefeb",
-      "repo_stars": 59235,
+      "repo_stars": 59304,
       "hours_to_merge": 6.2,
       "score": 0.0,
       "parts": {
@@ -704,7 +962,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "25df7e0825dfb9446877a6986113c10666f5e345",
-      "repo_stars": 59235,
+      "repo_stars": 59304,
       "hours_to_merge": 5.9,
       "score": 73.4,
       "parts": {
@@ -735,7 +993,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "ec02eb26c2f549f89882a9b5c43f52ca8243c7d6",
-      "repo_stars": 59235,
+      "repo_stars": 59304,
       "hours_to_merge": 1.8,
       "score": 78.7,
       "parts": {
@@ -766,7 +1024,7 @@
       "review_comments": 10,
       "pull_review_comments": 14,
       "merge_commit": "badf04d6325e4943b00e6b8182cbc90ecae20d9a",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 136.4,
       "score": 100.0,
       "parts": {
@@ -1045,7 +1303,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "18c17ab03999e9fcbf0ae772da4674a5b4cc613b",
-      "repo_stars": 3994,
+      "repo_stars": 3993,
       "hours_to_merge": 15.8,
       "score": 49.5,
       "parts": {
@@ -1076,7 +1334,7 @@
       "review_comments": 7,
       "pull_review_comments": 7,
       "merge_commit": "20e48a1aaf6404cc18d2d53da304f547f3c10a40",
-      "repo_stars": 3994,
+      "repo_stars": 3993,
       "hours_to_merge": 150.8,
       "score": 65.2,
       "parts": {
@@ -1107,9 +1365,9 @@
       "review_comments": 6,
       "pull_review_comments": 0,
       "merge_commit": "c9f562085eea523dd36fd19c42d157fb8fa19d6c",
-      "repo_stars": 8886,
+      "repo_stars": 9425,
       "hours_to_merge": 11.6,
-      "score": 77.4,
+      "score": 77.6,
       "parts": {
         "impact": 0.62,
         "reach": 0.92,
@@ -1138,7 +1396,7 @@
       "review_comments": 2,
       "pull_review_comments": 2,
       "merge_commit": "e08bdb61bd31a9639a95dd3d3431a838a835b195",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 23.6,
       "score": 91.1,
       "parts": {
@@ -1169,7 +1427,7 @@
       "review_comments": 1,
       "pull_review_comments": 6,
       "merge_commit": "8acde562f55fd9662b8658059f84c02efae09e56",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 19.9,
       "score": 90.9,
       "parts": {
@@ -1200,7 +1458,7 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "30cd47b03e28463bf19f50049e912504d9eb2f3e",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 23.4,
       "score": 91.5,
       "parts": {
@@ -1386,7 +1644,7 @@
       "review_comments": 4,
       "pull_review_comments": 0,
       "merge_commit": "0f3eab4c51b37985a47c171a352463655180b10e",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 15.4,
       "score": 56.1,
       "parts": {
@@ -1417,9 +1675,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "37a9b4f6659553695cbb5c44e56cc44591c1bcae",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.0,
-      "score": 83.4,
+      "score": 83.5,
       "parts": {
         "impact": 0.85,
         "reach": 0.99,
@@ -1448,44 +1706,13 @@
       "review_comments": 3,
       "pull_review_comments": 5,
       "merge_commit": "fcc2c452ec3396b79672692d1152f2908236515b",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
-      "score": 82.1,
+      "score": 82.2,
       "parts": {
         "impact": 0.82,
         "reach": 0.99,
         "scope": 0.27,
-        "talk": 0.7,
-        "kind": 1.0
-      },
-      "tier": "standout",
-      "reverted": false,
-      "reverted_by": null
-    },
-    {
-      "repo": "erkamyaman/rust-anything",
-      "number": 2435,
-      "title": "fix(obligations): keep erased type-only imports out of runtime checks",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2435",
-      "created_at": "2026-12-15T23:58:30Z",
-      "updated_at": "2026-12-16T13:02:51Z",
-      "comments": 3,
-      "kind": "code",
-      "merged_at": "2026-12-16T13:02:51Z",
-      "additions": 58,
-      "deletions": 26,
-      "files": 5,
-      "commits": 1,
-      "review_comments": 3,
-      "pull_review_comments": 2,
-      "merge_commit": "42e7ea87006bedf31b0abd4604a36a1beb4af17d",
-      "repo_stars": 18410,
-      "hours_to_merge": 13.1,
-      "score": 81.6,
-      "parts": {
-        "impact": 0.69,
-        "reach": 0.99,
-        "scope": 0.7,
         "talk": 0.7,
         "kind": 1.0
       },
@@ -1510,14 +1737,45 @@
       "review_comments": 4,
       "pull_review_comments": 3,
       "merge_commit": "a5927cc37713040df84d563d4e4f11780736f5bc",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.7,
-      "score": 81.5,
+      "score": 81.6,
       "parts": {
         "impact": 0.78,
         "reach": 0.99,
         "scope": 0.27,
         "talk": 0.79,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "erkamyaman/rust-anything",
+      "number": 2435,
+      "title": "fix(obligations): keep erased type-only imports out of runtime checks",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2435",
+      "created_at": "2026-12-15T23:58:30Z",
+      "updated_at": "2026-12-16T13:02:51Z",
+      "comments": 3,
+      "kind": "code",
+      "merged_at": "2026-12-16T13:02:51Z",
+      "additions": 58,
+      "deletions": 26,
+      "files": 5,
+      "commits": 1,
+      "review_comments": 3,
+      "pull_review_comments": 2,
+      "merge_commit": "42e7ea87006bedf31b0abd4604a36a1beb4af17d",
+      "repo_stars": 19004,
+      "hours_to_merge": 13.1,
+      "score": 81.6,
+      "parts": {
+        "impact": 0.69,
+        "reach": 0.99,
+        "scope": 0.7,
+        "talk": 0.7,
         "kind": 1.0
       },
       "tier": "standout",
@@ -1541,9 +1799,9 @@
       "review_comments": 3,
       "pull_review_comments": 5,
       "merge_commit": "d0977dc2eb4c6ff76f62c818d08b99fb45db31f1",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
-      "score": 81.3,
+      "score": 81.4,
       "parts": {
         "impact": 0.8,
         "reach": 0.99,
@@ -1572,9 +1830,9 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "862dddfdf397a966b470f5a652c12cb2b6460f69",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
-      "score": 81.2,
+      "score": 81.3,
       "parts": {
         "impact": 0.79,
         "reach": 0.99,
@@ -1603,7 +1861,7 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "f49d59b17a887ff9b360069a15cfbc33370e5ec5",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
       "score": 80.4,
       "parts": {
@@ -1634,9 +1892,9 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "393088f1b30bd65fa50377ba52e178358a84d1ca",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.0,
-      "score": 79.6,
+      "score": 79.7,
       "parts": {
         "impact": 0.75,
         "reach": 0.99,
@@ -1665,9 +1923,9 @@
       "review_comments": 3,
       "pull_review_comments": 4,
       "merge_commit": "06c7267518d6318e49297055baf741de26df1b61",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.0,
-      "score": 78.5,
+      "score": 78.6,
       "parts": {
         "impact": 0.73,
         "reach": 0.99,
@@ -1696,9 +1954,9 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "37128a8713cbb805121a85e9c8cfa448391f7813",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
-      "score": 77.9,
+      "score": 78.0,
       "parts": {
         "impact": 0.71,
         "reach": 0.99,
@@ -1727,9 +1985,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "140cf44f7d67ef4c4b7cd7c3c26628df867cf242",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
-      "score": 77.7,
+      "score": 77.8,
       "parts": {
         "impact": 0.67,
         "reach": 0.99,
@@ -1758,9 +2016,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "d6c3e7cf2ab705abaf318ebc9cd24f98c6e9b492",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.3,
-      "score": 76.0,
+      "score": 76.1,
       "parts": {
         "impact": 0.66,
         "reach": 0.99,
@@ -1789,9 +2047,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "df3876c46c974892a0f8e961eedbb4af3166f9a5",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.0,
-      "score": 75.3,
+      "score": 75.4,
       "parts": {
         "impact": 0.65,
         "reach": 0.99,
@@ -1820,9 +2078,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "0de461ce78025841e2f0d1ffff68976b4c0fcefc",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.3,
-      "score": 75.0,
+      "score": 75.1,
       "parts": {
         "impact": 0.64,
         "reach": 0.99,
@@ -1851,9 +2109,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "d694d445e38b5ececd96d9c7b10af7f79c258ed1",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.7,
-      "score": 74.7,
+      "score": 74.8,
       "parts": {
         "impact": 0.63,
         "reach": 0.99,
@@ -1882,9 +2140,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "ef023d4c0ca5708ca03a9b0b77296a429ec50a53",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.7,
-      "score": 74.4,
+      "score": 74.5,
       "parts": {
         "impact": 0.62,
         "reach": 0.99,
@@ -1913,9 +2171,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "34c0ee06f09ec3fe22f7eba831750b41cc16c75b",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
-      "score": 74.3,
+      "score": 74.4,
       "parts": {
         "impact": 0.62,
         "reach": 0.99,
@@ -1944,9 +2202,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "cd0031b1ff61f6ab6d9ffd09c63be0046c1231ac",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
-      "score": 74.2,
+      "score": 74.3,
       "parts": {
         "impact": 0.62,
         "reach": 0.99,
@@ -1975,7 +2233,7 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "cd97e2e39371fa9756e49d25c8f81fed63eab305",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
       "score": 74.0,
       "parts": {
@@ -2006,9 +2264,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "6201790dfb51fb59d30f717422bf9a9174852553",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.9,
-      "score": 73.4,
+      "score": 73.5,
       "parts": {
         "impact": 0.6,
         "reach": 0.99,
@@ -2037,9 +2295,9 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "115fb001e516f989ed3b87e76a42fe5efd811d66",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
-      "score": 73.1,
+      "score": 73.2,
       "parts": {
         "impact": 0.55,
         "reach": 0.99,
@@ -2068,9 +2326,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "452a1ff5bd4e51933639a6ad7ba8b72771d6f1f1",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.7,
-      "score": 72.9,
+      "score": 73.0,
       "parts": {
         "impact": 0.58,
         "reach": 0.99,
@@ -2099,9 +2357,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "460b6d7e28e2564464114e76e8d494174aa474d4",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.3,
-      "score": 72.7,
+      "score": 72.8,
       "parts": {
         "impact": 0.58,
         "reach": 0.99,
@@ -2130,7 +2388,7 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "9cd711322bd03e1759e1031af56219cdb943c19c",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.0,
       "score": 72.3,
       "parts": {
@@ -2161,9 +2419,9 @@
       "review_comments": 3,
       "pull_review_comments": 4,
       "merge_commit": "532a80a5858859280bf93b6089aa94cd23848d76",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.9,
-      "score": 71.9,
+      "score": 72.0,
       "parts": {
         "impact": 0.56,
         "reach": 0.99,
@@ -2192,9 +2450,9 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "d0d248ec2dfd2b8ffa20e1bae277ef407ead3f00",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.3,
-      "score": 71.9,
+      "score": 72.0,
       "parts": {
         "impact": 0.56,
         "reach": 0.99,
@@ -2223,7 +2481,7 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "ca178d5678130a7be2fb9c5f7e28db4905d52fde",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 13.1,
       "score": 71.4,
       "parts": {
@@ -2254,9 +2512,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "14f442a2bc0393c04a43f8b90498e6062f9f7119",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.3,
-      "score": 70.4,
+      "score": 70.5,
       "parts": {
         "impact": 0.48,
         "reach": 0.99,
@@ -2285,9 +2543,9 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "5ed2856e3970d062394005ab03b26618dcf46729",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.5,
-      "score": 70.1,
+      "score": 70.2,
       "parts": {
         "impact": 0.52,
         "reach": 0.99,
@@ -2316,9 +2574,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "8575d978bcb0638d83941422ca9bf7d57e760216",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.0,
-      "score": 69.8,
+      "score": 69.9,
       "parts": {
         "impact": 0.47,
         "reach": 0.99,
@@ -2347,9 +2605,9 @@
       "review_comments": 3,
       "pull_review_comments": 4,
       "merge_commit": "4b4f5268e85aa411d76bbc111e63b3b54778d2d0",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 10.5,
-      "score": 69.1,
+      "score": 69.2,
       "parts": {
         "impact": 0.49,
         "reach": 0.99,
@@ -2378,9 +2636,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "2676b9cd4dda4f884000b4f2ec5df7e4fd4ba26a",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.7,
-      "score": 69.1,
+      "score": 69.2,
       "parts": {
         "impact": 0.49,
         "reach": 0.99,
@@ -2409,9 +2667,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "9ca19f6c3307f2bffe163d8f823af53d96104c58",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.9,
-      "score": 67.6,
+      "score": 67.7,
       "parts": {
         "impact": 0.45,
         "reach": 0.99,
@@ -2440,9 +2698,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "617bdb19cbf18e0e4516fa55c29e22885841bb4a",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.3,
-      "score": 67.6,
+      "score": 67.7,
       "parts": {
         "impact": 0.45,
         "reach": 0.99,
@@ -2471,9 +2729,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "9a2e86a46afc9cacc48675aea4cf1a08d4afadf3",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.7,
-      "score": 66.4,
+      "score": 66.5,
       "parts": {
         "impact": 0.42,
         "reach": 0.99,
@@ -2502,9 +2760,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "047ef5d273607020c7d964afc7f793a5c5d31c86",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.5,
-      "score": 59.6,
+      "score": 59.7,
       "parts": {
         "impact": 0.25,
         "reach": 0.99,
@@ -2533,9 +2791,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "77c2eb800f6cf68a660276e329f5fdd4130d0a1b",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.9,
-      "score": 80.7,
+      "score": 80.8,
       "parts": {
         "impact": 0.78,
         "reach": 0.99,
@@ -2564,9 +2822,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "94c4695e802058c320e2bb9e942d82324efeb27f",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.5,
-      "score": 79.4,
+      "score": 79.5,
       "parts": {
         "impact": 0.75,
         "reach": 0.99,
@@ -2595,9 +2853,9 @@
       "review_comments": 3,
       "pull_review_comments": 4,
       "merge_commit": "8ada60a7b18912b91a9ef1c0252505297c9061d0",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.9,
-      "score": 79.1,
+      "score": 79.2,
       "parts": {
         "impact": 0.74,
         "reach": 0.99,
@@ -2626,9 +2884,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "5dee975d6772a0c495a6061c9f641432f4c15ea2",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.9,
-      "score": 77.4,
+      "score": 77.5,
       "parts": {
         "impact": 0.66,
         "reach": 0.99,
@@ -2657,9 +2915,9 @@
       "review_comments": 5,
       "pull_review_comments": 11,
       "merge_commit": "768b52fcd7239e296fdc38e2f94493393c2f04cb",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 7.9,
-      "score": 76.2,
+      "score": 76.3,
       "parts": {
         "impact": 0.78,
         "reach": 0.99,
@@ -2688,9 +2946,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "71b57ba301afa55f07bfdd6fb50ff4571fe28887",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 10.5,
-      "score": 76.0,
+      "score": 76.1,
       "parts": {
         "impact": 0.66,
         "reach": 0.99,
@@ -2719,9 +2977,9 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "6bea2b568a6d8291450a625fc4be8ad0f2406a94",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.9,
-      "score": 75.5,
+      "score": 75.6,
       "parts": {
         "impact": 0.65,
         "reach": 0.99,
@@ -2750,9 +3008,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "d53b024f86042c74cad17cfc74d7eb66f7f526cd",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 10.5,
-      "score": 73.8,
+      "score": 73.9,
       "parts": {
         "impact": 0.61,
         "reach": 0.99,
@@ -2781,9 +3039,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "a993fb47854c723d3255e4823c2b066f6d257785",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 10.5,
-      "score": 73.8,
+      "score": 73.9,
       "parts": {
         "impact": 0.61,
         "reach": 0.99,
@@ -2812,7 +3070,7 @@
       "review_comments": 3,
       "pull_review_comments": 3,
       "merge_commit": "635d87579fe284f9841d4c5c0be0b0a2ebb3206e",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.9,
       "score": 73.2,
       "parts": {
@@ -2843,9 +3101,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "8d6c4912d5f8e9abd2246eb6032163d6d818c6c2",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.4,
-      "score": 73.0,
+      "score": 73.1,
       "parts": {
         "impact": 0.59,
         "reach": 0.99,
@@ -2874,9 +3132,9 @@
       "review_comments": 3,
       "pull_review_comments": 4,
       "merge_commit": "a3f4c4679b4b8e25444ff41e88c932d4a315054d",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.4,
-      "score": 72.7,
+      "score": 72.8,
       "parts": {
         "impact": 0.58,
         "reach": 0.99,
@@ -2905,9 +3163,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "ba86bb0091411b0ed3ac38c0836e9fe1954cb1c7",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.9,
-      "score": 72.7,
+      "score": 72.8,
       "parts": {
         "impact": 0.58,
         "reach": 0.99,
@@ -2936,7 +3194,7 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "27ab39e0719f51c7d64f8d2a57f1157c52ace6d5",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 10.5,
       "score": 72.3,
       "parts": {
@@ -2967,9 +3225,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "b2f9ae26f861b0965cb33af9a85359d71575d332",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.4,
-      "score": 71.9,
+      "score": 72.0,
       "parts": {
         "impact": 0.56,
         "reach": 0.99,
@@ -2998,9 +3256,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "5209fb009251ea31024f109b7ad24e60bcc1df65",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.4,
-      "score": 71.7,
+      "score": 71.8,
       "parts": {
         "impact": 0.56,
         "reach": 0.99,
@@ -3029,9 +3287,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "06246a9e2fe78bbd8d91a5d31e4ccf1d49180d1d",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.9,
-      "score": 71.2,
+      "score": 71.3,
       "parts": {
         "impact": 0.54,
         "reach": 0.99,
@@ -3060,9 +3318,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "90449bd28b18621d2d710c578f723ac81cc237b6",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.9,
-      "score": 71.0,
+      "score": 71.1,
       "parts": {
         "impact": 0.54,
         "reach": 0.99,
@@ -3091,9 +3349,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "0966977f7bbae1e87bcaeb5b7aa86d6b3f05638c",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.5,
-      "score": 70.1,
+      "score": 70.2,
       "parts": {
         "impact": 0.52,
         "reach": 0.99,
@@ -3122,9 +3380,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "b27fabef6a15beb45d535ca72f3af937f218a584",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.5,
-      "score": 69.9,
+      "score": 70.0,
       "parts": {
         "impact": 0.51,
         "reach": 0.99,
@@ -3153,9 +3411,9 @@
       "review_comments": 3,
       "pull_review_comments": 2,
       "merge_commit": "dc90ca2384dda47ef6dea143184ad0d211ab9e93",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.9,
-      "score": 69.4,
+      "score": 69.5,
       "parts": {
         "impact": 0.5,
         "reach": 0.99,
@@ -3184,9 +3442,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "6b3563c8ce9c20758d9ccbcc1f27c4844d4c20cf",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.4,
-      "score": 68.5,
+      "score": 68.6,
       "parts": {
         "impact": 0.48,
         "reach": 0.99,
@@ -3215,9 +3473,9 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "439200a97dd9734ce75370117e67f8a3de385aff",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 9.5,
-      "score": 67.9,
+      "score": 68.0,
       "parts": {
         "impact": 0.46,
         "reach": 0.99,
@@ -3246,9 +3504,9 @@
       "review_comments": 3,
       "pull_review_comments": 1,
       "merge_commit": "c7f02f68475f68344e56042f27265b47e8e6a908",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 8.4,
-      "score": 66.4,
+      "score": 66.5,
       "parts": {
         "impact": 0.42,
         "reach": 0.99,
@@ -3277,7 +3535,7 @@
       "review_comments": 3,
       "pull_review_comments": 0,
       "merge_commit": "94d147ce899f598322aa339d1bf4099487801901",
-      "repo_stars": 115,
+      "repo_stars": 117,
       "hours_to_merge": 139.4,
       "score": 80.3,
       "parts": {
@@ -4486,7 +4744,7 @@
       "review_comments": 4,
       "pull_review_comments": 0,
       "merge_commit": "ba561626d82ae0adf1e5281500501ca21e31f6e4",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 23.7,
       "score": 89.1,
       "parts": {
@@ -4734,7 +4992,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "e24929dd4f7bf0064335cac67b2565e95e521dc9",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 1.7,
       "score": 71.2,
       "parts": {
@@ -4765,7 +5023,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "77d617302d6861a1b9fa1547f8bc8e82078667f7",
-      "repo_stars": 53176,
+      "repo_stars": 60934,
       "hours_to_merge": 1.2,
       "score": 76.1,
       "parts": {
@@ -4796,9 +5054,9 @@
       "review_comments": 2,
       "pull_review_comments": 1,
       "merge_commit": "8963231b55e82c70ede0389fc512127b793c2070",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 18.7,
-      "score": 77.1,
+      "score": 77.2,
       "parts": {
         "impact": 0.65,
         "reach": 0.99,
@@ -4827,9 +5085,9 @@
       "review_comments": 1,
       "pull_review_comments": 4,
       "merge_commit": "7dd0aa9500554fffcc449b8c67c473ea8ee13b25",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 18.7,
-      "score": 83.2,
+      "score": 83.3,
       "parts": {
         "impact": 0.88,
         "reach": 0.99,
@@ -4920,12 +5178,12 @@
       "review_comments": 2,
       "pull_review_comments": 0,
       "merge_commit": "bb52c929248ffa62065797b0a6cba89667b267fd",
-      "repo_stars": 3198,
+      "repo_stars": 3201,
       "hours_to_merge": 119.5,
       "score": 50.1,
       "parts": {
         "impact": 0.3,
-        "reach": 0.81,
+        "reach": 0.82,
         "scope": 0.43,
         "talk": 0.58,
         "kind": 0.5
@@ -4951,9 +5209,9 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "24e1cbcce82ddd577f2b3efba1d64761bdacbf28",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 87.8,
+      "score": 87.9,
       "parts": {
         "impact": 0.97,
         "reach": 0.99,
@@ -4982,9 +5240,9 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "3137fdb869004619cc79b8a11d5483c7472be065",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 86.1,
+      "score": 86.2,
       "parts": {
         "impact": 0.95,
         "reach": 0.99,
@@ -5013,9 +5271,9 @@
       "review_comments": 1,
       "pull_review_comments": 10,
       "merge_commit": "32240d963dd6043e64246762794200383ed922da",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 79.6,
+      "score": 79.7,
       "parts": {
         "impact": 0.83,
         "reach": 0.99,
@@ -5044,9 +5302,9 @@
       "review_comments": 1,
       "pull_review_comments": 8,
       "merge_commit": "f5f7b74f282bfa20aca20d39cc359e839d71a0c6",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 77.0,
+      "score": 77.1,
       "parts": {
         "impact": 0.76,
         "reach": 0.99,
@@ -5075,7 +5333,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "066bd03d1fb46bac0740edc74b16660af0a025e6",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
       "score": 75.1,
       "parts": {
@@ -5084,37 +5342,6 @@
         "scope": 0.54,
         "talk": 0.4,
         "kind": 0.5
-      },
-      "tier": "standout",
-      "reverted": false,
-      "reverted_by": null
-    },
-    {
-      "repo": "erkamyaman/rust-anything",
-      "number": 2305,
-      "title": "fix(csharp): copy int.MaxValue and long.MinValue defaults",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2305",
-      "created_at": "2026-12-13T06:47:24Z",
-      "updated_at": "2026-12-13T18:48:55Z",
-      "comments": 1,
-      "kind": "code",
-      "merged_at": "2026-12-13T18:48:55Z",
-      "additions": 42,
-      "deletions": 2,
-      "files": 2,
-      "commits": 3,
-      "review_comments": 1,
-      "pull_review_comments": 2,
-      "merge_commit": "d51d2471f2f2015fac14acdb4e4fc2e230e7a9a0",
-      "repo_stars": 18410,
-      "hours_to_merge": 12.0,
-      "score": 71.8,
-      "parts": {
-        "impact": 0.59,
-        "reach": 0.99,
-        "scope": 0.43,
-        "talk": 0.4,
-        "kind": 1.0
       },
       "tier": "standout",
       "reverted": false,
@@ -5137,13 +5364,44 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "7d83887585aa7c0b132634964573fbee022cbc2c",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 71.8,
+      "score": 71.9,
       "parts": {
         "impact": 0.53,
         "reach": 0.99,
         "scope": 0.7,
+        "talk": 0.4,
+        "kind": 1.0
+      },
+      "tier": "standout",
+      "reverted": false,
+      "reverted_by": null
+    },
+    {
+      "repo": "erkamyaman/rust-anything",
+      "number": 2305,
+      "title": "fix(csharp): copy int.MaxValue and long.MinValue defaults",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2305",
+      "created_at": "2026-12-13T06:47:24Z",
+      "updated_at": "2026-12-13T18:48:55Z",
+      "comments": 1,
+      "kind": "code",
+      "merged_at": "2026-12-13T18:48:55Z",
+      "additions": 42,
+      "deletions": 2,
+      "files": 2,
+      "commits": 3,
+      "review_comments": 1,
+      "pull_review_comments": 2,
+      "merge_commit": "d51d2471f2f2015fac14acdb4e4fc2e230e7a9a0",
+      "repo_stars": 19004,
+      "hours_to_merge": 12.0,
+      "score": 71.9,
+      "parts": {
+        "impact": 0.59,
+        "reach": 0.99,
+        "scope": 0.43,
         "talk": 0.4,
         "kind": 1.0
       },
@@ -5168,7 +5426,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "188c2c217bb42e012046daa33a2446b97bcd0926",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
       "score": 70.3,
       "parts": {
@@ -5199,9 +5457,9 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "add878b076257b948375d0903d4495a7ae03ffa2",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 69.2,
+      "score": 69.3,
       "parts": {
         "impact": 0.57,
         "reach": 0.99,
@@ -5230,9 +5488,9 @@
       "review_comments": 2,
       "pull_review_comments": 17,
       "merge_commit": "f3f6a854f4d5ca32e1cdfed85cc10a625b9a33e4",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 11.2,
-      "score": 94.6,
+      "score": 94.7,
       "parts": {
         "impact": 1.0,
         "reach": 0.99,
@@ -5261,9 +5519,9 @@
       "review_comments": 1,
       "pull_review_comments": 49,
       "merge_commit": "bbf7ee299bdfd878ae6d91e6189ebc38c73449f6",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 92.7,
+      "score": 92.8,
       "parts": {
         "impact": 1.0,
         "reach": 0.99,
@@ -5292,9 +5550,9 @@
       "review_comments": 1,
       "pull_review_comments": 25,
       "merge_commit": "5049f5d9514f172dcb249f3cb5d5b3a933976f1a",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 90.7,
+      "score": 90.8,
       "parts": {
         "impact": 1.0,
         "reach": 0.99,
@@ -5323,7 +5581,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "6050c780b065d722f72f91c219f81e9b68d46111",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
       "score": 86.2,
       "parts": {
@@ -5354,9 +5612,9 @@
       "review_comments": 1,
       "pull_review_comments": 22,
       "merge_commit": "48e7ec3518b2246ad93fe730d68c493d1eee280b",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 84.9,
+      "score": 85.0,
       "parts": {
         "impact": 0.89,
         "reach": 0.99,
@@ -5385,9 +5643,9 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "ece464ab7cec60171a2ccc9b9fca242d7dbcb592",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
-      "score": 76.6,
+      "score": 76.7,
       "parts": {
         "impact": 0.69,
         "reach": 0.99,
@@ -5416,7 +5674,7 @@
       "review_comments": 1,
       "pull_review_comments": 5,
       "merge_commit": "05fa04d4ebc84b57ae502d61a420f6f915a3b3d1",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
       "score": 76.0,
       "parts": {
@@ -5447,7 +5705,7 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "a2250fb1f2dfcd7ece19a9fd8340ab1a4de67463",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.0,
       "score": 69.4,
       "parts": {
@@ -5478,9 +5736,9 @@
       "review_comments": 2,
       "pull_review_comments": 0,
       "merge_commit": "dba6abd42c380021c57457c77e37c9b1178c62de",
-      "repo_stars": 3911,
+      "repo_stars": 4047,
       "hours_to_merge": 51.4,
-      "score": 52.4,
+      "score": 52.5,
       "parts": {
         "impact": 0.39,
         "reach": 0.84,
@@ -5509,7 +5767,7 @@
       "review_comments": 2,
       "pull_review_comments": 0,
       "merge_commit": "1dfcc89daa3e2f144153739340f07e3c5b2d62f2",
-      "repo_stars": 3911,
+      "repo_stars": 4047,
       "hours_to_merge": 51.4,
       "score": 43.8,
       "parts": {
@@ -5540,9 +5798,9 @@
       "review_comments": 2,
       "pull_review_comments": 0,
       "merge_commit": "a428fc38633c025ebef7e340a42731b848e73b64",
-      "repo_stars": 3911,
+      "repo_stars": 4047,
       "hours_to_merge": 51.4,
-      "score": 41.2,
+      "score": 41.3,
       "parts": {
         "impact": 0.11,
         "reach": 0.84,
@@ -5571,7 +5829,7 @@
       "review_comments": 0,
       "pull_review_comments": 1,
       "merge_commit": "0fcb334d32fea1e59dc8894d6d6d6f8552ad7e63",
-      "repo_stars": 2532,
+      "repo_stars": 2536,
       "hours_to_merge": 54.9,
       "score": 48.7,
       "parts": {
@@ -5602,9 +5860,9 @@
       "review_comments": 0,
       "pull_review_comments": 1,
       "merge_commit": "1facf09f2698641a1100ad4acc331a8aa82c728f",
-      "repo_stars": 606,
+      "repo_stars": 607,
       "hours_to_merge": 49.4,
-      "score": 35.0,
+      "score": 35.1,
       "parts": {
         "impact": 0.22,
         "reach": 0.65,
@@ -5664,7 +5922,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "17c167088fe3df0ce945752819c798bbf6c9bb16",
-      "repo_stars": 1209,
+      "repo_stars": 1211,
       "hours_to_merge": 15.7,
       "score": 59.8,
       "parts": {
@@ -5695,7 +5953,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "ac785d360a0d9234e8276f3b423a94c746741ddd",
-      "repo_stars": 1626,
+      "repo_stars": 1627,
       "hours_to_merge": 12.8,
       "score": 38.9,
       "parts": {
@@ -5726,7 +5984,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "e946637a43b5898abecfb52ef5df6f79d0b26ea8",
-      "repo_stars": 5247,
+      "repo_stars": 5252,
       "hours_to_merge": 12.7,
       "score": 38.7,
       "parts": {
@@ -5757,7 +6015,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "6e0b66176b1dbc020ad44799b49dbc3b5119f04e",
-      "repo_stars": 1579,
+      "repo_stars": 1580,
       "hours_to_merge": 0.1,
       "score": 50.0,
       "parts": {
@@ -5788,7 +6046,7 @@
       "review_comments": 0,
       "pull_review_comments": 0,
       "merge_commit": "67a566f5c37613c6315d2ac7d22665f6546e1a63",
-      "repo_stars": 4297,
+      "repo_stars": 4300,
       "hours_to_merge": 0.3,
       "score": 48.9,
       "parts": {
@@ -5819,7 +6077,7 @@
       "review_comments": 2,
       "pull_review_comments": 0,
       "merge_commit": "dd49c0e95dcc8dba13402ee8185db8375414f8cb",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 16.7,
       "score": 79.9,
       "parts": {
@@ -5850,9 +6108,9 @@
       "review_comments": 1,
       "pull_review_comments": 0,
       "merge_commit": "61363e39c9b45f40a90cdc0584d7ffbd2b7f9179",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.3,
-      "score": 81.0,
+      "score": 81.1,
       "parts": {
         "impact": 0.76,
         "reach": 0.99,
@@ -5881,7 +6139,7 @@
       "review_comments": 1,
       "pull_review_comments": 1,
       "merge_commit": "dcd5923ebe8a731cd93d37e52003fd1656d255db",
-      "repo_stars": 18410,
+      "repo_stars": 19004,
       "hours_to_merge": 12.1,
       "score": 68.7,
       "parts": {
@@ -5898,13 +6156,108 @@
   ],
   "closed": [
     {
+      "repo": "zed-industries/gpui",
+      "number": 824,
+      "title": "gpui_platform_windows: Discard pending foreground tasks on shutdown",
+      "url": "https://github.com/zed-industries/gpui/pull/824",
+      "created_at": "2026-12-18T21:29:42Z",
+      "updated_at": "2026-12-30T13:01:39Z",
+      "comments": 1,
+      "closed_at": "2026-12-30T13:01:39Z",
+      "closed_by": "Veykril",
+      "closed_by_you": false,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Veykril: \"Thanks for tracking this down. Your diagnosis (queued foreground tasks keeping the window, its renderer and the dispatcher alive) was right, and your measurements made it possib...\"",
+      "reason_quote": "Thanks for tracking this down. Your diagnosis (queued foreground tasks keeping the window, its renderer and the dispatcher alive) was right, and your measurements made it possib...",
+      "reason_url": "https://github.com/zed-industries/gpui/pull/824#issuecomment-8221712301",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
+    },
+    {
+      "repo": "erkamyaman/rust-anything",
+      "number": 2901,
+      "title": "feat(gate): leave out path dependencies a test proves",
+      "url": "https://github.com/erkamyaman/rust-anything/pull/2901",
+      "created_at": "2026-12-23T01:41:46Z",
+      "updated_at": "2026-12-29T21:13:15Z",
+      "comments": 10,
+      "closed_at": "2026-12-29T21:13:08Z",
+      "closed_by": "erkamyaman",
+      "closed_by_you": false,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@erkamyaman: \"Closing this one, because #2896 landed first and does the same on main as proveddependencies. Sorry that you both built it at the same time, and thank you for all the work you p...\"",
+      "reason_quote": "Closing this one, because #2896 landed first and does the same on main as proveddependencies. Sorry that you both built it at the same time, and thank you for all the work you p...",
+      "reason_url": "https://github.com/erkamyaman/rust-anything/pull/2901#issuecomment-8200053908",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
+    },
+    {
+      "repo": "dandavison/delta",
+      "number": 2479,
+      "title": "Don't parse added '+++ ' lines in unified diff hunks as file headers",
+      "url": "https://github.com/dandavison/delta/pull/2479",
+      "created_at": "2026-12-23T03:01:49Z",
+      "updated_at": "2026-12-29T13:44:06Z",
+      "comments": 1,
+      "closed_at": "2026-12-29T13:44:06Z",
+      "closed_by": "dandavison",
+      "closed_by_you": false,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@dandavison: \"Superseded by #2484. Thanks for the PR!\"",
+      "reason_quote": "Superseded by #2484. Thanks for the PR!",
+      "reason_url": "https://github.com/dandavison/delta/pull/2479#issuecomment-8187508417",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
+    },
+    {
+      "repo": "Bindles/iron",
+      "number": 4,
+      "title": "feat(hotreload): pure status and client plan with Kani harnesses",
+      "url": "https://github.com/Bindles/iron/pull/4",
+      "created_at": "2026-12-23T05:34:47Z",
+      "updated_at": "2026-12-30T01:53:39Z",
+      "comments": 2,
+      "closed_at": "2026-12-28T16:07:14Z",
+      "closed_by": "Bindles",
+      "closed_by_you": true,
+      "close_reason": "duplicate",
+      "reason_label": "Duplicate or superseded",
+      "reason_detail": "@Bindles: \"The branch (feat/hotreload-plan, e38b56e0) is on origin, and the still-valuable work is preserved on a fresh branch from current main: PR #12 (feat/hotreload-plan-rebased, 90229...\"",
+      "reason_quote": "The branch (feat/hotreload-plan, e38b56e0) is on origin, and the still-valuable work is preserved on a fresh branch from current main: PR #12 (feat/hotreload-plan-rebased, 90229...",
+      "reason_url": "https://github.com/Bindles/iron/pull/4#issuecomment-8206646988",
+      "revive": "no",
+      "next_step": "No need to reopen. Follow the other pull request or issue and add anything missing there."
+    },
+    {
+      "repo": "rails/rails",
+      "number": 60864,
+      "title": "Return original encrypted case only when it matches the stored value",
+      "url": "https://github.com/rails/rails/pull/60864",
+      "created_at": "2026-12-22T18:36:21Z",
+      "updated_at": "2026-12-26T10:11:13Z",
+      "comments": 1,
+      "closed_at": "2026-12-26T10:11:13Z",
+      "closed_by": "kamipo",
+      "closed_by_you": false,
+      "close_reason": "unclear",
+      "reason_label": "No stated reason",
+      "reason_detail": "@kamipo: \"Closing in favor of https://github.com/rails/rails/pull/60242.\"",
+      "reason_quote": "Closing in favor of https://github.com/rails/rails/pull/60242.",
+      "reason_url": "https://github.com/rails/rails/pull/60864#issuecomment-8090484746",
+      "revive": "maybe",
+      "next_step": "Ask why in a comment first. Reopen only if the repo allows it and the change still applies."
+    },
+    {
       "repo": "ouch-org/ouch",
       "number": 1163,
       "title": "fix: keep the compress hint suggestion in the file name",
       "url": "https://github.com/ouch-org/ouch/pull/1163",
       "created_at": "2026-12-25T02:13:51Z",
-      "updated_at": "2026-12-25T02:20:52Z",
-      "comments": 0,
+      "updated_at": "2026-12-30T23:59:32Z",
+      "comments": 1,
       "closed_at": "2026-12-25T02:20:52Z",
       "closed_by": "Bindles",
       "closed_by_you": true,
@@ -7667,105 +8020,182 @@
   ],
   "waiting": [
     {
-      "id": "wait:Bindles/buffdeck#1",
+      "id": "wait:Bindles/iron#3",
+      "kind": "check_failed",
+      "repo": "Bindles/iron",
+      "number": 3,
+      "title": "Contracts, spec views, Kani harnesses and mutation tests for five pure kernels",
+      "url": "https://github.com/Bindles/iron/pull/3",
+      "waiting_on": "CI",
+      "action": "Fix 3 failing checks",
+      "detail": "Generated project reloads, Hello hot reload example, Agent safety scripts",
+      "created_at": "2026-12-31T11:15:10Z",
+      "updated_at": "2026-12-31T11:05:50Z",
+      "stale": false,
+      "detail_url": "https://github.com/Bindles/iron/actions/runs/52953295337/job/163947951741"
+    },
+    {
+      "id": "wait:Bindles/iron#11",
+      "kind": "check_failed",
+      "repo": "Bindles/iron",
+      "number": 11,
+      "title": "Draft: changelog entry for the iron review batch",
+      "url": "https://github.com/Bindles/iron/pull/11",
+      "waiting_on": "CI",
+      "action": "Fix failing check: Reload gate",
+      "detail": "Reload gate",
+      "created_at": "2026-12-31T10:25:18Z",
+      "updated_at": "2026-12-31T10:10:33Z",
+      "stale": false,
+      "detail_url": "https://github.com/Bindles/iron/actions/runs/52945631264/job/163922527266"
+    },
+    {
+      "id": "wait:Bindles/iron#10",
+      "kind": "check_failed",
+      "repo": "Bindles/iron",
+      "number": 10,
+      "title": "Draft: regenerate stale rendered docs on main",
+      "url": "https://github.com/Bindles/iron/pull/10",
+      "waiting_on": "CI",
+      "action": "Fix failing check: Generated project reloads",
+      "detail": "Generated project reloads",
+      "created_at": "2026-12-31T10:08:22Z",
+      "updated_at": "2026-12-31T09:58:55Z",
+      "stale": false,
+      "detail_url": "https://github.com/Bindles/iron/actions/runs/52943973884/job/163916934277"
+    },
+    {
+      "id": "wait:gitui-org/gitui#3077",
+      "kind": "comment",
+      "repo": "gitui-org/gitui",
+      "number": 3077,
+      "title": "fix: show conflict markers in diff for conflicted files",
+      "url": "https://github.com/gitui-org/gitui/pull/3077#issuecomment-8224316346",
+      "waiting_on": "@TurkishTM",
+      "action": "Reply to @TurkishTM",
+      "detail": "Showing the markers works for text conflicts, but the diff it builds is still wired to hunk actions that cannot work on an unmerged path. The status-tab diff...",
+      "created_at": "2026-12-30T14:38:54Z",
+      "updated_at": "2026-12-30T14:38:54Z",
+      "stale": false
+    },
+    {
+      "id": "wait:Bindles/iron#8",
+      "kind": "check_failed",
+      "repo": "Bindles/iron",
+      "number": 8,
+      "title": "fix: keep passwords out of password_field HTML and correct merge order doc",
+      "url": "https://github.com/Bindles/iron/pull/8",
+      "waiting_on": "CI",
+      "action": "Fix 4 failing checks",
+      "detail": "Reload gate, Auth core and iron gate, Hello hot reload example +1 more",
+      "created_at": "2026-12-30T02:15:06Z",
+      "updated_at": "2026-12-30T01:54:12Z",
+      "stale": false,
+      "detail_url": "https://github.com/Bindles/iron/actions/runs/52658269700/job/162959912667"
+    },
+    {
+      "id": "wait:Bindles/iron#12",
+      "kind": "check_failed",
+      "repo": "Bindles/iron",
+      "number": 12,
+      "title": "feat(hotreload-plan): pure host status transitions with Kani harnesses (rebased #4)",
+      "url": "https://github.com/Bindles/iron/pull/12",
+      "waiting_on": "CI",
+      "action": "Fix 3 failing checks",
+      "detail": "Auth core and iron gate, Hello hot reload example, Docs",
+      "created_at": "2026-12-30T02:06:43Z",
+      "updated_at": "2026-12-30T01:50:02Z",
+      "stale": false,
+      "detail_url": "https://github.com/Bindles/iron/actions/runs/52657782242/job/162958321880"
+    },
+    {
+      "id": "wait:Bindles/iron#9",
+      "kind": "check_failed",
+      "repo": "Bindles/iron",
+      "number": 9,
+      "title": "Rebase PR #7: iron-dev-plan change classification onto current main",
+      "url": "https://github.com/Bindles/iron/pull/9",
+      "waiting_on": "CI",
+      "action": "Fix failing check: Hello hot reload example",
+      "detail": "Hello hot reload example",
+      "created_at": "2026-12-30T01:47:45Z",
+      "updated_at": "2026-12-30T01:53:39Z",
+      "stale": false,
+      "detail_url": "https://github.com/Bindles/iron/actions/runs/52656744833/job/162954917535"
+    },
+    {
+      "id": "wait:atuinsh/atuin#5048",
+      "kind": "comment",
+      "repo": "atuinsh/atuin",
+      "number": 5048,
+      "title": "fix(import): count zsh history entries with continuation lines as one",
+      "url": "https://github.com/atuinsh/atuin/pull/5048#issuecomment-8205760610",
+      "waiting_on": "@markovejnovic",
+      "action": "Reply to @markovejnovic",
+      "detail": "/merge queue 5a8574946f79fb218988b98b94740581229c8d47",
+      "created_at": "2026-12-30T01:11:56Z",
+      "updated_at": "2026-12-30T01:11:56Z",
+      "stale": false
+    },
+    {
+      "id": "wait:Bindles/buffdeck#3",
       "kind": "check_failed",
       "repo": "Bindles/buffdeck",
-      "number": 1,
-      "title": "agentview steps 8-12: chat outbox, batch, HTTP, stats, outbox delivery",
-      "url": "https://github.com/Bindles/buffdeck/pull/1",
+      "number": 3,
+      "title": "Fix python placeholder test failure on Windows",
+      "url": "https://github.com/Bindles/buffdeck/pull/3",
+      "waiting_on": "CI",
+      "action": "Fix failing check: Format, lint, test, build",
+      "detail": "Format, lint, test, build",
+      "created_at": "2026-12-29T02:20:20Z",
+      "updated_at": "2026-12-29T01:53:07Z",
+      "stale": false,
+      "detail_url": "https://github.com/Bindles/buffdeck/actions/runs/52428659282/job/162182483532"
+    },
+    {
+      "id": "wait:Bindles/buffdeck#4",
+      "kind": "check_failed",
+      "repo": "Bindles/buffdeck",
+      "number": 4,
+      "title": "Add send_wire_note backend for Fleet panel wire notes",
+      "url": "https://github.com/Bindles/buffdeck/pull/4",
+      "waiting_on": "CI",
+      "action": "Fix failing check: Format, lint, test, build",
+      "detail": "Format, lint, test, build",
+      "created_at": "2026-12-29T02:18:54Z",
+      "updated_at": "2026-12-29T01:53:11Z",
+      "stale": false,
+      "detail_url": "https://github.com/Bindles/buffdeck/actions/runs/52428666910/job/162182513944"
+    },
+    {
+      "id": "wait:Bindles/buffdeck#2",
+      "kind": "check_failed",
+      "repo": "Bindles/buffdeck",
+      "number": 2,
+      "title": "Show flock wire health in Fleet panel",
+      "url": "https://github.com/Bindles/buffdeck/pull/2",
       "waiting_on": "CI",
       "action": "Fix failing check: Windows check and tests",
       "detail": "Windows check and tests",
-      "created_at": "2026-12-26T05:12:38Z",
-      "updated_at": "2026-12-26T05:06:17Z",
+      "created_at": "2026-12-29T02:11:39Z",
+      "updated_at": "2026-12-29T01:53:09Z",
       "stale": false,
-      "detail_url": "https://github.com/Bindles/buffdeck/actions/runs/51900707842/job/160463255070"
+      "detail_url": "https://github.com/Bindles/buffdeck/actions/runs/52428669856/job/162182515869"
     },
     {
-      "id": "wait:rails/rails#60864",
+      "id": "wait:Bindles/iron#7",
       "kind": "check_failed",
-      "repo": "rails/rails",
-      "number": 60864,
-      "title": "Return original encrypted case only when it matches the stored value",
-      "url": "https://github.com/rails/rails/pull/60864",
+      "repo": "Bindles/iron",
+      "number": 7,
+      "title": "Extract iron dev change classification into iron-dev-plan",
+      "url": "https://github.com/Bindles/iron/pull/7",
       "waiting_on": "CI",
-      "action": "Fix failing check: rails-new-docker",
-      "detail": "rails-new-docker",
-      "created_at": "2026-12-25T22:34:36Z",
-      "updated_at": "2026-12-25T22:33:59Z",
+      "action": "Fix failing check: Hello hot reload example",
+      "detail": "Hello hot reload example",
+      "created_at": "2026-12-28T16:27:27Z",
+      "updated_at": "2026-12-30T01:53:39Z",
       "stale": false,
-      "detail_url": "https://github.com/rails/rails/actions/runs/51857783718/job/160325423474"
-    },
-    {
-      "id": "wait:jpechaves/steam_api#276",
-      "kind": "comment",
-      "repo": "jpechaves/steam_api",
-      "number": 276,
-      "title": "refactor: share path dig and hide internal constants",
-      "url": "https://github.com/jpechaves/steam_api/pull/276#issuecomment-8077766592",
-      "waiting_on": "@jpechaves",
-      "action": "Reply to @jpechaves",
-      "detail": "Thanks, the refactor works: the tests pass, and paths and errors behave the same as before. 273 and #274 are merged now, so this needs a rebase, including a...",
-      "created_at": "2026-12-25T22:18:42Z",
-      "updated_at": "2026-12-25T22:18:42Z",
-      "stale": false
-    },
-    {
-      "id": "wait:jpechaves/steam_api#278",
-      "kind": "comment",
-      "repo": "jpechaves/steam_api",
-      "number": 278,
-      "title": "refactor: make Field, Param and Requestor Data value objects",
-      "url": "https://github.com/jpechaves/steam_api/pull/278#discussion_r5057399756",
-      "waiting_on": "@jpechaves",
-      "action": "Reply to @jpechaves",
-      "detail": "Data brings its own prettyprint and tos, which skip the custom inspect. pp client.playerlevel used to print one line and now prints 21, with the client's set...",
-      "created_at": "2026-12-25T22:16:41Z",
-      "updated_at": "2026-12-25T22:16:42Z",
-      "stale": false
-    },
-    {
-      "id": "wait:jpechaves/steam_api#277",
-      "kind": "comment",
-      "repo": "jpechaves/steam_api",
-      "number": 277,
-      "title": "fix(models): align achievement names and expose missing storefront fields",
-      "url": "https://github.com/jpechaves/steam_api/pull/277#discussion_r5057399559",
-      "waiting_on": "@jpechaves",
-      "action": "Reply to @jpechaves",
-      "detail": "The numbers are list positions, so they don't identify a category. I ran this branch on three archived Steam responses: | Response | Steam sent | This branch...",
-      "created_at": "2026-12-25T22:16:37Z",
-      "updated_at": "2026-12-25T22:16:38Z",
-      "stale": false
-    },
-    {
-      "id": "wait:jpechaves/steam_api#275",
-      "kind": "comment",
-      "repo": "jpechaves/steam_api",
-      "number": 275,
-      "title": "Make Steam API base URLs configurable",
-      "url": "https://github.com/jpechaves/steam_api/pull/275#discussion_r5057399272",
-      "waiting_on": "@jpechaves",
-      "action": "Reply to @jpechaves",
-      "detail": "This breaks subclasses that override baseendpoint or storefrontendpoint, which is how a custom host is set today. With def baseendpoint = \"https://mine.examp...",
-      "created_at": "2026-12-25T22:16:34Z",
-      "updated_at": "2026-12-25T22:16:34Z",
-      "stale": false
-    },
-    {
-      "id": "wait:erkamyaman/rust-anything#2901",
-      "kind": "check_failed",
-      "repo": "erkamyaman/rust-anything",
-      "number": 2901,
-      "title": "feat(gate): leave out path dependencies a test proves",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2901",
-      "waiting_on": "CI",
-      "action": "Fix 2 failing checks",
-      "detail": "ci-required, macos",
-      "created_at": "2026-12-25T07:38:40Z",
-      "updated_at": "2026-12-25T06:43:58Z",
-      "stale": false,
-      "detail_url": "https://github.com/erkamyaman/rust-anything/actions/runs/51741604312/job/159976821665"
+      "detail_url": "https://github.com/Bindles/iron/actions/runs/52335914838/job/161866566833"
     },
     {
       "id": "wait:opf/openproject#28134",
@@ -7775,12 +8205,522 @@
       "title": "Validate entity role type in Members::BaseContract",
       "url": "https://github.com/opf/openproject/pull/28134",
       "waiting_on": "CI",
-      "action": "Fix failing check: ai-involvement-check",
-      "detail": "ai-involvement-check",
-      "created_at": "2026-12-23T03:27:54Z",
-      "updated_at": "2026-12-23T04:02:17Z",
+      "action": "Fix 4 failing checks",
+      "detail": "Units + Features, RuboCop, work-package-check +1 more",
+      "created_at": "2026-12-27T18:49:51Z",
+      "updated_at": "2026-12-27T18:44:15Z",
       "stale": false,
-      "detail_url": "https://github.com/opf/openproject/actions/runs/51237796290/job/158266614780"
+      "detail_url": "https://github.com/opf/openproject/actions/runs/51237796299/job/161272537249"
+    },
+    {
+      "id": "wait:jekyll/jekyll#10107",
+      "kind": "stale",
+      "repo": "jekyll/jekyll",
+      "number": 10107,
+      "title": "fix: pass through absolute URLs in link tags",
+      "url": "https://github.com/jekyll/jekyll/pull/10107",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 7 days.",
+      "created_at": "2026-12-24T20:08:37Z",
+      "updated_at": "2026-12-24T20:08:37Z",
+      "stale": true,
+      "days_inactive": 7.1
+    },
+    {
+      "id": "wait:jekyll/jekyll#10106",
+      "kind": "stale",
+      "repo": "jekyll/jekyll",
+      "number": 10106,
+      "title": "Allow include paths inside excluded directories",
+      "url": "https://github.com/jekyll/jekyll/pull/10106",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 7 days.",
+      "created_at": "2026-12-24T19:27:57Z",
+      "updated_at": "2026-12-24T19:27:57Z",
+      "stale": true,
+      "days_inactive": 7.1
+    },
+    {
+      "id": "wait:jekyll/jekyll#10104",
+      "kind": "stale",
+      "repo": "jekyll/jekyll",
+      "number": 10104,
+      "title": "Fix backtrace printed when --trace is off",
+      "url": "https://github.com/jekyll/jekyll/pull/10104",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 7 days.",
+      "created_at": "2026-12-24T18:40:45Z",
+      "updated_at": "2026-12-24T18:40:45Z",
+      "stale": true,
+      "days_inactive": 7.1
+    },
+    {
+      "id": "wait:rails/rails#60816",
+      "kind": "stale",
+      "repo": "rails/rails",
+      "number": 60816,
+      "title": "Avoid validating and saving records twice in cyclic autosave associations",
+      "url": "https://github.com/rails/rails/pull/60816",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 7 days.",
+      "created_at": "2026-12-24T18:21:39Z",
+      "updated_at": "2026-12-24T18:21:39Z",
+      "stale": true,
+      "days_inactive": 7.2
+    },
+    {
+      "id": "wait:rails/rails#60819",
+      "kind": "stale",
+      "repo": "rails/rails",
+      "number": 60819,
+      "title": "Persist user-assigned values equal to type defaults on non-null columns without defaults",
+      "url": "https://github.com/rails/rails/pull/60819",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 7 days.",
+      "created_at": "2026-12-24T18:21:37Z",
+      "updated_at": "2026-12-24T18:21:37Z",
+      "stale": true,
+      "days_inactive": 7.2
+    },
+    {
+      "id": "wait:rails/rails#60823",
+      "kind": "stale",
+      "repo": "rails/rails",
+      "number": 60823,
+      "title": "Fix polymorphic_name for subclasses that are not using STI",
+      "url": "https://github.com/rails/rails/pull/60823",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 7 days.",
+      "created_at": "2026-12-24T18:21:36Z",
+      "updated_at": "2026-12-24T18:21:36Z",
+      "stale": true,
+      "days_inactive": 7.2
+    },
+    {
+      "id": "wait:rails/rails#60828",
+      "kind": "stale",
+      "repo": "rails/rails",
+      "number": 60828,
+      "title": "Evaluate through association source scopes with the through record",
+      "url": "https://github.com/rails/rails/pull/60828",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 7 days.",
+      "created_at": "2026-12-24T18:21:30Z",
+      "updated_at": "2026-12-24T18:21:30Z",
+      "stale": true,
+      "days_inactive": 7.2
+    },
+    {
+      "id": "wait:rails/rails#60830",
+      "kind": "stale",
+      "repo": "rails/rails",
+      "number": 60830,
+      "title": "Fix preloading scoped has_one through associations across databases",
+      "url": "https://github.com/rails/rails/pull/60830",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 7 days.",
+      "created_at": "2026-12-24T18:21:29Z",
+      "updated_at": "2026-12-24T18:21:29Z",
+      "stale": true,
+      "days_inactive": 7.2
+    },
+    {
+      "id": "wait:Bindles/bufferx#45",
+      "kind": "stale",
+      "repo": "Bindles/bufferx",
+      "number": 45,
+      "title": "T175: add safe isolated soak harness",
+      "url": "https://github.com/Bindles/bufferx/pull/45",
+      "waiting_on": "Maintainer review",
+      "action": "Update or close this draft",
+      "detail": "Draft, no activity for 8 days.",
+      "created_at": "2026-12-24T01:04:31Z",
+      "updated_at": "2026-12-24T01:04:31Z",
+      "stale": true,
+      "days_inactive": 7.9
+    },
+    {
+      "id": "wait:Bindles/memos-rs#1",
+      "kind": "stale",
+      "repo": "Bindles/memos-rs",
+      "number": 1,
+      "title": "Fix Windows CI and oracle parity checks",
+      "url": "https://github.com/Bindles/memos-rs/pull/1",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 8 days.",
+      "created_at": "2026-12-24T00:32:11Z",
+      "updated_at": "2026-12-24T00:32:11Z",
+      "stale": true,
+      "days_inactive": 7.9
+    },
+    {
+      "id": "wait:Rumeasiyan/askwell#943",
+      "kind": "stale",
+      "repo": "Rumeasiyan/askwell",
+      "number": 943,
+      "title": "fix(update-check): pass the interval settings through compose",
+      "url": "https://github.com/Rumeasiyan/askwell/pull/943",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 8 days.",
+      "created_at": "2026-12-23T15:59:00Z",
+      "updated_at": "2026-12-23T15:59:00Z",
+      "stale": true,
+      "days_inactive": 8.3
+    },
+    {
+      "id": "wait:mantiqjs/mantiq#1208",
+      "kind": "stale",
+      "repo": "mantiqjs/mantiq",
+      "number": 1208,
+      "title": "fix(logging): use full UUID for request IDs",
+      "url": "https://github.com/mantiqjs/mantiq/pull/1208",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 8 days.",
+      "created_at": "2026-12-23T15:40:35Z",
+      "updated_at": "2026-12-23T15:40:35Z",
+      "stale": true,
+      "days_inactive": 8.3
+    },
+    {
+      "id": "wait:nadirizr/json-logic-py#38",
+      "kind": "stale",
+      "repo": "nadirizr/json-logic-py",
+      "number": 38,
+      "title": "Implement some, all, and none operators",
+      "url": "https://github.com/nadirizr/json-logic-py/pull/38",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 8 days.",
+      "created_at": "2026-12-23T15:16:31Z",
+      "updated_at": "2026-12-23T15:16:31Z",
+      "stale": true,
+      "days_inactive": 8.3
+    },
+    {
+      "id": "wait:sharkdp/fd#2276",
+      "kind": "stale",
+      "repo": "sharkdp/fd",
+      "number": 2276,
+      "title": "fix: preserve single quotes in exec arguments on Windows",
+      "url": "https://github.com/sharkdp/fd/pull/2276",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T04:50:47Z",
+      "updated_at": "2026-12-23T04:50:47Z",
+      "stale": true,
+      "days_inactive": 8.7
+    },
+    {
+      "id": "wait:sidekiq/sidekiq#7142",
+      "kind": "stale",
+      "repo": "sidekiq/sidekiq",
+      "number": 7142,
+      "title": "Store :sidekiq_capsule as a thread-local variable (#6370)",
+      "url": "https://github.com/sidekiq/sidekiq/pull/7142",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T03:26:39Z",
+      "updated_at": "2026-12-23T03:26:39Z",
+      "stale": true,
+      "days_inactive": 8.8
+    },
+    {
+      "id": "wait:meilisearch/meilisearch-ruby#737",
+      "kind": "stale",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 737,
+      "title": "Add webhook API methods to Client",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/737",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T01:54:42Z",
+      "updated_at": "2026-12-23T01:54:42Z",
+      "stale": true,
+      "days_inactive": 8.8
+    },
+    {
+      "id": "wait:jekyll/jekyll#10100",
+      "kind": "stale",
+      "repo": "jekyll/jekyll",
+      "number": 10100,
+      "title": "fix(drops): expose url on static file Liquid drop",
+      "url": "https://github.com/jekyll/jekyll/pull/10100",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T01:49:52Z",
+      "updated_at": "2026-12-23T01:49:52Z",
+      "stale": true,
+      "days_inactive": 8.8
+    },
+    {
+      "id": "wait:MaxBittker/rs-sdk#143",
+      "kind": "stale",
+      "repo": "MaxBittker/rs-sdk",
+      "number": 143,
+      "title": "fix(trade): reset stateful regex lastIndex when matching offers",
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/143",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T01:45:55Z",
+      "updated_at": "2026-12-23T01:45:55Z",
+      "stale": true,
+      "days_inactive": 8.8
+    },
+    {
+      "id": "wait:MaxBittker/rs-sdk#142",
+      "kind": "stale",
+      "repo": "MaxBittker/rs-sdk",
+      "number": 142,
+      "title": "fix(shop): raise cheapringshop sell multiplier to 1000",
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/142",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T01:45:53Z",
+      "updated_at": "2026-12-23T01:45:53Z",
+      "stale": true,
+      "days_inactive": 8.8
+    },
+    {
+      "id": "wait:MaxBittker/rs-sdk#141",
+      "kind": "stale",
+      "repo": "MaxBittker/rs-sdk",
+      "number": 141,
+      "title": "fix(sdk): expose ignore-list controls and filter ignored chat",
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/141",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T01:45:51Z",
+      "updated_at": "2026-12-23T01:45:51Z",
+      "stale": true,
+      "days_inactive": 8.8
+    },
+    {
+      "id": "wait:sinatra/sinatra#2221",
+      "kind": "stale",
+      "repo": "sinatra/sinatra",
+      "number": 2221,
+      "title": "Cover allow_if behavior for HttpOrigin requests without Origin",
+      "url": "https://github.com/sinatra/sinatra/pull/2221",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T00:15:20Z",
+      "updated_at": "2026-12-23T00:15:20Z",
+      "stale": true,
+      "days_inactive": 8.9
+    },
+    {
+      "id": "wait:rails/sprockets-rails#570",
+      "kind": "stale",
+      "repo": "rails/sprockets-rails",
+      "number": 570,
+      "title": "Register asset URL postprocessor after config initializers",
+      "url": "https://github.com/rails/sprockets-rails/pull/570",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T00:05:39Z",
+      "updated_at": "2026-12-23T00:05:39Z",
+      "stale": true,
+      "days_inactive": 8.9
+    },
+    {
+      "id": "wait:rails/sprockets-rails#567",
+      "kind": "stale",
+      "repo": "rails/sprockets-rails",
+      "number": 567,
+      "title": "Fix sourceMappingURL false positives for inline source maps and .map paths",
+      "url": "https://github.com/rails/sprockets-rails/pull/567",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-23T00:05:38Z",
+      "updated_at": "2026-12-23T00:05:38Z",
+      "stale": true,
+      "days_inactive": 8.9
+    },
+    {
+      "id": "wait:rails/sprockets-rails#569",
+      "kind": "stale",
+      "repo": "rails/sprockets-rails",
+      "number": 569,
+      "title": "Raise a narrow AssetNotFound for non-precompiled resolver lookups",
+      "url": "https://github.com/rails/sprockets-rails/pull/569",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-22T23:33:59Z",
+      "updated_at": "2026-12-22T23:33:59Z",
+      "stale": true,
+      "days_inactive": 8.9
+    },
+    {
+      "id": "wait:redis/redis-rb#1443",
+      "kind": "stale",
+      "repo": "redis/redis-rb",
+      "number": 1443,
+      "title": "Support unwatch in cluster mode",
+      "url": "https://github.com/redis/redis-rb/pull/1443",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-22T21:26:01Z",
+      "updated_at": "2026-12-22T21:26:01Z",
+      "stale": true,
+      "days_inactive": 9.0
+    },
+    {
+      "id": "wait:MaxBittker/rs-sdk#140",
+      "kind": "stale",
+      "repo": "MaxBittker/rs-sdk",
+      "number": 140,
+      "title": "fix: four good-first issues (lite bridges, dialog history, wiki accuracy, Bun 1.4.5)",
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/140",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-22T19:14:55Z",
+      "updated_at": "2026-12-22T19:14:55Z",
+      "stale": true,
+      "days_inactive": 9.1
+    },
+    {
+      "id": "wait:Bindles/zeta#1",
+      "kind": "stale",
+      "repo": "Bindles/zeta",
+      "number": 1,
+      "title": "Add roadmap to 3.0",
+      "url": "https://github.com/Bindles/zeta/pull/1",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 9 days.",
+      "created_at": "2026-12-22T19:05:29Z",
+      "updated_at": "2026-12-22T19:05:29Z",
+      "stale": true,
+      "days_inactive": 9.1
+    },
+    {
+      "id": "wait:meilisearch/meilisearch-ruby#735",
+      "kind": "stale",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 735,
+      "title": "Document search limit behavior with client-side filtering",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/735",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T10:00:09Z",
+      "updated_at": "2026-12-21T10:00:09Z",
+      "stale": true,
+      "days_inactive": 10.5
+    },
+    {
+      "id": "wait:sinatra/sinatra#2217",
+      "kind": "stale",
+      "repo": "sinatra/sinatra",
+      "number": 2217,
+      "title": "Support Forwarded header in IPSpoofing",
+      "url": "https://github.com/sinatra/sinatra/pull/2217",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T09:52:46Z",
+      "updated_at": "2026-12-21T09:52:46Z",
+      "stale": true,
+      "days_inactive": 10.5
+    },
+    {
+      "id": "wait:rails/jbuilder#629",
+      "kind": "stale",
+      "repo": "rails/jbuilder",
+      "number": 629,
+      "title": "Add regression tests for serializing classes",
+      "url": "https://github.com/rails/jbuilder/pull/629",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T09:52:39Z",
+      "updated_at": "2026-12-21T09:52:39Z",
+      "stale": true,
+      "days_inactive": 10.5
+    },
+    {
+      "id": "wait:rails/jbuilder#628",
+      "kind": "stale",
+      "repo": "rails/jbuilder",
+      "number": 628,
+      "title": "Strip UTF-8 BOM from jbuilder templates",
+      "url": "https://github.com/rails/jbuilder/pull/628",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T09:52:37Z",
+      "updated_at": "2026-12-21T09:52:37Z",
+      "stale": true,
+      "days_inactive": 10.5
+    },
+    {
+      "id": "wait:rails/importmap-rails#344",
+      "kind": "stale",
+      "repo": "rails/importmap-rails",
+      "number": 344,
+      "title": "Reject dot-relative pin paths and name missing pins in warnings",
+      "url": "https://github.com/rails/importmap-rails/pull/344",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T09:52:32Z",
+      "updated_at": "2026-12-21T09:52:32Z",
+      "stale": true,
+      "days_inactive": 10.5
+    },
+    {
+      "id": "wait:rails/importmap-rails#343",
+      "kind": "stale",
+      "repo": "rails/importmap-rails",
+      "number": 343,
+      "title": "Detect outdated versions for specific file pins",
+      "url": "https://github.com/rails/importmap-rails/pull/343",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T09:52:30Z",
+      "updated_at": "2026-12-21T09:52:30Z",
+      "stale": true,
+      "days_inactive": 10.5
+    },
+    {
+      "id": "wait:rails/importmap-rails#342",
+      "kind": "stale",
+      "repo": "rails/importmap-rails",
+      "number": 342,
+      "title": "Sanitize vendored filenames for package imports",
+      "url": "https://github.com/rails/importmap-rails/pull/342",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T09:52:28Z",
+      "updated_at": "2026-12-21T09:52:28Z",
+      "stale": true,
+      "days_inactive": 10.5
     },
     {
       "id": "wait:rails/importmap-rails#339",
@@ -7794,8 +8734,159 @@
       "detail": "Tests",
       "created_at": "2026-12-21T01:39:56Z",
       "updated_at": "2026-12-23T00:05:37Z",
-      "stale": false,
-      "detail_url": "https://github.com/rails/importmap-rails/actions/runs/50708838979/job/156474476039"
+      "stale": true,
+      "detail_url": "https://github.com/rails/importmap-rails/actions/runs/50708838979/job/156474476039",
+      "days_inactive": 8.9
+    },
+    {
+      "id": "wait:meilisearch/meilisearch-ruby#725",
+      "kind": "stale",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 725,
+      "title": "Add render_template client method",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/725",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T01:31:45Z",
+      "updated_at": "2026-12-21T01:31:45Z",
+      "stale": true,
+      "days_inactive": 10.9
+    },
+    {
+      "id": "wait:meilisearch/meilisearch-ruby#726",
+      "kind": "stale",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 726,
+      "title": "Add foreign keys settings methods",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/726",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T01:30:46Z",
+      "updated_at": "2026-12-21T01:30:46Z",
+      "stale": true,
+      "days_inactive": 10.9
+    },
+    {
+      "id": "wait:rails/propshaft#294",
+      "kind": "stale",
+      "repo": "rails/propshaft",
+      "number": 294,
+      "title": "Resolve absolute sourceMappingURL URLs",
+      "url": "https://github.com/rails/propshaft/pull/294",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T01:24:31Z",
+      "updated_at": "2026-12-21T01:24:31Z",
+      "stale": true,
+      "days_inactive": 10.9
+    },
+    {
+      "id": "wait:jekyll/jekyll#10097",
+      "kind": "stale",
+      "repo": "jekyll/jekyll",
+      "number": 10097,
+      "title": "Add Cache API tutorial to menu and refresh it",
+      "url": "https://github.com/jekyll/jekyll/pull/10097",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T01:21:52Z",
+      "updated_at": "2026-12-21T01:21:52Z",
+      "stale": true,
+      "days_inactive": 10.9
+    },
+    {
+      "id": "wait:sinatra/sinatra#2216",
+      "kind": "stale",
+      "repo": "sinatra/sinatra",
+      "number": 2216,
+      "title": "Convert Rack::BadRequest errors to Sinatra::BadRequest",
+      "url": "https://github.com/sinatra/sinatra/pull/2216",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T01:19:23Z",
+      "updated_at": "2026-12-21T01:19:23Z",
+      "stale": true,
+      "days_inactive": 10.9
+    },
+    {
+      "id": "wait:ruby/rake#799",
+      "kind": "stale",
+      "repo": "ruby/rake",
+      "number": 799,
+      "title": "Show output redirection in verbose sh command echo",
+      "url": "https://github.com/ruby/rake/pull/799",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T01:19:22Z",
+      "updated_at": "2026-12-21T01:19:22Z",
+      "stale": true,
+      "days_inactive": 10.9
+    },
+    {
+      "id": "wait:rails/jbuilder#627",
+      "kind": "stale",
+      "repo": "rails/jbuilder",
+      "number": 627,
+      "title": "Document callable key format examples",
+      "url": "https://github.com/rails/jbuilder/pull/627",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-21T01:17:04Z",
+      "updated_at": "2026-12-21T01:17:04Z",
+      "stale": true,
+      "days_inactive": 10.9
+    },
+    {
+      "id": "wait:Bindles/ironauth#1",
+      "kind": "stale",
+      "repo": "Bindles/ironauth",
+      "number": 1,
+      "title": "Add scoped auth envelope and one-use TOTP replay guard",
+      "url": "https://github.com/Bindles/ironauth/pull/1",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 11 days.",
+      "created_at": "2026-12-20T15:31:10Z",
+      "updated_at": "2026-12-20T15:31:10Z",
+      "stale": true,
+      "days_inactive": 11.3
+    },
+    {
+      "id": "wait:jekyll/jekyll#10096",
+      "kind": "stale",
+      "repo": "jekyll/jekyll",
+      "number": 10096,
+      "title": "docs: document local test dependencies and common issues",
+      "url": "https://github.com/jekyll/jekyll/pull/10096",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 12 days.",
+      "created_at": "2026-12-20T03:32:31Z",
+      "updated_at": "2026-12-20T03:32:31Z",
+      "stale": true,
+      "days_inactive": 11.8
+    },
+    {
+      "id": "wait:sinatra/sinatra#2215",
+      "kind": "stale",
+      "repo": "sinatra/sinatra",
+      "number": 2215,
+      "title": "Disable legacy XSS filter by default in XSSHeader",
+      "url": "https://github.com/sinatra/sinatra/pull/2215",
+      "waiting_on": "Maintainer review",
+      "action": "Nudge reviewer or update the PR",
+      "detail": "No activity for 12 days.",
+      "created_at": "2026-12-20T03:32:28Z",
+      "updated_at": "2026-12-20T03:32:28Z",
+      "stale": true,
+      "days_inactive": 11.8
     },
     {
       "id": "wait:jekyll/jekyll#10080",
@@ -7806,11 +8897,11 @@
       "url": "https://github.com/jekyll/jekyll/pull/10080",
       "waiting_on": "Maintainer review",
       "action": "Nudge reviewer or update the PR",
-      "detail": "No activity for 8 days.",
+      "detail": "No activity for 13 days.",
       "created_at": "2026-12-18T16:41:24Z",
       "updated_at": "2026-12-18T16:41:24Z",
       "stale": true,
-      "days_inactive": 7.7
+      "days_inactive": 13.2
     },
     {
       "id": "wait:tokio-rs/bytes#879",
@@ -7821,11 +8912,11 @@
       "url": "https://github.com/tokio-rs/bytes/pull/879",
       "waiting_on": "Maintainer review",
       "action": "Nudge reviewer or update the PR",
-      "detail": "No activity for 8 days.",
+      "detail": "No activity for 13 days.",
       "created_at": "2026-12-18T16:41:17Z",
       "updated_at": "2026-12-18T16:41:17Z",
       "stale": true,
-      "days_inactive": 7.7
+      "days_inactive": 13.2
     },
     {
       "id": "wait:dtolnay/semver#357",
@@ -7836,11 +8927,11 @@
       "url": "https://github.com/dtolnay/semver/pull/357",
       "waiting_on": "Maintainer review",
       "action": "Nudge reviewer or update the PR",
-      "detail": "No activity for 8 days.",
+      "detail": "No activity for 13 days.",
       "created_at": "2026-12-18T16:41:14Z",
       "updated_at": "2026-12-18T16:41:14Z",
       "stale": true,
-      "days_inactive": 7.7
+      "days_inactive": 13.2
     },
     {
       "id": "wait:helix-editor/helix#16566",
@@ -7851,57 +8942,35 @@
       "url": "https://github.com/helix-editor/helix/pull/16566",
       "waiting_on": "Maintainer review",
       "action": "Update or close this draft",
-      "detail": "Draft, no activity for 8 days.",
+      "detail": "Draft, no activity for 14 days.",
       "created_at": "2026-12-18T02:14:40Z",
       "updated_at": "2026-12-18T02:14:40Z",
       "stale": true,
-      "days_inactive": 8.3
+      "days_inactive": 13.8
     }
   ],
   "attention": [
     {
-      "id": "comment:jpechaves/steam_api#276:jpechaves:2026-12-25T22:18:42Z",
+      "id": "comment:gitui-org/gitui#3077:TurkishTM:2026-12-30T14:38:54Z",
       "kind": "comment",
       "title": "Comment needs a review",
-      "detail": "@jpechaves commented on jpechaves/steam_api#276: \"Thanks, the refactor works: the tests pass, and paths and errors behave the same as before. 273 and #274 are merged now, so this needs a rebase, including a...\"",
-      "repo": "jpechaves/steam_api",
-      "number": 276,
-      "author": "jpechaves",
-      "created_at": "2026-12-25T22:18:42Z",
-      "url": "https://github.com/jpechaves/steam_api/pull/276#issuecomment-8077766592"
+      "detail": "@TurkishTM commented on gitui-org/gitui#3077: \"Showing the markers works for text conflicts, but the diff it builds is still wired to hunk actions that cannot work on an unmerged path. The status-tab diff...\"",
+      "repo": "gitui-org/gitui",
+      "number": 3077,
+      "author": "TurkishTM",
+      "created_at": "2026-12-30T14:38:54Z",
+      "url": "https://github.com/gitui-org/gitui/pull/3077#issuecomment-8224316346"
     },
     {
-      "id": "comment:jpechaves/steam_api#278:jpechaves:2026-12-25T22:16:41Z",
+      "id": "comment:atuinsh/atuin#5048:markovejnovic:2026-12-30T01:11:56Z",
       "kind": "comment",
       "title": "Comment needs a review",
-      "detail": "@jpechaves commented on jpechaves/steam_api#278: \"Data brings its own prettyprint and tos, which skip the custom inspect. pp client.playerlevel used to print one line and now prints 21, with the client's set...\"",
-      "repo": "jpechaves/steam_api",
-      "number": 278,
-      "author": "jpechaves",
-      "created_at": "2026-12-25T22:16:41Z",
-      "url": "https://github.com/jpechaves/steam_api/pull/278#discussion_r5057399756"
-    },
-    {
-      "id": "comment:jpechaves/steam_api#277:jpechaves:2026-12-25T22:16:37Z",
-      "kind": "comment",
-      "title": "Comment needs a review",
-      "detail": "@jpechaves commented on jpechaves/steam_api#277: \"The numbers are list positions, so they don't identify a category. I ran this branch on three archived Steam responses: | Response | Steam sent | This branch...\"",
-      "repo": "jpechaves/steam_api",
-      "number": 277,
-      "author": "jpechaves",
-      "created_at": "2026-12-25T22:16:37Z",
-      "url": "https://github.com/jpechaves/steam_api/pull/277#discussion_r5057399559"
-    },
-    {
-      "id": "comment:jpechaves/steam_api#275:jpechaves:2026-12-25T22:16:34Z",
-      "kind": "comment",
-      "title": "Comment needs a review",
-      "detail": "@jpechaves commented on jpechaves/steam_api#275: \"This breaks subclasses that override baseendpoint or storefrontendpoint, which is how a custom host is set today. With def baseendpoint = \"https://mine.examp...\"",
-      "repo": "jpechaves/steam_api",
-      "number": 275,
-      "author": "jpechaves",
-      "created_at": "2026-12-25T22:16:34Z",
-      "url": "https://github.com/jpechaves/steam_api/pull/275#discussion_r5057399272"
+      "detail": "@markovejnovic commented on atuinsh/atuin#5048: \"/merge queue 5a8574946f79fb218988b98b94740581229c8d47\"",
+      "repo": "atuinsh/atuin",
+      "number": 5048,
+      "author": "markovejnovic",
+      "created_at": "2026-12-30T01:11:56Z",
+      "url": "https://github.com/atuinsh/atuin/pull/5048#issuecomment-8205760610"
     },
     {
       "id": "reverted:rails/rails#60817",
@@ -7914,6 +8983,149 @@
       "url": "https://github.com/rails/rails/commit/0a0505eec6ea0768f7523aadf55070f57b871023"
     },
     {
+      "id": "open:Bindles/iron#13",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/iron#13 is open and waits for review (opened 2026-12-30).",
+      "repo": "Bindles/iron",
+      "number": 13,
+      "created_at": "2026-12-30T14:43:45Z",
+      "updated_at": "2026-12-31T10:10:37Z",
+      "url": "https://github.com/Bindles/iron/pull/13"
+    },
+    {
+      "id": "open:Bindles/iron#12",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/iron#12 is open and waits for review (opened 2026-12-30).",
+      "repo": "Bindles/iron",
+      "number": 12,
+      "created_at": "2026-12-30T01:50:02Z",
+      "updated_at": "2026-12-30T01:50:02Z",
+      "url": "https://github.com/Bindles/iron/pull/12"
+    },
+    {
+      "id": "open:Bindles/iron#11",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/iron#11 is open and waits for review (opened 2026-12-29).",
+      "repo": "Bindles/iron",
+      "number": 11,
+      "created_at": "2026-12-29T12:39:22Z",
+      "updated_at": "2026-12-31T10:10:33Z",
+      "url": "https://github.com/Bindles/iron/pull/11"
+    },
+    {
+      "id": "open:Bindles/iron#10",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/iron#10 is open and waits for review (opened 2026-12-29).",
+      "repo": "Bindles/iron",
+      "number": 10,
+      "created_at": "2026-12-29T12:25:14Z",
+      "updated_at": "2026-12-31T09:58:55Z",
+      "url": "https://github.com/Bindles/iron/pull/10"
+    },
+    {
+      "id": "open:Bindles/iron#9",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/iron#9 is open and waits for review (opened 2026-12-29).",
+      "repo": "Bindles/iron",
+      "number": 9,
+      "created_at": "2026-12-29T12:24:18Z",
+      "updated_at": "2026-12-30T01:53:39Z",
+      "url": "https://github.com/Bindles/iron/pull/9"
+    },
+    {
+      "id": "open:Bindles/iron#8",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/iron#8 is open and waits for review (opened 2026-12-29).",
+      "repo": "Bindles/iron",
+      "number": 8,
+      "created_at": "2026-12-29T09:16:29Z",
+      "updated_at": "2026-12-30T01:54:12Z",
+      "url": "https://github.com/Bindles/iron/pull/8"
+    },
+    {
+      "id": "open:Bindles/fortnite-rpg#4",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/fortnite-rpg#4 is open and waits for review (opened 2026-12-29).",
+      "repo": "Bindles/fortnite-rpg",
+      "number": 4,
+      "created_at": "2026-12-29T08:56:18Z",
+      "updated_at": "2026-12-29T18:14:07Z",
+      "url": "https://github.com/Bindles/fortnite-rpg/pull/4"
+    },
+    {
+      "id": "open:Bindles/fortnite-rpg#3",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/fortnite-rpg#3 is open and waits for review (opened 2026-12-29).",
+      "repo": "Bindles/fortnite-rpg",
+      "number": 3,
+      "created_at": "2026-12-29T06:30:27Z",
+      "updated_at": "2026-12-30T13:47:43Z",
+      "url": "https://github.com/Bindles/fortnite-rpg/pull/3"
+    },
+    {
+      "id": "open:Bindles/fortnite-rpg#2",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/fortnite-rpg#2 is open and waits for review (opened 2026-12-29).",
+      "repo": "Bindles/fortnite-rpg",
+      "number": 2,
+      "created_at": "2026-12-29T06:07:37Z",
+      "updated_at": "2026-12-31T17:22:30Z",
+      "url": "https://github.com/Bindles/fortnite-rpg/pull/2"
+    },
+    {
+      "id": "open:Bindles/fortnite-rpg#1",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/fortnite-rpg#1 is open and waits for review (opened 2026-12-28).",
+      "repo": "Bindles/fortnite-rpg",
+      "number": 1,
+      "created_at": "2026-12-28T22:30:47Z",
+      "updated_at": "2026-12-28T22:30:47Z",
+      "url": "https://github.com/Bindles/fortnite-rpg/pull/1"
+    },
+    {
+      "id": "open:Bindles/buffdeck#4",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/buffdeck#4 is open and waits for review (opened 2026-12-28).",
+      "repo": "Bindles/buffdeck",
+      "number": 4,
+      "created_at": "2026-12-28T21:52:38Z",
+      "updated_at": "2026-12-29T01:53:11Z",
+      "url": "https://github.com/Bindles/buffdeck/pull/4"
+    },
+    {
+      "id": "open:Bindles/buffdeck#3",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/buffdeck#3 is open and waits for review (opened 2026-12-28).",
+      "repo": "Bindles/buffdeck",
+      "number": 3,
+      "created_at": "2026-12-28T21:37:45Z",
+      "updated_at": "2026-12-29T01:53:07Z",
+      "url": "https://github.com/Bindles/buffdeck/pull/3"
+    },
+    {
+      "id": "open:Bindles/buffdeck#2",
+      "kind": "open_pr",
+      "title": "Open pull request",
+      "detail": "Bindles/buffdeck#2 is open and waits for review (opened 2026-12-28).",
+      "repo": "Bindles/buffdeck",
+      "number": 2,
+      "created_at": "2026-12-28T21:29:46Z",
+      "updated_at": "2026-12-29T01:53:09Z",
+      "url": "https://github.com/Bindles/buffdeck/pull/2"
+    },
+    {
       "id": "open:jpechaves/steam_api#283",
       "kind": "open_pr",
       "title": "Open pull request",
@@ -7921,41 +9133,8 @@
       "repo": "jpechaves/steam_api",
       "number": 283,
       "created_at": "2026-12-25T22:55:40Z",
-      "updated_at": "2026-12-25T22:55:40Z",
+      "updated_at": "2026-12-29T01:24:13Z",
       "url": "https://github.com/jpechaves/steam_api/pull/283"
-    },
-    {
-      "id": "open:jpechaves/steam_api#282",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "jpechaves/steam_api#282 is open and waits for review (opened 2026-12-25).",
-      "repo": "jpechaves/steam_api",
-      "number": 282,
-      "created_at": "2026-12-25T22:54:18Z",
-      "updated_at": "2026-12-25T22:54:18Z",
-      "url": "https://github.com/jpechaves/steam_api/pull/282"
-    },
-    {
-      "id": "open:jpechaves/steam_api#281",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "jpechaves/steam_api#281 is open and waits for review (opened 2026-12-25).",
-      "repo": "jpechaves/steam_api",
-      "number": 281,
-      "created_at": "2026-12-25T22:52:34Z",
-      "updated_at": "2026-12-25T22:52:34Z",
-      "url": "https://github.com/jpechaves/steam_api/pull/281"
-    },
-    {
-      "id": "open:jpechaves/steam_api#278",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "jpechaves/steam_api#278 is open and waits for review (opened 2026-12-25).",
-      "repo": "jpechaves/steam_api",
-      "number": 278,
-      "created_at": "2026-12-25T02:34:08Z",
-      "updated_at": "2026-12-25T22:16:42Z",
-      "url": "https://github.com/jpechaves/steam_api/pull/278"
     },
     {
       "id": "open:jpechaves/steam_api#277",
@@ -7965,19 +9144,8 @@
       "repo": "jpechaves/steam_api",
       "number": 277,
       "created_at": "2026-12-25T02:29:29Z",
-      "updated_at": "2026-12-25T22:16:38Z",
+      "updated_at": "2026-12-29T15:54:29Z",
       "url": "https://github.com/jpechaves/steam_api/pull/277"
-    },
-    {
-      "id": "open:jpechaves/steam_api#276",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "jpechaves/steam_api#276 is open and waits for review (opened 2026-12-24).",
-      "repo": "jpechaves/steam_api",
-      "number": 276,
-      "created_at": "2026-12-24T20:08:39Z",
-      "updated_at": "2026-12-25T22:18:42Z",
-      "url": "https://github.com/jpechaves/steam_api/pull/276"
     },
     {
       "id": "open:jekyll/jekyll#10107",
@@ -7988,7 +9156,10 @@
       "number": 10107,
       "created_at": "2026-12-24T20:08:37Z",
       "updated_at": "2026-12-24T20:08:37Z",
-      "url": "https://github.com/jekyll/jekyll/pull/10107"
+      "url": "https://github.com/jekyll/jekyll/pull/10107",
+      "stale": true,
+      "days_inactive": 7.1,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/rails#60993",
@@ -8009,7 +9180,7 @@
       "repo": "jpechaves/steam_api",
       "number": 275,
       "created_at": "2026-12-24T19:28:01Z",
-      "updated_at": "2026-12-25T22:16:34Z",
+      "updated_at": "2026-12-29T15:45:11Z",
       "url": "https://github.com/jpechaves/steam_api/pull/275"
     },
     {
@@ -8021,18 +9192,10 @@
       "number": 10106,
       "created_at": "2026-12-24T19:27:57Z",
       "updated_at": "2026-12-24T19:27:57Z",
-      "url": "https://github.com/jekyll/jekyll/pull/10106"
-    },
-    {
-      "id": "open:ouch-org/ouch#1162",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "ouch-org/ouch#1162 is open and waits for review (opened 2026-12-24).",
-      "repo": "ouch-org/ouch",
-      "number": 1162,
-      "created_at": "2026-12-24T18:40:49Z",
-      "updated_at": "2026-12-24T18:40:49Z",
-      "url": "https://github.com/ouch-org/ouch/pull/1162"
+      "url": "https://github.com/jekyll/jekyll/pull/10106",
+      "stale": true,
+      "days_inactive": 7.1,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:jekyll/jekyll#10104",
@@ -8043,7 +9206,10 @@
       "number": 10104,
       "created_at": "2026-12-24T18:40:45Z",
       "updated_at": "2026-12-24T18:40:45Z",
-      "url": "https://github.com/jekyll/jekyll/pull/10104"
+      "url": "https://github.com/jekyll/jekyll/pull/10104",
+      "stale": true,
+      "days_inactive": 7.1,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:Rumeasiyan/askwell#943",
@@ -8054,7 +9220,10 @@
       "number": 943,
       "created_at": "2026-12-23T15:59:00Z",
       "updated_at": "2026-12-23T15:59:00Z",
-      "url": "https://github.com/Rumeasiyan/askwell/pull/943"
+      "url": "https://github.com/Rumeasiyan/askwell/pull/943",
+      "stale": true,
+      "days_inactive": 8.3,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:cohexa-ai/agent-coherence#904",
@@ -8064,7 +9233,7 @@
       "repo": "cohexa-ai/agent-coherence",
       "number": 904,
       "created_at": "2026-12-23T15:48:52Z",
-      "updated_at": "2026-12-23T15:48:52Z",
+      "updated_at": "2026-12-29T01:24:16Z",
       "url": "https://github.com/cohexa-ai/agent-coherence/pull/904"
     },
     {
@@ -8076,7 +9245,10 @@
       "number": 1208,
       "created_at": "2026-12-23T15:40:35Z",
       "updated_at": "2026-12-23T15:40:35Z",
-      "url": "https://github.com/mantiqjs/mantiq/pull/1208"
+      "url": "https://github.com/mantiqjs/mantiq/pull/1208",
+      "stale": true,
+      "days_inactive": 8.3,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:nadirizr/json-logic-py#38",
@@ -8087,7 +9259,10 @@
       "number": 38,
       "created_at": "2026-12-23T15:16:31Z",
       "updated_at": "2026-12-23T15:16:31Z",
-      "url": "https://github.com/nadirizr/json-logic-py/pull/38"
+      "url": "https://github.com/nadirizr/json-logic-py/pull/38",
+      "stale": true,
+      "days_inactive": 8.3,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:Bindles/iron#7",
@@ -8097,7 +9272,7 @@
       "repo": "Bindles/iron",
       "number": 7,
       "created_at": "2026-12-23T06:36:06Z",
-      "updated_at": "2026-12-23T06:36:06Z",
+      "updated_at": "2026-12-30T01:53:39Z",
       "url": "https://github.com/Bindles/iron/pull/7"
     },
     {
@@ -8108,30 +9283,8 @@
       "repo": "Bindles/iron",
       "number": 6,
       "created_at": "2026-12-23T06:25:35Z",
-      "updated_at": "2026-12-23T06:42:50Z",
+      "updated_at": "2026-12-30T01:53:39Z",
       "url": "https://github.com/Bindles/iron/pull/6"
-    },
-    {
-      "id": "open:Bindles/iron#5",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "Bindles/iron#5 is open and waits for review (opened 2026-12-23).",
-      "repo": "Bindles/iron",
-      "number": 5,
-      "created_at": "2026-12-23T06:02:16Z",
-      "updated_at": "2026-12-23T06:42:46Z",
-      "url": "https://github.com/Bindles/iron/pull/5"
-    },
-    {
-      "id": "open:Bindles/iron#4",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "Bindles/iron#4 is open and waits for review (opened 2026-12-23).",
-      "repo": "Bindles/iron",
-      "number": 4,
-      "created_at": "2026-12-23T05:34:47Z",
-      "updated_at": "2026-12-23T05:34:47Z",
-      "url": "https://github.com/Bindles/iron/pull/4"
     },
     {
       "id": "open:Bindles/iron#3",
@@ -8141,7 +9294,7 @@
       "repo": "Bindles/iron",
       "number": 3,
       "created_at": "2026-12-23T05:01:08Z",
-      "updated_at": "2026-12-24T02:09:51Z",
+      "updated_at": "2026-12-31T11:05:50Z",
       "url": "https://github.com/Bindles/iron/pull/3"
     },
     {
@@ -8152,7 +9305,7 @@
       "repo": "Bindles/buffdeck",
       "number": 1,
       "created_at": "2026-12-23T04:39:13Z",
-      "updated_at": "2026-12-26T05:06:17Z",
+      "updated_at": "2026-12-28T15:51:26Z",
       "url": "https://github.com/Bindles/buffdeck/pull/1"
     },
     {
@@ -8163,7 +9316,7 @@
       "repo": "atuinsh/atuin",
       "number": 5048,
       "created_at": "2026-12-23T03:48:26Z",
-      "updated_at": "2026-12-23T04:50:13Z",
+      "updated_at": "2026-12-30T01:11:56Z",
       "url": "https://github.com/atuinsh/atuin/pull/5048"
     },
     {
@@ -8174,7 +9327,7 @@
       "repo": "opf/openproject",
       "number": 28134,
       "created_at": "2026-12-23T03:27:36Z",
-      "updated_at": "2026-12-23T04:02:17Z",
+      "updated_at": "2026-12-27T18:44:15Z",
       "url": "https://github.com/opf/openproject/pull/28134"
     },
     {
@@ -8186,7 +9339,10 @@
       "number": 7142,
       "created_at": "2026-12-23T03:26:39Z",
       "updated_at": "2026-12-23T03:26:39Z",
-      "url": "https://github.com/sidekiq/sidekiq/pull/7142"
+      "url": "https://github.com/sidekiq/sidekiq/pull/7142",
+      "stale": true,
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:gitui-org/gitui#3077",
@@ -8196,7 +9352,7 @@
       "repo": "gitui-org/gitui",
       "number": 3077,
       "created_at": "2026-12-23T03:22:12Z",
-      "updated_at": "2026-12-23T03:22:12Z",
+      "updated_at": "2026-12-30T14:38:54Z",
       "url": "https://github.com/gitui-org/gitui/pull/3077"
     },
     {
@@ -8207,7 +9363,7 @@
       "repo": "starship/starship",
       "number": 8004,
       "created_at": "2026-12-23T03:21:59Z",
-      "updated_at": "2026-12-24T01:42:08Z",
+      "updated_at": "2026-12-31T01:38:18Z",
       "url": "https://github.com/starship/starship/pull/8004"
     },
     {
@@ -8219,18 +9375,10 @@
       "number": 2276,
       "created_at": "2026-12-23T03:07:37Z",
       "updated_at": "2026-12-23T04:50:47Z",
-      "url": "https://github.com/sharkdp/fd/pull/2276"
-    },
-    {
-      "id": "open:dandavison/delta#2479",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "dandavison/delta#2479 is open and waits for review (opened 2026-12-23).",
-      "repo": "dandavison/delta",
-      "number": 2479,
-      "created_at": "2026-12-23T03:01:49Z",
-      "updated_at": "2026-12-23T03:01:49Z",
-      "url": "https://github.com/dandavison/delta/pull/2479"
+      "url": "https://github.com/sharkdp/fd/pull/2276",
+      "stale": true,
+      "days_inactive": 8.7,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:discourse/discourse#48403",
@@ -8240,7 +9388,7 @@
       "repo": "discourse/discourse",
       "number": 48403,
       "created_at": "2026-12-23T03:01:04Z",
-      "updated_at": "2026-12-23T03:04:18Z",
+      "updated_at": "2026-12-28T15:48:39Z",
       "url": "https://github.com/discourse/discourse/pull/48403"
     },
     {
@@ -8262,7 +9410,7 @@
       "repo": "sinatra/sinatra",
       "number": 2222,
       "created_at": "2026-12-23T01:53:25Z",
-      "updated_at": "2026-12-25T06:27:07Z",
+      "updated_at": "2026-12-29T01:24:14Z",
       "url": "https://github.com/sinatra/sinatra/pull/2222"
     },
     {
@@ -8274,7 +9422,10 @@
       "number": 737,
       "created_at": "2026-12-23T01:51:04Z",
       "updated_at": "2026-12-23T01:54:42Z",
-      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/737"
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/737",
+      "stale": true,
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:jekyll/jekyll#10100",
@@ -8285,7 +9436,10 @@
       "number": 10100,
       "created_at": "2026-12-23T01:49:52Z",
       "updated_at": "2026-12-23T01:49:52Z",
-      "url": "https://github.com/jekyll/jekyll/pull/10100"
+      "url": "https://github.com/jekyll/jekyll/pull/10100",
+      "stale": true,
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:MaxBittker/rs-sdk#143",
@@ -8296,7 +9450,10 @@
       "number": 143,
       "created_at": "2026-12-23T01:45:55Z",
       "updated_at": "2026-12-23T01:45:55Z",
-      "url": "https://github.com/MaxBittker/rs-sdk/pull/143"
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/143",
+      "stale": true,
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:MaxBittker/rs-sdk#142",
@@ -8307,7 +9464,10 @@
       "number": 142,
       "created_at": "2026-12-23T01:45:53Z",
       "updated_at": "2026-12-23T01:45:53Z",
-      "url": "https://github.com/MaxBittker/rs-sdk/pull/142"
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/142",
+      "stale": true,
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:MaxBittker/rs-sdk#141",
@@ -8318,29 +9478,10 @@
       "number": 141,
       "created_at": "2026-12-23T01:45:51Z",
       "updated_at": "2026-12-23T01:45:51Z",
-      "url": "https://github.com/MaxBittker/rs-sdk/pull/141"
-    },
-    {
-      "id": "open:erkamyaman/rust-anything#2901",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "erkamyaman/rust-anything#2901 is open and waits for review (opened 2026-12-23).",
-      "repo": "erkamyaman/rust-anything",
-      "number": 2901,
-      "created_at": "2026-12-23T01:41:46Z",
-      "updated_at": "2026-12-25T06:43:58Z",
-      "url": "https://github.com/erkamyaman/rust-anything/pull/2901"
-    },
-    {
-      "id": "open:rails/rails#60877",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "rails/rails#60877 is open and waits for review (opened 2026-12-23).",
-      "repo": "rails/rails",
-      "number": 60877,
-      "created_at": "2026-12-23T01:31:02Z",
-      "updated_at": "2026-12-24T18:21:23Z",
-      "url": "https://github.com/rails/rails/pull/60877"
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/141",
+      "stale": true,
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/rails#60876",
@@ -8362,7 +9503,10 @@
       "number": 2221,
       "created_at": "2026-12-23T00:15:20Z",
       "updated_at": "2026-12-23T00:15:20Z",
-      "url": "https://github.com/sinatra/sinatra/pull/2221"
+      "url": "https://github.com/sinatra/sinatra/pull/2221",
+      "stale": true,
+      "days_inactive": 8.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:MaxBittker/rs-sdk#140",
@@ -8373,7 +9517,10 @@
       "number": 140,
       "created_at": "2026-12-22T19:14:55Z",
       "updated_at": "2026-12-22T19:14:55Z",
-      "url": "https://github.com/MaxBittker/rs-sdk/pull/140"
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/140",
+      "stale": true,
+      "days_inactive": 9.1,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:Bindles/memos-rs#1",
@@ -8384,7 +9531,10 @@
       "number": 1,
       "created_at": "2026-12-22T19:02:08Z",
       "updated_at": "2026-12-24T00:32:11Z",
-      "url": "https://github.com/Bindles/memos-rs/pull/1"
+      "url": "https://github.com/Bindles/memos-rs/pull/1",
+      "stale": true,
+      "days_inactive": 7.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:Bindles/zeta#1",
@@ -8395,18 +9545,10 @@
       "number": 1,
       "created_at": "2026-12-22T19:00:37Z",
       "updated_at": "2026-12-22T19:05:29Z",
-      "url": "https://github.com/Bindles/zeta/pull/1"
-    },
-    {
-      "id": "open:rails/rails#60864",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "rails/rails#60864 is open and waits for review (opened 2026-12-22).",
-      "repo": "rails/rails",
-      "number": 60864,
-      "created_at": "2026-12-22T18:36:21Z",
-      "updated_at": "2026-12-25T22:33:59Z",
-      "url": "https://github.com/rails/rails/pull/60864"
+      "url": "https://github.com/Bindles/zeta/pull/1",
+      "stale": true,
+      "days_inactive": 9.1,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/rails#60830",
@@ -8417,7 +9559,10 @@
       "number": 60830,
       "created_at": "2026-12-22T00:25:47Z",
       "updated_at": "2026-12-24T18:21:29Z",
-      "url": "https://github.com/rails/rails/pull/60830"
+      "url": "https://github.com/rails/rails/pull/60830",
+      "stale": true,
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/rails#60828",
@@ -8428,7 +9573,10 @@
       "number": 60828,
       "created_at": "2026-12-22T00:01:44Z",
       "updated_at": "2026-12-24T18:21:30Z",
-      "url": "https://github.com/rails/rails/pull/60828"
+      "url": "https://github.com/rails/rails/pull/60828",
+      "stale": true,
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/rails#60824",
@@ -8450,7 +9598,10 @@
       "number": 60823,
       "created_at": "2026-12-21T23:31:22Z",
       "updated_at": "2026-12-24T18:21:36Z",
-      "url": "https://github.com/rails/rails/pull/60823"
+      "url": "https://github.com/rails/rails/pull/60823",
+      "stale": true,
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/rails#60819",
@@ -8461,7 +9612,10 @@
       "number": 60819,
       "created_at": "2026-12-21T22:47:43Z",
       "updated_at": "2026-12-24T18:21:37Z",
-      "url": "https://github.com/rails/rails/pull/60819"
+      "url": "https://github.com/rails/rails/pull/60819",
+      "stale": true,
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/rails#60816",
@@ -8472,7 +9626,10 @@
       "number": 60816,
       "created_at": "2026-12-21T22:40:21Z",
       "updated_at": "2026-12-24T18:21:39Z",
-      "url": "https://github.com/rails/rails/pull/60816"
+      "url": "https://github.com/rails/rails/pull/60816",
+      "stale": true,
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:sinatra/sinatra#2217",
@@ -8483,7 +9640,10 @@
       "number": 2217,
       "created_at": "2026-12-21T09:52:46Z",
       "updated_at": "2026-12-21T09:52:46Z",
-      "url": "https://github.com/sinatra/sinatra/pull/2217"
+      "url": "https://github.com/sinatra/sinatra/pull/2217",
+      "stale": true,
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:meilisearch/meilisearch-ruby#735",
@@ -8494,7 +9654,10 @@
       "number": 735,
       "created_at": "2026-12-21T09:52:43Z",
       "updated_at": "2026-12-21T10:00:09Z",
-      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/735"
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/735",
+      "stale": true,
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:redis/redis-rb#1443",
@@ -8505,7 +9668,10 @@
       "number": 1443,
       "created_at": "2026-12-21T09:52:41Z",
       "updated_at": "2026-12-22T21:26:01Z",
-      "url": "https://github.com/redis/redis-rb/pull/1443"
+      "url": "https://github.com/redis/redis-rb/pull/1443",
+      "stale": true,
+      "days_inactive": 9.0,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/jbuilder#629",
@@ -8516,7 +9682,10 @@
       "number": 629,
       "created_at": "2026-12-21T09:52:39Z",
       "updated_at": "2026-12-21T09:52:39Z",
-      "url": "https://github.com/rails/jbuilder/pull/629"
+      "url": "https://github.com/rails/jbuilder/pull/629",
+      "stale": true,
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/jbuilder#628",
@@ -8527,7 +9696,10 @@
       "number": 628,
       "created_at": "2026-12-21T09:52:37Z",
       "updated_at": "2026-12-21T09:52:37Z",
-      "url": "https://github.com/rails/jbuilder/pull/628"
+      "url": "https://github.com/rails/jbuilder/pull/628",
+      "stale": true,
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/sprockets-rails#570",
@@ -8538,7 +9710,10 @@
       "number": 570,
       "created_at": "2026-12-21T09:52:35Z",
       "updated_at": "2026-12-23T00:05:39Z",
-      "url": "https://github.com/rails/sprockets-rails/pull/570"
+      "url": "https://github.com/rails/sprockets-rails/pull/570",
+      "stale": true,
+      "days_inactive": 8.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/sprockets-rails#569",
@@ -8549,7 +9724,10 @@
       "number": 569,
       "created_at": "2026-12-21T09:52:33Z",
       "updated_at": "2026-12-22T23:33:59Z",
-      "url": "https://github.com/rails/sprockets-rails/pull/569"
+      "url": "https://github.com/rails/sprockets-rails/pull/569",
+      "stale": true,
+      "days_inactive": 8.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/importmap-rails#344",
@@ -8560,7 +9738,10 @@
       "number": 344,
       "created_at": "2026-12-21T09:52:32Z",
       "updated_at": "2026-12-21T09:52:32Z",
-      "url": "https://github.com/rails/importmap-rails/pull/344"
+      "url": "https://github.com/rails/importmap-rails/pull/344",
+      "stale": true,
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/importmap-rails#343",
@@ -8571,7 +9752,10 @@
       "number": 343,
       "created_at": "2026-12-21T09:52:30Z",
       "updated_at": "2026-12-21T09:52:30Z",
-      "url": "https://github.com/rails/importmap-rails/pull/343"
+      "url": "https://github.com/rails/importmap-rails/pull/343",
+      "stale": true,
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/importmap-rails#342",
@@ -8582,7 +9766,10 @@
       "number": 342,
       "created_at": "2026-12-21T09:52:28Z",
       "updated_at": "2026-12-21T09:52:28Z",
-      "url": "https://github.com/rails/importmap-rails/pull/342"
+      "url": "https://github.com/rails/importmap-rails/pull/342",
+      "stale": true,
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:redis/redis-rb#1442",
@@ -8604,18 +9791,10 @@
       "number": 1,
       "created_at": "2026-12-20T14:50:12Z",
       "updated_at": "2026-12-20T15:31:10Z",
-      "url": "https://github.com/Bindles/ironauth/pull/1"
-    },
-    {
-      "id": "open:Bindles/iron#2",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "Bindles/iron#2 is open and waits for review (opened 2026-12-20).",
-      "repo": "Bindles/iron",
-      "number": 2,
-      "created_at": "2026-12-20T12:57:44Z",
-      "updated_at": "2026-12-26T08:01:39Z",
-      "url": "https://github.com/Bindles/iron/pull/2"
+      "url": "https://github.com/Bindles/ironauth/pull/1",
+      "stale": true,
+      "days_inactive": 11.3,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/propshaft#294",
@@ -8626,7 +9805,10 @@
       "number": 294,
       "created_at": "2026-12-20T04:14:41Z",
       "updated_at": "2026-12-21T01:24:31Z",
-      "url": "https://github.com/rails/propshaft/pull/294"
+      "url": "https://github.com/rails/propshaft/pull/294",
+      "stale": true,
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:sinatra/sinatra#2216",
@@ -8637,7 +9819,10 @@
       "number": 2216,
       "created_at": "2026-12-20T03:59:57Z",
       "updated_at": "2026-12-21T01:19:23Z",
-      "url": "https://github.com/sinatra/sinatra/pull/2216"
+      "url": "https://github.com/sinatra/sinatra/pull/2216",
+      "stale": true,
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:jekyll/jekyll#10097",
@@ -8648,7 +9833,10 @@
       "number": 10097,
       "created_at": "2026-12-20T03:59:53Z",
       "updated_at": "2026-12-21T01:21:52Z",
-      "url": "https://github.com/jekyll/jekyll/pull/10097"
+      "url": "https://github.com/jekyll/jekyll/pull/10097",
+      "stale": true,
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:jekyll/jekyll#10096",
@@ -8659,7 +9847,10 @@
       "number": 10096,
       "created_at": "2026-12-20T03:32:31Z",
       "updated_at": "2026-12-20T03:32:31Z",
-      "url": "https://github.com/jekyll/jekyll/pull/10096"
+      "url": "https://github.com/jekyll/jekyll/pull/10096",
+      "stale": true,
+      "days_inactive": 11.8,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:ruby/rake#799",
@@ -8670,7 +9861,10 @@
       "number": 799,
       "created_at": "2026-12-20T03:32:30Z",
       "updated_at": "2026-12-21T01:19:22Z",
-      "url": "https://github.com/ruby/rake/pull/799"
+      "url": "https://github.com/ruby/rake/pull/799",
+      "stale": true,
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:sinatra/sinatra#2215",
@@ -8681,18 +9875,10 @@
       "number": 2215,
       "created_at": "2026-12-20T03:32:28Z",
       "updated_at": "2026-12-20T03:32:28Z",
-      "url": "https://github.com/sinatra/sinatra/pull/2215"
-    },
-    {
-      "id": "open:zed-industries/gpui#824",
-      "kind": "open_pr",
-      "title": "Open pull request",
-      "detail": "zed-industries/gpui#824 is open and waits for review (opened 2026-12-18).",
-      "repo": "zed-industries/gpui",
-      "number": 824,
-      "created_at": "2026-12-18T21:29:42Z",
-      "updated_at": "2026-12-22T07:47:01Z",
-      "url": "https://github.com/zed-industries/gpui/pull/824"
+      "url": "https://github.com/sinatra/sinatra/pull/2215",
+      "stale": true,
+      "days_inactive": 11.8,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:zed-industries/gpui#823",
@@ -8757,7 +9943,7 @@
       "repo": "redis/redis-rb",
       "number": 1436,
       "created_at": "2026-12-18T17:53:41Z",
-      "updated_at": "2026-12-25T05:17:42Z",
+      "updated_at": "2026-12-29T01:24:15Z",
       "url": "https://github.com/redis/redis-rb/pull/1436"
     },
     {
@@ -8769,7 +9955,10 @@
       "number": 567,
       "created_at": "2026-12-18T16:58:55Z",
       "updated_at": "2026-12-23T00:05:38Z",
-      "url": "https://github.com/rails/sprockets-rails/pull/567"
+      "url": "https://github.com/rails/sprockets-rails/pull/567",
+      "stale": true,
+      "days_inactive": 8.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:matklad/once_cell#301",
@@ -8793,7 +9982,7 @@
       "updated_at": "2026-12-18T02:14:40Z",
       "url": "https://github.com/helix-editor/helix/pull/16566",
       "stale": true,
-      "days_inactive": 8.3,
+      "days_inactive": 13.8,
       "waiting_on": "Maintainer review"
     },
     {
@@ -8805,7 +9994,10 @@
       "number": 45,
       "created_at": "2026-12-17T02:05:40Z",
       "updated_at": "2026-12-24T01:04:31Z",
-      "url": "https://github.com/Bindles/bufferx/pull/45"
+      "url": "https://github.com/Bindles/bufferx/pull/45",
+      "stale": true,
+      "days_inactive": 7.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:BaaRai/ARTEX#1627",
@@ -8851,7 +10043,7 @@
       "updated_at": "2026-12-18T16:41:24Z",
       "url": "https://github.com/jekyll/jekyll/pull/10080",
       "stale": true,
-      "days_inactive": 7.7,
+      "days_inactive": 13.2,
       "waiting_on": "Maintainer review"
     },
     {
@@ -8907,7 +10099,10 @@
       "number": 627,
       "created_at": "2026-12-08T22:39:14Z",
       "updated_at": "2026-12-21T01:17:04Z",
-      "url": "https://github.com/rails/jbuilder/pull/627"
+      "url": "https://github.com/rails/jbuilder/pull/627",
+      "stale": true,
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:rails/sprockets-rails#565",
@@ -8940,7 +10135,10 @@
       "number": 726,
       "created_at": "2026-12-08T22:10:07Z",
       "updated_at": "2026-12-21T01:30:46Z",
-      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/726"
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/726",
+      "stale": true,
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:meilisearch/meilisearch-ruby#725",
@@ -8951,7 +10149,10 @@
       "number": 725,
       "created_at": "2026-12-08T22:10:06Z",
       "updated_at": "2026-12-21T01:31:45Z",
-      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/725"
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/725",
+      "stale": true,
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review"
     },
     {
       "id": "open:jekyll/jekyll#10079",
@@ -9008,7 +10209,7 @@
       "updated_at": "2026-12-18T16:41:17Z",
       "url": "https://github.com/tokio-rs/bytes/pull/879",
       "stale": true,
-      "days_inactive": 7.7,
+      "days_inactive": 13.2,
       "waiting_on": "Maintainer review"
     },
     {
@@ -9022,7 +10223,7 @@
       "updated_at": "2026-12-18T16:41:14Z",
       "url": "https://github.com/dtolnay/semver/pull/357",
       "stale": true,
-      "days_inactive": 7.7,
+      "days_inactive": 13.2,
       "waiting_on": "Maintainer review"
     }
   ],
@@ -9043,9 +10244,9 @@
       "number": 16566,
       "title": "feat: add opt-in conceal mode",
       "url": "https://github.com/helix-editor/helix/pull/16566",
-      "days_inactive": 8.3,
+      "days_inactive": 13.8,
       "waiting_on": "Maintainer review",
-      "reason": "no activity for 8 days"
+      "reason": "no activity for 14 days"
     },
     {
       "kind": "pr",
@@ -9053,9 +10254,9 @@
       "number": 10080,
       "title": "fix(new): stop using deprecated Gemfile platform names",
       "url": "https://github.com/jekyll/jekyll/pull/10080",
-      "days_inactive": 7.7,
+      "days_inactive": 13.2,
       "waiting_on": "Maintainer review",
-      "reason": "no activity for 8 days"
+      "reason": "no activity for 13 days"
     },
     {
       "kind": "pr",
@@ -9063,9 +10264,9 @@
       "number": 879,
       "title": "Implement From<Cow<'static, str>> for Bytes",
       "url": "https://github.com/tokio-rs/bytes/pull/879",
-      "days_inactive": 7.7,
+      "days_inactive": 13.2,
       "waiting_on": "Maintainer review",
-      "reason": "no activity for 8 days"
+      "reason": "no activity for 13 days"
     },
     {
       "kind": "pr",
@@ -9073,9 +10274,449 @@
       "number": 357,
       "title": "Document Comparator invariants",
       "url": "https://github.com/dtolnay/semver/pull/357",
-      "days_inactive": 7.7,
+      "days_inactive": 13.2,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 13 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "jekyll/jekyll",
+      "number": 10096,
+      "title": "docs: document local test dependencies and common issues",
+      "url": "https://github.com/jekyll/jekyll/pull/10096",
+      "days_inactive": 11.8,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 12 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "sinatra/sinatra",
+      "number": 2215,
+      "title": "Disable legacy XSS filter by default in XSSHeader",
+      "url": "https://github.com/sinatra/sinatra/pull/2215",
+      "days_inactive": 11.8,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 12 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "Bindles/ironauth",
+      "number": 1,
+      "title": "Add scoped auth envelope and one-use TOTP replay guard",
+      "url": "https://github.com/Bindles/ironauth/pull/1",
+      "days_inactive": 11.3,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 725,
+      "title": "Add render_template client method",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/725",
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 726,
+      "title": "Add foreign keys settings methods",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/726",
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/propshaft",
+      "number": 294,
+      "title": "Resolve absolute sourceMappingURL URLs",
+      "url": "https://github.com/rails/propshaft/pull/294",
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "jekyll/jekyll",
+      "number": 10097,
+      "title": "Add Cache API tutorial to menu and refresh it",
+      "url": "https://github.com/jekyll/jekyll/pull/10097",
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "sinatra/sinatra",
+      "number": 2216,
+      "title": "Convert Rack::BadRequest errors to Sinatra::BadRequest",
+      "url": "https://github.com/sinatra/sinatra/pull/2216",
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "ruby/rake",
+      "number": 799,
+      "title": "Show output redirection in verbose sh command echo",
+      "url": "https://github.com/ruby/rake/pull/799",
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/jbuilder",
+      "number": 627,
+      "title": "Document callable key format examples",
+      "url": "https://github.com/rails/jbuilder/pull/627",
+      "days_inactive": 10.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 735,
+      "title": "Document search limit behavior with client-side filtering",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/735",
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "sinatra/sinatra",
+      "number": 2217,
+      "title": "Support Forwarded header in IPSpoofing",
+      "url": "https://github.com/sinatra/sinatra/pull/2217",
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/jbuilder",
+      "number": 629,
+      "title": "Add regression tests for serializing classes",
+      "url": "https://github.com/rails/jbuilder/pull/629",
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/jbuilder",
+      "number": 628,
+      "title": "Strip UTF-8 BOM from jbuilder templates",
+      "url": "https://github.com/rails/jbuilder/pull/628",
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/importmap-rails",
+      "number": 344,
+      "title": "Reject dot-relative pin paths and name missing pins in warnings",
+      "url": "https://github.com/rails/importmap-rails/pull/344",
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/importmap-rails",
+      "number": 343,
+      "title": "Detect outdated versions for specific file pins",
+      "url": "https://github.com/rails/importmap-rails/pull/343",
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/importmap-rails",
+      "number": 342,
+      "title": "Sanitize vendored filenames for package imports",
+      "url": "https://github.com/rails/importmap-rails/pull/342",
+      "days_inactive": 10.5,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 11 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "MaxBittker/rs-sdk",
+      "number": 140,
+      "title": "fix: four good-first issues (lite bridges, dialog history, wiki accuracy, Bun 1.4.5)",
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/140",
+      "days_inactive": 9.1,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "Bindles/zeta",
+      "number": 1,
+      "title": "Add roadmap to 3.0",
+      "url": "https://github.com/Bindles/zeta/pull/1",
+      "days_inactive": 9.1,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "redis/redis-rb",
+      "number": 1443,
+      "title": "Support unwatch in cluster mode",
+      "url": "https://github.com/redis/redis-rb/pull/1443",
+      "days_inactive": 9.0,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "sinatra/sinatra",
+      "number": 2221,
+      "title": "Cover allow_if behavior for HttpOrigin requests without Origin",
+      "url": "https://github.com/sinatra/sinatra/pull/2221",
+      "days_inactive": 8.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/sprockets-rails",
+      "number": 570,
+      "title": "Register asset URL postprocessor after config initializers",
+      "url": "https://github.com/rails/sprockets-rails/pull/570",
+      "days_inactive": 8.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/sprockets-rails",
+      "number": 567,
+      "title": "Fix sourceMappingURL false positives for inline source maps and .map paths",
+      "url": "https://github.com/rails/sprockets-rails/pull/567",
+      "days_inactive": 8.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/sprockets-rails",
+      "number": 569,
+      "title": "Raise a narrow AssetNotFound for non-precompiled resolver lookups",
+      "url": "https://github.com/rails/sprockets-rails/pull/569",
+      "days_inactive": 8.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "sidekiq/sidekiq",
+      "number": 7142,
+      "title": "Store :sidekiq_capsule as a thread-local variable (#6370)",
+      "url": "https://github.com/sidekiq/sidekiq/pull/7142",
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "meilisearch/meilisearch-ruby",
+      "number": 737,
+      "title": "Add webhook API methods to Client",
+      "url": "https://github.com/meilisearch/meilisearch-ruby/pull/737",
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "jekyll/jekyll",
+      "number": 10100,
+      "title": "fix(drops): expose url on static file Liquid drop",
+      "url": "https://github.com/jekyll/jekyll/pull/10100",
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "MaxBittker/rs-sdk",
+      "number": 143,
+      "title": "fix(trade): reset stateful regex lastIndex when matching offers",
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/143",
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "MaxBittker/rs-sdk",
+      "number": 142,
+      "title": "fix(shop): raise cheapringshop sell multiplier to 1000",
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/142",
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "MaxBittker/rs-sdk",
+      "number": 141,
+      "title": "fix(sdk): expose ignore-list controls and filter ignored chat",
+      "url": "https://github.com/MaxBittker/rs-sdk/pull/141",
+      "days_inactive": 8.8,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "sharkdp/fd",
+      "number": 2276,
+      "title": "fix: preserve single quotes in exec arguments on Windows",
+      "url": "https://github.com/sharkdp/fd/pull/2276",
+      "days_inactive": 8.7,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 9 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "Rumeasiyan/askwell",
+      "number": 943,
+      "title": "fix(update-check): pass the interval settings through compose",
+      "url": "https://github.com/Rumeasiyan/askwell/pull/943",
+      "days_inactive": 8.3,
       "waiting_on": "Maintainer review",
       "reason": "no activity for 8 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "mantiqjs/mantiq",
+      "number": 1208,
+      "title": "fix(logging): use full UUID for request IDs",
+      "url": "https://github.com/mantiqjs/mantiq/pull/1208",
+      "days_inactive": 8.3,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 8 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "nadirizr/json-logic-py",
+      "number": 38,
+      "title": "Implement some, all, and none operators",
+      "url": "https://github.com/nadirizr/json-logic-py/pull/38",
+      "days_inactive": 8.3,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 8 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "Bindles/bufferx",
+      "number": 45,
+      "title": "T175: add safe isolated soak harness",
+      "url": "https://github.com/Bindles/bufferx/pull/45",
+      "days_inactive": 7.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 8 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "Bindles/memos-rs",
+      "number": 1,
+      "title": "Fix Windows CI and oracle parity checks",
+      "url": "https://github.com/Bindles/memos-rs/pull/1",
+      "days_inactive": 7.9,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 8 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/rails",
+      "number": 60816,
+      "title": "Avoid validating and saving records twice in cyclic autosave associations",
+      "url": "https://github.com/rails/rails/pull/60816",
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 7 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/rails",
+      "number": 60819,
+      "title": "Persist user-assigned values equal to type defaults on non-null columns without defaults",
+      "url": "https://github.com/rails/rails/pull/60819",
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 7 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/rails",
+      "number": 60823,
+      "title": "Fix polymorphic_name for subclasses that are not using STI",
+      "url": "https://github.com/rails/rails/pull/60823",
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 7 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/rails",
+      "number": 60828,
+      "title": "Evaluate through association source scopes with the through record",
+      "url": "https://github.com/rails/rails/pull/60828",
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 7 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "rails/rails",
+      "number": 60830,
+      "title": "Fix preloading scoped has_one through associations across databases",
+      "url": "https://github.com/rails/rails/pull/60830",
+      "days_inactive": 7.2,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 7 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "jekyll/jekyll",
+      "number": 10107,
+      "title": "fix: pass through absolute URLs in link tags",
+      "url": "https://github.com/jekyll/jekyll/pull/10107",
+      "days_inactive": 7.1,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 7 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "jekyll/jekyll",
+      "number": 10106,
+      "title": "Allow include paths inside excluded directories",
+      "url": "https://github.com/jekyll/jekyll/pull/10106",
+      "days_inactive": 7.1,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 7 days"
+    },
+    {
+      "kind": "pr",
+      "repo": "jekyll/jekyll",
+      "number": 10104,
+      "title": "Fix backtrace printed when --trace is off",
+      "url": "https://github.com/jekyll/jekyll/pull/10104",
+      "days_inactive": 7.1,
+      "waiting_on": "Maintainer review",
+      "reason": "no activity for 7 days"
     }
   ]
 }
