@@ -1376,9 +1376,11 @@ def waiting_for_pr(pr, author, now):
         "updated_at": updated_at,
         "url": url,
     }
+    # A stale mark is only its own wait when nothing newer needs action, so the
+    # stale list matches the rows whose waiting kind is stale.
     stale_item = None
-    if is_stale:
-        who = (waiting or {}).get("waiting_on", "Maintainer review")
+    if waiting and waiting["kind"] == "stale":
+        who = waiting.get("waiting_on", "Maintainer review")
         open_alert.update({"stale": True, "days_inactive": days, "waiting_on": who})
         stale_item = {
             "kind": "pr", "repo": repo, "number": number, "title": title, "url": url,
